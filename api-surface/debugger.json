@@ -1,0 +1,2912 @@
+{
+  "package": "@lov3kaizen/agentsea-debugger",
+  "entries": {
+    ".": {
+      "AgentDebugger": {
+        "kind": "class",
+        "members": {
+          "attach": "(agent: DebuggableAgent) => void",
+          "detach": "() => void",
+          "getMiddleware": "() => DebugMiddleware",
+          "startSession": "(context: ExecutionContext) => void",
+          "endSession": "() => Recording | undefined",
+          "breakOnTool": "(toolName?: string) => Breakpoint | undefined",
+          "breakOnError": "() => Breakpoint | undefined",
+          "breakOnDecision": "() => Breakpoint | undefined",
+          "breakAtStep": "(step: number) => Breakpoint | undefined",
+          "setBreakpoint": "(options: Parameters<Debugger[\"setBreakpoint\"]>[0]) => Breakpoint | undefined",
+          "clearBreakpoints": "() => void",
+          "continue": "() => void",
+          "stepOver": "() => void",
+          "stepInto": "() => void",
+          "stepOut": "() => void",
+          "pause": "() => void",
+          "stop": "() => void",
+          "createCheckpoint": "(name: string, description?: string) => Checkpoint | undefined",
+          "listCheckpoints": "() => Checkpoint[]",
+          "restoreCheckpoint": "(id: string) => boolean",
+          "getRecording": "() => Recording | undefined",
+          "loadRecording": "(id: string) => Promise<Recording | undefined>",
+          "listRecordings": "() => Promise<Array<{ id: string; agentId: string; agentName: string; status: string; startedAt: number; }>>",
+          "replay": "(recording: Recording, options?: Parameters<ReplayEngine[\"start\"]>[1]) => ReplaySession",
+          "getReplayEngine": "() => ReplayEngine",
+          "analyzeFailure": "(recording: Recording) => FailureAnalysis",
+          "getFailureAnalyzer": "() => FailureAnalyzer",
+          "createWhatIfScenario": "(recording: Recording, modifications: WhatIfScenario[\"modifications\"], name?: string) => WhatIfScenario",
+          "runWhatIfScenario": "(scenarioId: string, recording: Recording) => Promise<ScenarioResult>",
+          "getWhatIfEngine": "() => WhatIfEngine",
+          "buildDecisionTree": "(recording: Recording) => DecisionTree",
+          "buildFlowGraph": "(recording: Recording) => FlowGraph",
+          "inspect": "() => Inspector | undefined",
+          "getDebugger": "() => Debugger",
+          "getStorage": "() => RecordingStorageAdapter",
+          "eventNames": "() => (keyof AgentDebuggerEvents)[]",
+          "listeners": "<T extends keyof AgentDebuggerEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<AgentDebuggerEvents>[Extract<T, keyof AgentDebuggerEvents>]) => void)[]",
+          "listenerCount": "(event: keyof AgentDebuggerEvents) => number",
+          "emit": "<T extends keyof AgentDebuggerEvents>(event: T, ...args: EventEmitter.ArgumentMap<AgentDebuggerEvents>[Extract<T, keyof AgentDebuggerEvents>]) => boolean",
+          "on": "<T extends keyof AgentDebuggerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AgentDebuggerEvents>[Extract<T, keyof AgentDebuggerEvents>]) => void, context?: any) => AgentDebugger",
+          "addListener": "<T extends keyof AgentDebuggerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AgentDebuggerEvents>[Extract<T, keyof AgentDebuggerEvents>]) => void, context?: any) => AgentDebugger",
+          "once": "<T extends keyof AgentDebuggerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AgentDebuggerEvents>[Extract<T, keyof AgentDebuggerEvents>]) => void, context?: any) => AgentDebugger",
+          "removeListener": "<T extends keyof AgentDebuggerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<AgentDebuggerEvents>[Extract<T, keyof AgentDebuggerEvents>]) => void, context?: any, once?: boolean) => AgentDebugger",
+          "off": "<T extends keyof AgentDebuggerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<AgentDebuggerEvents>[Extract<T, keyof AgentDebuggerEvents>]) => void, context?: any, once?: boolean) => AgentDebugger",
+          "removeAllListeners": "(event?: keyof AgentDebuggerEvents) => AgentDebugger"
+        },
+        "constructors": ["(options?: AgentDebuggerOptions) => AgentDebugger"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "AgentDebuggerEvents": {
+        "kind": "interface",
+        "members": {
+          "recording:saved": "(recording: Recording) => void",
+          "replay:started": "(session: ReplaySession) => void",
+          "replay:completed": "(session: ReplaySession) => void",
+          "analysis:completed": "(analysis: FailureAnalysis) => void",
+          "session:started": "(sessionId: string) => void",
+          "session:ended": "(sessionId: string, recording: Recording) => void",
+          "step": "(step: ExecutionStep) => void",
+          "breakpoint:hit": "(breakpoint: Breakpoint, step: ExecutionStep) => void",
+          "paused": "(reason: string) => void",
+          "resumed": "() => void",
+          "error": "(error: Error) => void"
+        }
+      },
+      "AgentDebuggerOptions": {
+        "kind": "interface",
+        "members": {
+          "storage?": "RecordingStorageAdapter",
+          "autoSave?": "boolean",
+          "recordingEnabled?": "boolean",
+          "breakpointsEnabled?": "boolean"
+        }
+      },
+      "AgentMessage": {
+        "kind": "interface",
+        "members": {
+          "role": "\"user\" | \"assistant\" | \"system\" | \"tool\"",
+          "content": "string",
+          "toolCalls?": "{ id: string; name: string; arguments: Record<string, unknown>; }[]",
+          "toolCallId?": "string"
+        }
+      },
+      "AgentState": {
+        "kind": "interface",
+        "members": {
+          "agentId": "string",
+          "agentName": "string",
+          "model": "string",
+          "memory": "MemorySnapshot",
+          "context": "Record<string, unknown>",
+          "tools": "string[]",
+          "messages": "Message[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "AlternativePath": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "option": "string",
+          "score?": "number",
+          "outcome?": "string"
+        }
+      },
+      "AlternativePathAnalysis": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "decisionPoint": "number",
+          "alternativeOption": "string",
+          "predictedOutcome": "string",
+          "confidence": "number",
+          "costDelta?": "number"
+        }
+      },
+      "AnalysisOptions": {
+        "kind": "interface",
+        "members": {
+          "includeDetailedSteps?": "boolean",
+          "includeMemoryAnalysis?": "boolean",
+          "includeTimingAnalysis?": "boolean",
+          "customPatterns?": "FailurePattern[]"
+        }
+      },
+      "applyPatch": {
+        "kind": "function",
+        "signature": "<T>(target: T, patch: Difference) => T"
+      },
+      "BatchScenarioOptions": {
+        "kind": "interface",
+        "members": {
+          "recordingId": "string",
+          "variations": "{ name: string; modifications: ReplayModification[]; }[]",
+          "parallel?": "boolean"
+        }
+      },
+      "Bottleneck": {
+        "kind": "interface",
+        "members": {
+          "stepIndex": "number",
+          "type": "\"slow-tool\" | \"slow-llm\" | \"large-context\" | \"retry\"",
+          "description": "string",
+          "durationMs": "number",
+          "percentage": "number",
+          "suggestion?": "string"
+        }
+      },
+      "Breakpoint": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "BreakpointType",
+          "condition?": "BreakpointCondition",
+          "step?": "number",
+          "toolName?": "string",
+          "enabled": "boolean",
+          "hitCount": "number",
+          "description?": "string"
+        }
+      },
+      "BreakpointCondition": {
+        "kind": "type",
+        "signature": "(context: BreakpointContext) => boolean"
+      },
+      "BreakpointContext": {
+        "kind": "interface",
+        "members": {
+          "step": "ExecutionStep",
+          "stepIndex": "number",
+          "state": "AgentState",
+          "toolCall?": "ToolCall",
+          "decision?": "Decision"
+        }
+      },
+      "BreakpointHelpers": {
+        "kind": "value",
+        "signature": "{ atStep(step: number, description?: string): BreakpointOptions; onToolCall(description?: string): BreakpointOptions; onTool(toolName: string, description?: string): BreakpointOptions; onError(description?: string): BreakpointOptions; onDecision(condition?: BreakpointCondition): BreakpointOptions; onLowConfidence(threshold?: number): BreakpointOptions; onMemoryChange(description?: string): BreakpointOptions; custom(condition: BreakpointCondition, description?: string): BreakpointOptions; }"
+      },
+      "BreakpointManager": {
+        "kind": "class",
+        "members": {
+          "add": "(options: BreakpointOptions) => Breakpoint",
+          "remove": "(id: string) => boolean",
+          "get": "(id: string) => Breakpoint | undefined",
+          "getAll": "() => Breakpoint[]",
+          "getEnabled": "() => Breakpoint[]",
+          "toggle": "(id: string) => boolean",
+          "enable": "(id: string) => boolean",
+          "disable": "(id: string) => boolean",
+          "clear": "() => void",
+          "check": "(step: ExecutionStep, state: AgentState) => Breakpoint | null",
+          "count": "number",
+          "enabledCount": "number",
+          "eventNames": "() => (keyof BreakpointManagerEvents)[]",
+          "listeners": "<T extends keyof BreakpointManagerEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<BreakpointManagerEvents>[Extract<T, keyof BreakpointManagerEvents>]) => void)[]",
+          "listenerCount": "(event: keyof BreakpointManagerEvents) => number",
+          "emit": "<T extends keyof BreakpointManagerEvents>(event: T, ...args: EventEmitter.ArgumentMap<BreakpointManagerEvents>[Extract<T, keyof BreakpointManagerEvents>]) => boolean",
+          "on": "<T extends keyof BreakpointManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<BreakpointManagerEvents>[Extract<T, keyof BreakpointManagerEvents>]) => void, context?: any) => BreakpointManager",
+          "addListener": "<T extends keyof BreakpointManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<BreakpointManagerEvents>[Extract<T, keyof BreakpointManagerEvents>]) => void, context?: any) => BreakpointManager",
+          "once": "<T extends keyof BreakpointManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<BreakpointManagerEvents>[Extract<T, keyof BreakpointManagerEvents>]) => void, context?: any) => BreakpointManager",
+          "removeListener": "<T extends keyof BreakpointManagerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<BreakpointManagerEvents>[Extract<T, keyof BreakpointManagerEvents>]) => void, context?: any, once?: boolean) => BreakpointManager",
+          "off": "<T extends keyof BreakpointManagerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<BreakpointManagerEvents>[Extract<T, keyof BreakpointManagerEvents>]) => void, context?: any, once?: boolean) => BreakpointManager",
+          "removeAllListeners": "(event?: keyof BreakpointManagerEvents) => BreakpointManager"
+        },
+        "constructors": ["() => BreakpointManager"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "BreakpointManagerEvents": {
+        "kind": "interface",
+        "members": {
+          "breakpoint:added": "(breakpoint: Breakpoint) => void",
+          "breakpoint:removed": "(breakpointId: string) => void",
+          "breakpoint:hit": "(breakpoint: Breakpoint, context: BreakpointContext) => void",
+          "breakpoint:toggled": "(breakpoint: Breakpoint) => void"
+        }
+      },
+      "BreakpointOptions": {
+        "kind": "interface",
+        "members": {
+          "type": "BreakpointType",
+          "condition?": "BreakpointCondition",
+          "step?": "number",
+          "toolName?": "string",
+          "description?": "string",
+          "enabled?": "boolean"
+        }
+      },
+      "BreakpointType": {
+        "kind": "type",
+        "signature": "\"step\" | \"error\" | \"tool-call\" | \"tool-result\" | \"decision\" | \"memory-change\" | \"custom\""
+      },
+      "Checkpoint": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "recordingId": "string",
+          "name": "string",
+          "description?": "string",
+          "stepIndex": "number",
+          "timestamp": "number",
+          "state": "AgentState",
+          "automatic": "boolean",
+          "tags?": "string[]"
+        }
+      },
+      "CheckpointCreateOptions": {
+        "kind": "interface",
+        "members": {
+          "recordingId": "string",
+          "name": "string",
+          "description?": "string",
+          "stepIndex": "number",
+          "state": "AgentState",
+          "automatic?": "boolean",
+          "tags?": "string[]"
+        }
+      },
+      "CheckpointFilterOptions": {
+        "kind": "interface",
+        "members": {
+          "namePattern?": "string | RegExp",
+          "stepRange?": "{ min?: number; max?: number; }",
+          "timeRange?": "{ after?: number; before?: number; }",
+          "automatic?": "boolean",
+          "tags?": "string[]"
+        }
+      },
+      "CheckpointManager": {
+        "kind": "class",
+        "members": {
+          "create": "(options: CheckpointCreateOptions) => Checkpoint",
+          "get": "(id: string) => Checkpoint | undefined",
+          "getByName": "(name: string) => Checkpoint | undefined",
+          "getAll": "() => Checkpoint[]",
+          "filter": "(options: CheckpointFilterOptions) => Checkpoint[]",
+          "getAtStep": "(stepIndex: number) => Checkpoint | undefined",
+          "getAfterStep": "(stepIndex: number) => Checkpoint | undefined",
+          "getInRange": "(startStep: number, endStep: number) => Checkpoint[]",
+          "getState": "(id: string) => AgentState | undefined",
+          "update": "(id: string, updates: Partial<Pick<Checkpoint, \"name\" | \"description\">>) => boolean",
+          "delete": "(id: string) => boolean",
+          "clear": "() => void",
+          "count": "number",
+          "getLatest": "() => Checkpoint | undefined",
+          "getFirst": "() => Checkpoint | undefined",
+          "getManual": "() => Checkpoint[]",
+          "getAutomatic": "() => Checkpoint[]",
+          "export": "() => Checkpoint[]",
+          "import": "(checkpoints: Checkpoint[]) => void"
+        },
+        "constructors": ["() => CheckpointManager"],
+        "statics": {}
+      },
+      "ComparisonMetric": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "original": "number",
+          "modified": "number",
+          "delta": "number",
+          "deltaPercent": "number",
+          "improved": "boolean"
+        }
+      },
+      "ContributingFactor": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "string",
+          "description": "string",
+          "severity": "\"low\" | \"medium\" | \"high\" | \"critical\"",
+          "stepIndices": "number[]",
+          "evidence?": "Record<string, unknown>"
+        }
+      },
+      "createAgentDebugger": {
+        "kind": "function",
+        "signature": "(options?: AgentDebuggerOptions) => AgentDebugger"
+      },
+      "createBreakpointManager": {
+        "kind": "function",
+        "signature": "() => BreakpointManager"
+      },
+      "createCheckpointManager": {
+        "kind": "function",
+        "signature": "() => CheckpointManager"
+      },
+      "createDebugger": {
+        "kind": "function",
+        "signature": "(config?: Partial<DebuggerConfig>) => Debugger"
+      },
+      "createDebugMiddleware": {
+        "kind": "function",
+        "signature": "(options?: DebugMiddlewareOptions) => DebugMiddleware"
+      },
+      "createDebugSession": {
+        "kind": "function",
+        "signature": "(config: SessionConfig) => DebugSessionManager"
+      },
+      "createDecisionTreeBuilder": {
+        "kind": "function",
+        "signature": "(buildOptions?: TreeBuildOptions, layoutOptions?: LayoutOptions) => DecisionTreeBuilder"
+      },
+      "createFailureAnalyzer": {
+        "kind": "function",
+        "signature": "(options?: AnalysisOptions) => FailureAnalyzer"
+      },
+      "createFileStorage": {
+        "kind": "function",
+        "signature": "(options: FileStorageOptions) => FileStorage"
+      },
+      "createFlowGraphBuilder": {
+        "kind": "function",
+        "signature": "(options?: GraphBuildOptions) => FlowGraphBuilder"
+      },
+      "createInspector": {
+        "kind": "function",
+        "signature": "(steps: ExecutionStep[], state: AgentState, config?: InspectorConfig) => Inspector"
+      },
+      "createMemoryStorage": {
+        "kind": "function",
+        "signature": "(options?: MemoryStorageOptions) => MemoryStorage"
+      },
+      "createRecorder": {
+        "kind": "function",
+        "signature": "(config?: Partial<RecorderConfig>, storage?: RecordingStorageAdapter) => Recorder"
+      },
+      "createReplayController": {
+        "kind": "function",
+        "signature": "(recording: Recording, session: ReplaySession, config: Required<ReplayConfig>) => ReplayController"
+      },
+      "createReplayEngine": {
+        "kind": "function",
+        "signature": "(config?: Partial<ReplayConfig>) => ReplayEngine"
+      },
+      "createSnapshotManager": {
+        "kind": "function",
+        "signature": "(options?: SnapshotOptions) => SnapshotManager"
+      },
+      "createStateRestorer": {
+        "kind": "function",
+        "signature": "(options?: RestoreOptions) => StateRestorer"
+      },
+      "createTimeline": {
+        "kind": "function",
+        "signature": "() => Timeline"
+      },
+      "createWhatIfEngine": {
+        "kind": "function",
+        "signature": "() => WhatIfEngine"
+      },
+      "debounce": {
+        "kind": "function",
+        "signature": "<T extends (...args: unknown[]) => unknown>(fn: T, delay: number) => (...args: Parameters<T>) => void"
+      },
+      "DebuggableAgent": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "model": "string",
+          "getState?": "() => AgentState",
+          "onStep?": "(callback: (step: ExecutionStep) => void) => void"
+        }
+      },
+      "Debugger": {
+        "kind": "class",
+        "members": {
+          "attach": "(agent: DebuggableAgent) => void",
+          "detach": "() => void",
+          "startSession": "(options?: Partial<SessionConfig>) => DebugSessionManager",
+          "endSession": "() => Recording | undefined",
+          "getSession": "() => DebugSessionManager | undefined",
+          "getSessionById": "(id: string) => DebugSessionManager | undefined",
+          "setBreakpoint": "(options: BreakpointOptions) => Breakpoint | undefined",
+          "clearBreakpoints": "() => void",
+          "continue": "() => void",
+          "stepOver": "() => void",
+          "stepInto": "() => void",
+          "stepOut": "() => void",
+          "pause": "() => void",
+          "stop": "() => void",
+          "createCheckpoint": "(options: { name: string; description?: string; }) => Checkpoint | undefined",
+          "listCheckpoints": "() => Checkpoint[]",
+          "restoreCheckpoint": "(id: string) => boolean",
+          "inspect": "() => Inspector | undefined",
+          "recordStep": "(step: Partial<ExecutionStep>, state?: AgentState) => boolean",
+          "steps": "() => StepBuilder",
+          "getConfig": "() => Readonly<DebuggerConfig>",
+          "eventNames": "() => (keyof DebuggerEvents)[]",
+          "listeners": "<T extends keyof DebuggerEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<DebuggerEvents>[Extract<T, keyof DebuggerEvents>]) => void)[]",
+          "listenerCount": "(event: keyof DebuggerEvents) => number",
+          "emit": "<T extends keyof DebuggerEvents>(event: T, ...args: EventEmitter.ArgumentMap<DebuggerEvents>[Extract<T, keyof DebuggerEvents>]) => boolean",
+          "on": "<T extends keyof DebuggerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<DebuggerEvents>[Extract<T, keyof DebuggerEvents>]) => void, context?: any) => Debugger",
+          "addListener": "<T extends keyof DebuggerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<DebuggerEvents>[Extract<T, keyof DebuggerEvents>]) => void, context?: any) => Debugger",
+          "once": "<T extends keyof DebuggerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<DebuggerEvents>[Extract<T, keyof DebuggerEvents>]) => void, context?: any) => Debugger",
+          "removeListener": "<T extends keyof DebuggerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<DebuggerEvents>[Extract<T, keyof DebuggerEvents>]) => void, context?: any, once?: boolean) => Debugger",
+          "off": "<T extends keyof DebuggerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<DebuggerEvents>[Extract<T, keyof DebuggerEvents>]) => void, context?: any, once?: boolean) => Debugger",
+          "removeAllListeners": "(event?: keyof DebuggerEvents) => Debugger"
+        },
+        "constructors": ["(config?: Partial<DebuggerConfig>) => Debugger"],
+        "statics": {
+          "Breakpoints": "{ atStep(step: number, description?: string): BreakpointOptions; onToolCall(description?: string): BreakpointOptions; onTool(toolName: string, description?: string): BreakpointOptions; onError(description?: string): BreakpointOptions; onDecision(condition?: BreakpointCondition): BreakpointOptions; onLowConfidence(threshold?: number): BreakpointOptions; onMemoryChange(description?: string): BreakpointOptions; custom(condition: BreakpointCondition, description?: string): BreakpointOptions; }",
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "DebuggerConfig": {
+        "kind": "interface",
+        "members": {
+          "storagePath?": "string",
+          "recording?": "RecordingConfig",
+          "maxSteps?": "number",
+          "autoCheckpoint?": "boolean",
+          "checkpointInterval?": "number",
+          "profiling?": "boolean"
+        }
+      },
+      "DebuggerEvents": {
+        "kind": "interface",
+        "members": {
+          "session:started": "(sessionId: string) => void",
+          "session:ended": "(sessionId: string, recording: Recording) => void",
+          "step": "(step: ExecutionStep) => void",
+          "breakpoint:hit": "(breakpoint: Breakpoint, step: ExecutionStep) => void",
+          "paused": "(reason: string) => void",
+          "resumed": "() => void",
+          "error": "(error: Error) => void"
+        }
+      },
+      "DebugMiddleware": {
+        "kind": "class",
+        "members": {
+          "startSession": "(context: ExecutionContext) => void",
+          "endSession": "() => void",
+          "onInput": "(input: unknown, context?: ExecutionContext) => void",
+          "onPrompt": "(prompt: string | AgentMessage[], context?: ExecutionContext) => void",
+          "onResponse": "(response: string, usage?: TokenUsage, context?: ExecutionContext) => void",
+          "onToolCall": "(tool: { id?: string; name: string; arguments: Record<string, unknown>; }, context?: ExecutionContext) => void",
+          "onToolResult": "(tool: { id: string; name: string; result: unknown; success: boolean; }, context?: ExecutionContext) => void",
+          "onDecision": "(decision: Decision, context?: ExecutionContext) => void",
+          "onError": "(error: Error, context?: ExecutionContext) => void",
+          "onMemoryWrite": "(data: Record<string, unknown>, context?: ExecutionContext) => void",
+          "onMemoryRead": "(query: string | Record<string, unknown>, result: unknown, context?: ExecutionContext) => void",
+          "createCheckpoint": "(name: string, description?: string) => void",
+          "getDebugger": "() => Debugger",
+          "getRecorder": "() => Recorder",
+          "isActive": "() => boolean",
+          "createHandler": "() => { beforeExecute: (context: ExecutionContext) => Promise<void>; afterExecute: (context: ExecutionContext) => Promise<void>; onStep: (type: StepType, data: Record<string, unknown>, context: ExecutionContext) => void; onError: (error: Error, context: ExecutionContext) => void; }"
+        },
+        "constructors": [
+          "(options?: DebugMiddlewareOptions) => DebugMiddleware"
+        ],
+        "statics": {}
+      },
+      "DebugMiddlewareOptions": {
+        "kind": "interface",
+        "members": {
+          "enabled?": "boolean",
+          "recordEnabled?": "boolean",
+          "debugger?": "Debugger",
+          "recorder?": "Recorder",
+          "autoStart?": "boolean",
+          "includePrompts?": "boolean",
+          "includeResponses?": "boolean"
+        }
+      },
+      "DebugSession": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "agentId": "string",
+          "state": "DebugSessionState",
+          "startedAt": "number",
+          "endedAt?": "number",
+          "currentStep": "number",
+          "totalSteps": "number",
+          "breakpoints": "Breakpoint[]",
+          "checkpoints": "string[]",
+          "recordingId?": "string"
+        }
+      },
+      "DebugSessionManager": {
+        "kind": "class",
+        "members": {
+          "id": "string",
+          "sessionState": "DebugSessionState",
+          "start": "() => void",
+          "stop": "() => void",
+          "pause": "() => void",
+          "continue": "() => void",
+          "stepOver": "() => void",
+          "stepInto": "() => void",
+          "stepOut": "() => void",
+          "addStep": "(step: ExecutionStep, agentState: AgentState) => boolean",
+          "waitForContinue": "() => Promise<StepAction>",
+          "setBreakpoint": "(options: BreakpointOptions) => Breakpoint",
+          "removeBreakpoint": "(id: string) => boolean",
+          "getBreakpoints": "() => Breakpoint[]",
+          "createCheckpoint": "(options: { name: string; description?: string; automatic?: boolean; }) => Checkpoint",
+          "getCheckpoint": "(id: string) => Checkpoint | undefined",
+          "getCheckpoints": "() => Checkpoint[]",
+          "restoreCheckpoint": "(id: string) => boolean",
+          "inspect": "() => Inspector",
+          "getState": "() => AgentState",
+          "getSteps": "() => ExecutionStep[]",
+          "getSession": "() => DebugSession",
+          "complete": "() => void",
+          "error": "(err: Error) => void",
+          "toRecording": "() => Recording",
+          "eventNames": "() => (keyof SessionEvents)[]",
+          "listeners": "<T extends keyof SessionEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<SessionEvents>[Extract<T, keyof SessionEvents>]) => void)[]",
+          "listenerCount": "(event: keyof SessionEvents) => number",
+          "emit": "<T extends keyof SessionEvents>(event: T, ...args: EventEmitter.ArgumentMap<SessionEvents>[Extract<T, keyof SessionEvents>]) => boolean",
+          "on": "<T extends keyof SessionEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<SessionEvents>[Extract<T, keyof SessionEvents>]) => void, context?: any) => DebugSessionManager",
+          "addListener": "<T extends keyof SessionEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<SessionEvents>[Extract<T, keyof SessionEvents>]) => void, context?: any) => DebugSessionManager",
+          "once": "<T extends keyof SessionEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<SessionEvents>[Extract<T, keyof SessionEvents>]) => void, context?: any) => DebugSessionManager",
+          "removeListener": "<T extends keyof SessionEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<SessionEvents>[Extract<T, keyof SessionEvents>]) => void, context?: any, once?: boolean) => DebugSessionManager",
+          "off": "<T extends keyof SessionEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<SessionEvents>[Extract<T, keyof SessionEvents>]) => void, context?: any, once?: boolean) => DebugSessionManager",
+          "removeAllListeners": "(event?: keyof SessionEvents) => DebugSessionManager"
+        },
+        "constructors": ["(config: SessionConfig) => DebugSessionManager"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "DebugSessionState": {
+        "kind": "type",
+        "signature": "\"paused\" | \"error\" | \"idle\" | \"running\" | \"stopped\" | \"completed\""
+      },
+      "Decision": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "prompt": "string",
+          "options": "DecisionOption[]",
+          "chosenIndex": "number",
+          "chosen": "DecisionOption",
+          "confidence": "number",
+          "reasoning?": "string",
+          "reason?": "string",
+          "timestamp": "number"
+        }
+      },
+      "DecisionOption": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "description": "string",
+          "score?": "number",
+          "predictedOutcome?": "string"
+        }
+      },
+      "DecisionTree": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "root": "DecisionTreeNode",
+          "nodes": "DecisionTreeNode[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "DecisionTreeBuilder": {
+        "kind": "class",
+        "members": {
+          "build": "(recording: Recording) => DecisionTree",
+          "addNode": "(options: NodeOptions) => DecisionTreeNode",
+          "getNode": "(id: string) => DecisionTreeNode | undefined",
+          "getRoot": "() => DecisionTreeNode | undefined",
+          "getNodes": "() => DecisionTreeNode[]",
+          "getNodesAtDepth": "(depth: number) => DecisionTreeNode[]",
+          "getDepth": "() => number",
+          "findPath": "(nodeId: string) => DecisionTreeNode[]",
+          "findByStepIndex": "(stepIndex: number) => DecisionTreeNode[]",
+          "findDecisionNodes": "() => DecisionTreeNode[]",
+          "clear": "() => void",
+          "export": "() => DecisionTree",
+          "toMermaid": "() => string",
+          "calculateLayout": "() => Map<string, { x: number; y: number; }>"
+        },
+        "constructors": [
+          "(buildOptions?: TreeBuildOptions, layoutOptions?: LayoutOptions) => DecisionTreeBuilder"
+        ],
+        "statics": {}
+      },
+      "DecisionTreeNode": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "label": "string",
+          "type": "\"decision\" | \"outcome\" | \"action\" | \"branch\"",
+          "decision?": "Decision",
+          "stepIndex?": "number",
+          "children": "string[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "deepClone": {
+        "kind": "function",
+        "signature": "<T>(obj: T) => T"
+      },
+      "diff": {
+        "kind": "function",
+        "signature": "(lhs: unknown, rhs: unknown, path?: string[]) => Difference[]"
+      },
+      "Difference": {
+        "kind": "interface",
+        "members": {
+          "path": "string[]",
+          "kind": "\"N\" | \"D\" | \"E\" | \"A\"",
+          "lhs?": "unknown",
+          "rhs?": "unknown",
+          "index?": "number",
+          "item?": "Difference"
+        }
+      },
+      "duration": {
+        "kind": "function",
+        "signature": "(start: number, end?: number) => number"
+      },
+      "EdgeStyle": {
+        "kind": "interface",
+        "members": {
+          "stroke?": "string",
+          "strokeWidth?": "number",
+          "lineType?": "\"solid\" | \"dashed\" | \"dotted\"",
+          "arrowType?": "\"arrow\" | \"none\" | \"diamond\"",
+          "curveType?": "\"step\" | \"straight\" | \"bezier\""
+        }
+      },
+      "ErrorInfo": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "message": "string",
+          "stack?": "string",
+          "code?": "string",
+          "data?": "unknown"
+        }
+      },
+      "estimateSize": {
+        "kind": "function",
+        "signature": "(obj: unknown) => number"
+      },
+      "ExecutionContext": {
+        "kind": "interface",
+        "members": {
+          "agentId": "string",
+          "agentName": "string",
+          "model": "string",
+          "messages": "AgentMessage[]",
+          "tools": "string[]",
+          "memory?": "Record<string, unknown>",
+          "context?": "Record<string, unknown>"
+        }
+      },
+      "ExecutionStep": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "index": "number",
+          "type": "StepType",
+          "timestamp": "number",
+          "durationMs": "number",
+          "input?": "unknown",
+          "output?": "unknown",
+          "toolCall?": "ToolCall",
+          "decision?": "Decision",
+          "memory?": "MemorySnapshot",
+          "tokenUsage?": "TokenUsage",
+          "metadata?": "Record<string, unknown>",
+          "parentId?": "string",
+          "childIds?": "string[]",
+          "error?": "ErrorInfo"
+        }
+      },
+      "ExportFormat": {
+        "kind": "type",
+        "signature": "\"mermaid\" | \"dot\" | \"json\" | \"svg\""
+      },
+      "FactorCategory": {
+        "kind": "type",
+        "signature": "\"tool-failure\" | \"context-issue\" | \"decision-error\" | \"resource-limit\" | \"external-dependency\" | \"configuration\" | \"unknown\""
+      },
+      "FailureAnalysis": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "recordingId": "string",
+          "analyzedAt": "number",
+          "rootCause": "string",
+          "contributingFactors": "ContributingFactor[]",
+          "recommendations": "Recommendation[]",
+          "errorStepIndex?": "number",
+          "errorMessage?": "string",
+          "stackTrace?": "string",
+          "severity": "\"low\" | \"medium\" | \"high\" | \"critical\"",
+          "confidence": "number"
+        }
+      },
+      "FailureAnalyzer": {
+        "kind": "class",
+        "members": {
+          "analyze": "(recording: Recording) => FailureAnalysis",
+          "analyzeSteps": "(steps: ExecutionStep[]) => StepAnalysis[]",
+          "addPattern": "(pattern: FailurePattern) => void",
+          "removePattern": "(patternId: string) => boolean",
+          "getPatterns": "() => FailurePattern[]"
+        },
+        "constructors": ["(options?: AnalysisOptions) => FailureAnalyzer"],
+        "statics": {}
+      },
+      "FailurePattern": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description": "string",
+          "matcher": "(recording: Recording, steps: ExecutionStep[]) => boolean",
+          "severity": "\"low\" | \"medium\" | \"high\" | \"critical\"",
+          "recommendations": "string[]"
+        }
+      },
+      "FileStorage": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "save": "(recording: Recording) => Promise<void>",
+          "load": "(id: string) => Promise<Recording | undefined>",
+          "delete": "(id: string) => Promise<boolean>",
+          "list": "() => Promise<RecordingMeta[]>",
+          "query": "(options: { agentId?: string; status?: string; startAfter?: number; startBefore?: number; limit?: number; }) => Promise<RecordingMeta[]>",
+          "saveCheckpoint": "(checkpoint: Checkpoint) => Promise<void>",
+          "loadCheckpoint": "(id: string) => Promise<Checkpoint | undefined>",
+          "listCheckpoints": "(recordingId: string) => Promise<Checkpoint[]>",
+          "getStats": "() => Promise<{ totalRecordings: number; totalCheckpoints: number; totalSizeBytes: number; }>"
+        },
+        "constructors": ["(options: FileStorageOptions) => FileStorage"],
+        "statics": {}
+      },
+      "FileStorageOptions": {
+        "kind": "interface",
+        "members": {
+          "basePath": "string",
+          "extension?": "string",
+          "compress?": "boolean",
+          "prettyPrint?": "boolean",
+          "fs": "FileSystem"
+        }
+      },
+      "FileSystem": {
+        "kind": "interface",
+        "members": {
+          "readFile": "(path: string) => Promise<string>",
+          "writeFile": "(path: string, content: string) => Promise<void>",
+          "exists": "(path: string) => Promise<boolean>",
+          "mkdir": "(path: string, options?: { recursive?: boolean; }) => Promise<void>",
+          "readdir": "(path: string) => Promise<string[]>",
+          "unlink": "(path: string) => Promise<void>",
+          "stat": "(path: string) => Promise<{ isFile(): boolean; isDirectory(): boolean; mtime: Date; }>"
+        }
+      },
+      "FlowEdgeStyle": {
+        "kind": "interface",
+        "members": {
+          "stroke?": "string",
+          "strokeWidth?": "number",
+          "lineType?": "\"solid\" | \"dashed\" | \"dotted\"",
+          "arrowType?": "\"arrow\" | \"none\" | \"diamond\"",
+          "curveType?": "\"step\" | \"straight\" | \"bezier\""
+        }
+      },
+      "FlowGraph": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "nodes": "FlowGraphNode[]",
+          "edges": "FlowGraphEdge[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "FlowGraphBuilder": {
+        "kind": "class",
+        "members": {
+          "build": "(recording: Recording) => FlowGraph",
+          "addNode": "(options: { label: string; type: StepType; stepIndex?: number; style?: NodeStyle; metadata?: Record<string, unknown>; }) => FlowGraphNode",
+          "addEdge": "(sourceId: string, targetId: string, options?: { label?: string; style?: EdgeStyle; durationMs?: number; }) => FlowGraphEdge",
+          "getNode": "(id: string) => FlowGraphNode | undefined",
+          "getNodes": "() => FlowGraphNode[]",
+          "getNodesByType": "(type: StepType) => FlowGraphNode[]",
+          "getEdge": "(id: string) => FlowGraphEdge | undefined",
+          "getEdges": "() => FlowGraphEdge[]",
+          "getEdgesFrom": "(nodeId: string) => FlowGraphEdge[]",
+          "getEdgesTo": "(nodeId: string) => FlowGraphEdge[]",
+          "findPath": "(startId: string, endId: string) => FlowGraphNode[] | null",
+          "getStats": "() => { nodeCount: number; edgeCount: number; nodesByType: Record<string, number>; avgDuration: number; }",
+          "clear": "() => void",
+          "export": "() => FlowGraph",
+          "toMermaid": "() => string",
+          "toDOT": "() => string"
+        },
+        "constructors": ["(options?: GraphBuildOptions) => FlowGraphBuilder"],
+        "statics": {}
+      },
+      "FlowGraphEdge": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "source": "string",
+          "target": "string",
+          "label?": "string",
+          "style?": "FlowEdgeStyle",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "FlowGraphNode": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "label": "string",
+          "type": "StepType",
+          "stepIndex?": "number",
+          "style?": "FlowNodeStyle",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "FlowNodeStyle": {
+        "kind": "interface",
+        "members": {
+          "fill?": "string",
+          "stroke?": "string",
+          "strokeWidth?": "number",
+          "shape?": "\"diamond\" | \"rectangle\" | \"ellipse\" | \"hexagon\"",
+          "fontSize?": "number",
+          "textColor?": "string"
+        }
+      },
+      "FlowNodeType": {
+        "kind": "type",
+        "signature": "\"error\" | \"tool-call\" | \"tool-result\" | \"decision\" | \"custom\" | \"input\" | \"prompt\" | \"response\" | \"memory-read\" | \"memory-write\" | \"handoff\" | \"delegation\" | \"output\""
+      },
+      "formatBytes": {
+        "kind": "function",
+        "signature": "(bytes: number) => string"
+      },
+      "formatDuration": {
+        "kind": "function",
+        "signature": "(ms: number) => string"
+      },
+      "generateId": {
+        "kind": "function",
+        "signature": "(prefix?: string) => string"
+      },
+      "getAtPath": {
+        "kind": "function",
+        "signature": "(obj: unknown, path: string[]) => unknown"
+      },
+      "GraphBuildOptions": {
+        "kind": "interface",
+        "members": {
+          "groupSimilar?": "boolean",
+          "includeDurations?": "boolean",
+          "includeToolDetails?": "boolean",
+          "maxNodes?": "number",
+          "nodeStyles?": "Partial<Record<StepType, NodeStyle>>"
+        }
+      },
+      "IncrementalSnapshot": {
+        "kind": "interface",
+        "members": {
+          "diff?": "Difference[]",
+          "isFull": "boolean",
+          "previousId?": "string",
+          "id": "string",
+          "recordingId?": "string",
+          "stepIndex": "number",
+          "timestamp": "number",
+          "state": "AgentState",
+          "size?": "number",
+          "sizeBytes?": "number",
+          "compressed?": "boolean"
+        }
+      },
+      "InputVariation": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "InputVariationType",
+          "stepIndex": "number",
+          "original": "unknown",
+          "modified": "unknown",
+          "description?": "string"
+        }
+      },
+      "InputVariationType": {
+        "kind": "type",
+        "signature": "\"text-change\" | \"context-addition\" | \"context-removal\" | \"tool-result-change\" | \"state-modification\""
+      },
+      "Inspector": {
+        "kind": "class",
+        "members": {
+          "update": "(steps: ExecutionStep[], state: AgentState, stepIndex?: number) => void",
+          "getCurrentStepIndex": "() => number",
+          "setCurrentStepIndex": "(index: number) => void",
+          "inspect": "() => InspectorResult",
+          "getCurrentStep": "() => ExecutionStep | null",
+          "getStep": "(index: number) => ExecutionStep | undefined",
+          "getSteps": "() => ExecutionStep[]",
+          "getStepsUpToCurrent": "() => ExecutionStep[]",
+          "getToolCalls": "() => ToolCall[]",
+          "getToolCallsByName": "(name: string) => ToolCall[]",
+          "getDecisions": "() => Decision[]",
+          "getMemorySnapshot": "() => MemorySnapshot",
+          "getVariables": "() => Record<string, unknown>",
+          "getVariable": "(path: string) => unknown",
+          "getCallStack": "() => string[]",
+          "watch": "(path: string) => VariableWatch",
+          "unwatch": "(path: string) => boolean",
+          "getWatches": "() => VariableWatch[]",
+          "getChangedWatches": "() => VariableWatch[]",
+          "searchSteps": "(query: string, options?: { caseSensitive?: boolean; types?: string[]; }) => ExecutionStep[]",
+          "getStepSummary": "(step: ExecutionStep) => string",
+          "export": "() => Record<string, unknown>"
+        },
+        "constructors": [
+          "(steps: ExecutionStep[], state: AgentState, config?: InspectorConfig) => Inspector"
+        ],
+        "statics": {}
+      },
+      "InspectorConfig": {
+        "kind": "interface",
+        "members": {
+          "maxDepth?": "number",
+          "maxStringLength?": "number",
+          "includeFullMemory?": "boolean"
+        }
+      },
+      "InspectorResult": {
+        "kind": "interface",
+        "members": {
+          "currentStep": "ExecutionStep",
+          "stepIndex": "number",
+          "totalSteps": "number",
+          "state": "AgentState",
+          "toolCalls": "ToolCall[]",
+          "decisions": "Decision[]",
+          "memory": "MemorySnapshot",
+          "variables": "Record<string, unknown>",
+          "callStack": "string[]"
+        }
+      },
+      "isEqual": {
+        "kind": "function",
+        "signature": "(a: unknown, b: unknown) => boolean"
+      },
+      "LayoutOptions": {
+        "kind": "interface",
+        "members": {
+          "direction?": "\"horizontal\" | \"vertical\"",
+          "nodeSpacing?": "number",
+          "levelSpacing?": "number",
+          "nodeWidth?": "number",
+          "nodeHeight?": "number"
+        }
+      },
+      "MemorySnapshot": {
+        "kind": "interface",
+        "members": {
+          "working?": "Record<string, unknown>",
+          "shortTerm?": "unknown[]",
+          "longTermSummary?": "string",
+          "size": "number"
+        }
+      },
+      "MemoryStorage": {
+        "kind": "class",
+        "members": {
+          "save": "(recording: Recording) => Promise<void>",
+          "load": "(id: string) => Promise<Recording | undefined>",
+          "delete": "(id: string) => Promise<boolean>",
+          "list": "() => Promise<Array<{ id: string; agentId: string; agentName: string; status: string; startedAt: number; endedAt?: number; durationMs: number; stepsCount: number; }>>",
+          "query": "(options: { agentId?: string; status?: string; startAfter?: number; startBefore?: number; limit?: number; }) => Promise<Array<{ id: string; agentId: string; agentName: string; status: string; startedAt: number; endedAt?: number; durationMs: number; stepsCount: number; }>>",
+          "saveCheckpoint": "(checkpoint: Checkpoint) => void",
+          "loadCheckpoint": "(id: string) => Checkpoint | undefined",
+          "deleteCheckpoint": "(id: string) => boolean",
+          "listCheckpoints": "(recordingId: string) => Checkpoint[]",
+          "clear": "() => void",
+          "getStats": "() => { totalRecordings: number; totalCheckpoints: number; totalSizeBytes: number; maxRecordings: number; maxSizeBytes: number; utilizationPercent: number; }",
+          "exportAll": "() => { recordings: Recording[]; checkpoints: Checkpoint[]; }",
+          "importAll": "(data: { recordings: Recording[]; checkpoints?: Checkpoint[]; }) => void"
+        },
+        "constructors": ["(options?: MemoryStorageOptions) => MemoryStorage"],
+        "statics": {}
+      },
+      "MemoryStorageOptions": {
+        "kind": "interface",
+        "members": {
+          "maxRecordings?": "number",
+          "maxSizeBytes?": "number",
+          "deepCopy?": "boolean"
+        }
+      },
+      "MermaidOptions": {
+        "kind": "interface",
+        "members": {
+          "direction?": "\"TB\" | \"BT\" | \"LR\" | \"RL\"",
+          "includeStyles?": "boolean",
+          "theme?": "\"default\" | \"dark\" | \"forest\" | \"neutral\""
+        }
+      },
+      "Message": {
+        "kind": "interface",
+        "members": {
+          "role": "\"user\" | \"assistant\" | \"system\" | \"tool\"",
+          "content": "string",
+          "toolCallId?": "string",
+          "toolCalls?": "ToolCall[]",
+          "timestamp?": "number"
+        }
+      },
+      "NodeOptions": {
+        "kind": "interface",
+        "members": {
+          "label": "string",
+          "type": "\"decision\" | \"outcome\" | \"action\" | \"branch\"",
+          "decision?": "Decision",
+          "stepIndex?": "number",
+          "parentId?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "NodeStyle": {
+        "kind": "interface",
+        "members": {
+          "fill?": "string",
+          "stroke?": "string",
+          "strokeWidth?": "number",
+          "shape?": "\"diamond\" | \"rectangle\" | \"ellipse\" | \"hexagon\"",
+          "fontSize?": "number",
+          "textColor?": "string"
+        }
+      },
+      "now": {
+        "kind": "function",
+        "signature": "() => number"
+      },
+      "PathAnalysis": {
+        "kind": "interface",
+        "members": {
+          "recordingId": "string",
+          "totalPaths": "number",
+          "criticalPoints": "number[]",
+          "alternatives": "AlternativePathAnalysis[]",
+          "optimalPath?": "string"
+        }
+      },
+      "PerformanceProfile": {
+        "kind": "interface",
+        "members": {
+          "recordingId": "string",
+          "totalDurationMs": "number",
+          "llmTimeMs": "number",
+          "toolTimeMs": "number",
+          "overheadMs": "number",
+          "tokens": "{ total: number; perSecond: number; costUSD: number; }",
+          "bottlenecks": "Bottleneck[]",
+          "stepPerformance": "StepPerformance[]"
+        }
+      },
+      "PlaybackState": {
+        "kind": "interface",
+        "members": {
+          "currentStep": "number",
+          "state": "AgentState",
+          "isPaused": "boolean",
+          "pauseReason?": "string"
+        }
+      },
+      "Recommendation": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "priority": "number",
+          "title": "string",
+          "description": "string",
+          "relatedFactors": "string[]"
+        }
+      },
+      "Recorder": {
+        "kind": "class",
+        "members": {
+          "start": "(agentId: string, initialState: AgentState, agentName?: string) => string",
+          "stop": "() => Recording",
+          "pause": "() => void",
+          "resume": "() => void",
+          "recordStep": "(step: ExecutionStep, state: AgentState) => boolean",
+          "createCheckpoint": "(name: string, description?: string) => Checkpoint | undefined",
+          "getState": "() => RecordingState",
+          "getRecordingId": "() => string | undefined",
+          "getStepsCount": "() => number",
+          "getEstimatedSize": "() => number",
+          "getTimeline": "() => Timeline",
+          "getSnapshots": "() => Snapshot[]",
+          "getCheckpoints": "() => Checkpoint[]",
+          "save": "() => Promise<void>",
+          "eventNames": "() => (keyof RecorderEvents)[]",
+          "listeners": "<T extends keyof RecorderEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<RecorderEvents>[Extract<T, keyof RecorderEvents>]) => void)[]",
+          "listenerCount": "(event: keyof RecorderEvents) => number",
+          "emit": "<T extends keyof RecorderEvents>(event: T, ...args: EventEmitter.ArgumentMap<RecorderEvents>[Extract<T, keyof RecorderEvents>]) => boolean",
+          "on": "<T extends keyof RecorderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<RecorderEvents>[Extract<T, keyof RecorderEvents>]) => void, context?: any) => Recorder",
+          "addListener": "<T extends keyof RecorderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<RecorderEvents>[Extract<T, keyof RecorderEvents>]) => void, context?: any) => Recorder",
+          "once": "<T extends keyof RecorderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<RecorderEvents>[Extract<T, keyof RecorderEvents>]) => void, context?: any) => Recorder",
+          "removeListener": "<T extends keyof RecorderEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<RecorderEvents>[Extract<T, keyof RecorderEvents>]) => void, context?: any, once?: boolean) => Recorder",
+          "off": "<T extends keyof RecorderEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<RecorderEvents>[Extract<T, keyof RecorderEvents>]) => void, context?: any, once?: boolean) => Recorder",
+          "removeAllListeners": "(event?: keyof RecorderEvents) => Recorder"
+        },
+        "constructors": [
+          "(config?: Partial<RecorderConfig>, storage?: RecordingStorageAdapter) => Recorder"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "RecorderConfig": {
+        "kind": "interface",
+        "members": {
+          "includePrompts?": "boolean",
+          "includeResponses?": "boolean",
+          "includeToolCalls?": "boolean",
+          "includeMemory?": "boolean",
+          "includeMetadata?": "boolean",
+          "compression?": "boolean",
+          "maxSizeBytes?": "number",
+          "autoSnapshot?": "boolean",
+          "snapshotInterval?": "number",
+          "maxRecordings?": "number",
+          "retentionDays?": "number",
+          "checkpointInterval?": "number",
+          "includeEmbeddings?": "boolean",
+          "storage?": "RecordingStorageAdapter"
+        }
+      },
+      "RecorderEvents": {
+        "kind": "interface",
+        "members": {
+          "recording:started": "(recordingId: string) => void",
+          "recording:stopped": "(recording: Recording) => void",
+          "recording:paused": "() => void",
+          "recording:resumed": "() => void",
+          "step:recorded": "(step: ExecutionStep) => void",
+          "snapshot:created": "(snapshot: Snapshot) => void",
+          "checkpoint:created": "(checkpoint: Checkpoint) => void",
+          "error": "(error: Error) => void"
+        }
+      },
+      "Recording": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "agentId": "string",
+          "agentName": "string",
+          "status": "RecordingStatus",
+          "startedAt": "number",
+          "endedAt?": "number",
+          "durationMs": "number",
+          "steps": "ExecutionStep[]",
+          "toolCalls": "ToolCall[]",
+          "decisions": "Decision[]",
+          "checkpoints": "Checkpoint[]",
+          "initialState": "AgentState",
+          "finalState?": "AgentState",
+          "tokenUsage": "TokenUsage",
+          "outcome?": "RecordingOutcome",
+          "error?": "ErrorInfo",
+          "metadata?": "RecordingMetadata",
+          "version": "string"
+        }
+      },
+      "RecordingConfig": {
+        "kind": "interface",
+        "members": {
+          "enabled?": "boolean",
+          "includePrompts?": "boolean",
+          "includeResponses?": "boolean",
+          "includeToolCalls?": "boolean",
+          "includeMemory?": "boolean",
+          "includeMetadata?": "boolean",
+          "compression?": "boolean",
+          "maxSizeBytes?": "number"
+        }
+      },
+      "RecordingListOptions": {
+        "kind": "interface",
+        "members": {
+          "agentId?": "string",
+          "status?": "RecordingStatus",
+          "startDate?": "Date",
+          "endDate?": "Date",
+          "tags?": "string[]",
+          "sort?": "\"newest\" | \"oldest\" | \"longest\" | \"shortest\"",
+          "limit?": "number",
+          "offset?": "number"
+        }
+      },
+      "RecordingListResult": {
+        "kind": "interface",
+        "members": {
+          "recordings": "RecordingSummary[]",
+          "total": "number",
+          "hasMore": "boolean"
+        }
+      },
+      "RecordingMeta": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "agentId": "string",
+          "agentName": "string",
+          "status": "string",
+          "startedAt": "number",
+          "endedAt?": "number",
+          "durationMs": "number",
+          "stepsCount": "number",
+          "filePath": "string",
+          "fileSize?": "number"
+        }
+      },
+      "RecordingMetadata": {
+        "kind": "interface",
+        "members": {
+          "model?": "string",
+          "provider?": "string",
+          "tags?": "string[]",
+          "userId?": "string",
+          "sessionId?": "string",
+          "environment?": "string",
+          "totalSteps?": "number",
+          "totalToolCalls?": "number",
+          "totalDecisions?": "number",
+          "hasErrors?": "boolean",
+          "compressionUsed?": "boolean",
+          "recordingVersion?": "string",
+          "custom?": "Record<string, unknown>"
+        }
+      },
+      "RecordingOutcome": {
+        "kind": "interface",
+        "members": {
+          "success": "boolean",
+          "output?": "unknown",
+          "outputType?": "string",
+          "summary?": "string"
+        }
+      },
+      "RecordingStatus": {
+        "kind": "type",
+        "signature": "\"completed\" | \"recording\" | \"failed\" | \"aborted\""
+      },
+      "RecordingStorageAdapter": {
+        "kind": "interface",
+        "members": {
+          "save": "(recording: Recording) => Promise<void>",
+          "load": "(id: string) => Promise<Recording | null | undefined>",
+          "list": "(options?: RecordingListOptions) => Promise<RecordingListResult | RecordingSummary[] | unknown[]>",
+          "delete": "(id: string) => Promise<boolean>",
+          "exists?": "(id: string) => Promise<boolean>",
+          "getStats?": "() => StorageStats | Promise<StorageStats>"
+        }
+      },
+      "RecordingSummary": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "agentId": "string",
+          "agentName": "string",
+          "status": "RecordingStatus",
+          "startedAt": "number",
+          "durationMs": "number",
+          "stepCount": "number",
+          "toolCallCount": "number",
+          "tokenUsage": "TokenUsage",
+          "success": "boolean",
+          "tags?": "string[]"
+        }
+      },
+      "ReplayComparison": {
+        "kind": "interface",
+        "members": {
+          "original": "unknown",
+          "modified": "unknown",
+          "identical": "boolean",
+          "differences": "ReplayDifference[]",
+          "costDelta?": "number",
+          "tokenDelta?": "number",
+          "qualityDelta?": "number",
+          "durationDelta": "number"
+        }
+      },
+      "ReplayConfig": {
+        "kind": "interface",
+        "members": {
+          "speedMultiplier": "number",
+          "pauseOnDecisions": "boolean",
+          "pauseOnErrors": "boolean",
+          "pauseOnToolCalls": "boolean",
+          "executeTools": "boolean",
+          "executeLLM": "boolean",
+          "compareResults": "boolean",
+          "trackDifferences": "boolean"
+        }
+      },
+      "ReplayController": {
+        "kind": "class",
+        "members": {
+          "stepForward": "() => ExecutionStep | undefined",
+          "stepBackward": "() => ExecutionStep | undefined",
+          "jumpToStep": "(stepIndex: number) => ExecutionStep | undefined",
+          "jumpToCheckpoint": "(checkpointId: string) => boolean",
+          "getNextCheckpoint": "() => Checkpoint | undefined",
+          "getPreviousCheckpoint": "() => Checkpoint | undefined",
+          "pause": "(reason?: string) => void",
+          "resume": "() => void",
+          "getCurrentStep": "() => ExecutionStep | undefined",
+          "getCurrentState": "() => AgentState",
+          "getPlaybackState": "() => PlaybackState",
+          "isAtBeginning": "() => boolean",
+          "isAtEnd": "() => boolean",
+          "getProgress": "() => number",
+          "getCheckpoints": "() => Checkpoint[]",
+          "stepsCount": "number",
+          "eventNames": "() => (keyof ReplayControllerEvents)[]",
+          "listeners": "<T extends keyof ReplayControllerEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<ReplayControllerEvents>[Extract<T, keyof ReplayControllerEvents>]) => void)[]",
+          "listenerCount": "(event: keyof ReplayControllerEvents) => number",
+          "emit": "<T extends keyof ReplayControllerEvents>(event: T, ...args: EventEmitter.ArgumentMap<ReplayControllerEvents>[Extract<T, keyof ReplayControllerEvents>]) => boolean",
+          "on": "<T extends keyof ReplayControllerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ReplayControllerEvents>[Extract<T, keyof ReplayControllerEvents>]) => void, context?: any) => ReplayController",
+          "addListener": "<T extends keyof ReplayControllerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ReplayControllerEvents>[Extract<T, keyof ReplayControllerEvents>]) => void, context?: any) => ReplayController",
+          "once": "<T extends keyof ReplayControllerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ReplayControllerEvents>[Extract<T, keyof ReplayControllerEvents>]) => void, context?: any) => ReplayController",
+          "removeListener": "<T extends keyof ReplayControllerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ReplayControllerEvents>[Extract<T, keyof ReplayControllerEvents>]) => void, context?: any, once?: boolean) => ReplayController",
+          "off": "<T extends keyof ReplayControllerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ReplayControllerEvents>[Extract<T, keyof ReplayControllerEvents>]) => void, context?: any, once?: boolean) => ReplayController",
+          "removeAllListeners": "(event?: keyof ReplayControllerEvents) => ReplayController"
+        },
+        "constructors": [
+          "(recording: Recording, session: ReplaySession, config: Required<ReplayConfig>) => ReplayController"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "ReplayControllerEvents": {
+        "kind": "interface",
+        "members": {
+          "step:replayed": "(step: ExecutionStep, state: AgentState) => void",
+          "paused": "(reason: string) => void",
+          "resumed": "() => void",
+          "checkpoint:reached": "(checkpoint: Checkpoint) => void",
+          "error": "(error: Error) => void"
+        }
+      },
+      "ReplayDifference": {
+        "kind": "interface",
+        "members": {
+          "stepIndex": "number",
+          "path": "string",
+          "original": "unknown",
+          "replayed": "unknown",
+          "type": "\"added\" | \"removed\" | \"changed\""
+        }
+      },
+      "ReplayEngine": {
+        "kind": "class",
+        "members": {
+          "start": "(recording: Recording, options?: ReplayOptions) => ReplaySession",
+          "pause": "() => void",
+          "resume": "() => void",
+          "stop": "() => void",
+          "setSpeed": "(speed: ReplaySpeed) => void",
+          "jumpToStep": "(stepIndex: number) => void",
+          "getSession": "() => ReplaySession | undefined",
+          "getSessionById": "(id: string) => ReplaySession | undefined",
+          "getSessions": "() => ReplaySession[]",
+          "eventNames": "() => (keyof ReplayEngineEvents)[]",
+          "listeners": "<T extends keyof ReplayEngineEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<ReplayEngineEvents>[Extract<T, keyof ReplayEngineEvents>]) => void)[]",
+          "listenerCount": "(event: keyof ReplayEngineEvents) => number",
+          "emit": "<T extends keyof ReplayEngineEvents>(event: T, ...args: EventEmitter.ArgumentMap<ReplayEngineEvents>[Extract<T, keyof ReplayEngineEvents>]) => boolean",
+          "on": "<T extends keyof ReplayEngineEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ReplayEngineEvents>[Extract<T, keyof ReplayEngineEvents>]) => void, context?: any) => ReplayEngine",
+          "addListener": "<T extends keyof ReplayEngineEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ReplayEngineEvents>[Extract<T, keyof ReplayEngineEvents>]) => void, context?: any) => ReplayEngine",
+          "once": "<T extends keyof ReplayEngineEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ReplayEngineEvents>[Extract<T, keyof ReplayEngineEvents>]) => void, context?: any) => ReplayEngine",
+          "removeListener": "<T extends keyof ReplayEngineEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ReplayEngineEvents>[Extract<T, keyof ReplayEngineEvents>]) => void, context?: any, once?: boolean) => ReplayEngine",
+          "off": "<T extends keyof ReplayEngineEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ReplayEngineEvents>[Extract<T, keyof ReplayEngineEvents>]) => void, context?: any, once?: boolean) => ReplayEngine",
+          "removeAllListeners": "(event?: keyof ReplayEngineEvents) => ReplayEngine"
+        },
+        "constructors": ["(config?: Partial<ReplayConfig>) => ReplayEngine"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "ReplayEngineEvents": {
+        "kind": "interface",
+        "members": {
+          "replay:started": "(session: ReplaySession) => void",
+          "replay:paused": "(session: ReplaySession) => void",
+          "replay:resumed": "(session: ReplaySession) => void",
+          "replay:stopped": "(session: ReplaySession) => void",
+          "replay:completed": "(result: ReplayResult) => void",
+          "step:replayed": "(step: ExecutionStep, state: AgentState) => void",
+          "step:modified": "(original: ExecutionStep, modified: ExecutionStep) => void",
+          "divergence:detected": "(differences: ReplayDifference[]) => void",
+          "error": "(error: Error) => void"
+        }
+      },
+      "ReplayModification": {
+        "kind": "interface",
+        "members": {
+          "stepIndex": "number",
+          "type": "ReplayModificationType",
+          "data?": "Record<string, unknown>"
+        }
+      },
+      "ReplayModificationType": {
+        "kind": "type",
+        "signature": "\"skip\" | \"modify\" | \"insert\" | \"replace\""
+      },
+      "ReplayOptions": {
+        "kind": "interface",
+        "members": {
+          "speed?": "ReplaySpeed",
+          "startStep?": "number",
+          "endStep?": "number",
+          "modifications?": "ReplayModification[]",
+          "executeTools?": "boolean",
+          "executeLLM?": "boolean",
+          "onToolCall?": "(step: ExecutionStep) => Promise<unknown>",
+          "onLLMCall?": "(step: ExecutionStep) => Promise<string>"
+        }
+      },
+      "ReplayResult": {
+        "kind": "interface",
+        "members": {
+          "sessionId": "string",
+          "recordingId": "string",
+          "success": "boolean",
+          "stepsReplayed": "number",
+          "differences": "ReplayDifference[]",
+          "finalState": "AgentState",
+          "startedAt": "number",
+          "completedAt": "number",
+          "durationMs": "number"
+        }
+      },
+      "ReplaySession": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "recordingId": "string",
+          "state": "ReplayState",
+          "currentStep": "number",
+          "totalSteps": "number",
+          "speed": "ReplaySpeed",
+          "startedAt": "number",
+          "completedAt?": "number",
+          "modifications": "ReplayModification[]",
+          "differences": "ReplayDifference[]"
+        }
+      },
+      "ReplaySpeed": {
+        "kind": "type",
+        "signature": "\"slow\" | \"normal\" | \"fast\" | \"instant\""
+      },
+      "ReplayState": {
+        "kind": "type",
+        "signature": "\"paused\" | \"idle\" | \"stopped\" | \"completed\" | \"playing\""
+      },
+      "RestoreOptions": {
+        "kind": "interface",
+        "members": {
+          "includeMemory?": "boolean",
+          "includeContext?": "boolean",
+          "includeMessages?": "boolean",
+          "includeTools?": "boolean"
+        }
+      },
+      "retry": {
+        "kind": "function",
+        "signature": "<T>(fn: () => Promise<T>, maxAttempts?: number, baseDelayMs?: number) => Promise<T>"
+      },
+      "safeParse": {
+        "kind": "function",
+        "signature": "<T>(json: string, defaultValue?: T) => T | undefined"
+      },
+      "safeStringify": {
+        "kind": "function",
+        "signature": "(obj: unknown, indent?: number) => string"
+      },
+      "ScenarioComparison": {
+        "kind": "interface",
+        "members": {
+          "scenarioId": "string",
+          "scenarioName": "string",
+          "originalRecordingId": "string",
+          "outcomeChanged": "boolean",
+          "divergencePoint?": "number",
+          "divergencePercentage": "number",
+          "differences": "ReplayDifference[]",
+          "summary": "string"
+        }
+      },
+      "ScenarioOptions": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description?": "string",
+          "recordingId": "string",
+          "modifications": "ReplayModification[]",
+          "executeTools?": "boolean",
+          "executeLLM?": "boolean",
+          "onToolCall?": "(step: ExecutionStep) => Promise<unknown>",
+          "onLLMCall?": "(step: ExecutionStep) => Promise<string>"
+        }
+      },
+      "ScenarioResult": {
+        "kind": "interface",
+        "members": {
+          "scenarioId": "string",
+          "success": "boolean",
+          "originalRecordingId": "string",
+          "modifiedSteps": "number",
+          "differences": "ReplayDifference[]",
+          "divergencePoint?": "number",
+          "finalState": "AgentState",
+          "executedAt": "number",
+          "durationMs": "number"
+        }
+      },
+      "ScenarioStatus": {
+        "kind": "type",
+        "signature": "\"running\" | \"completed\" | \"failed\" | \"pending\""
+      },
+      "SessionConfig": {
+        "kind": "interface",
+        "members": {
+          "agentId": "string",
+          "checkpointInterval?": "number",
+          "maxSteps?": "number"
+        }
+      },
+      "SessionEvents": {
+        "kind": "interface",
+        "members": {
+          "state:changed": "(state: DebugSessionState) => void",
+          "step:executed": "(step: ExecutionStep) => void",
+          "step:paused": "(step: ExecutionStep, breakpoint?: Breakpoint) => void",
+          "breakpoint:hit": "(breakpoint: Breakpoint, step: ExecutionStep) => void",
+          "checkpoint:created": "(checkpoint: Checkpoint) => void",
+          "error": "(error: Error) => void"
+        }
+      },
+      "setAtPath": {
+        "kind": "function",
+        "signature": "<T>(obj: T, path: string[], value: unknown) => T"
+      },
+      "SimilarFailure": {
+        "kind": "interface",
+        "members": {
+          "recordingId": "string",
+          "similarity": "number",
+          "matchingFactors": "string[]",
+          "timestamp": "number"
+        }
+      },
+      "sleep": {
+        "kind": "function",
+        "signature": "(ms: number) => Promise<void>"
+      },
+      "Snapshot": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "recordingId?": "string",
+          "stepIndex": "number",
+          "timestamp": "number",
+          "state": "AgentState",
+          "size?": "number",
+          "sizeBytes?": "number",
+          "compressed?": "boolean"
+        }
+      },
+      "SnapshotManager": {
+        "kind": "class",
+        "members": {
+          "create": "(state: AgentState, stepIndex: number) => Snapshot",
+          "get": "(id: string) => Snapshot | undefined",
+          "getAll": "() => Snapshot[]",
+          "getAtStep": "(stepIndex: number) => Snapshot | undefined",
+          "getAfterStep": "(stepIndex: number) => Snapshot | undefined",
+          "getInRange": "(startStep: number, endStep: number) => Snapshot[]",
+          "restore": "(id: string) => AgentState | undefined",
+          "getLatest": "() => Snapshot | undefined",
+          "getFirst": "() => Snapshot | undefined",
+          "delete": "(id: string) => boolean",
+          "clear": "() => void",
+          "count": "number",
+          "getTotalSize": "() => number",
+          "compact": "() => void",
+          "compare": "(id1: string, id2: string) => Difference[] | undefined",
+          "export": "() => Snapshot[]",
+          "import": "(snapshots: Snapshot[]) => void"
+        },
+        "constructors": ["(options?: SnapshotOptions) => SnapshotManager"],
+        "statics": {}
+      },
+      "SnapshotOptions": {
+        "kind": "interface",
+        "members": {
+          "maxSnapshots?": "number",
+          "useDiffs?": "boolean",
+          "compressionLevel?": "number"
+        }
+      },
+      "StateRestoreOptions": {
+        "kind": "interface",
+        "members": {
+          "checkpoint?": "Checkpoint",
+          "stepIndex?": "number",
+          "includeMemory?": "boolean",
+          "includeContext?": "boolean",
+          "validate?": "boolean"
+        }
+      },
+      "StateRestorer": {
+        "kind": "class",
+        "members": {
+          "restore": "(recording: Recording, stepIndex: number) => AgentState",
+          "restoreFromCheckpoint": "(checkpoint: Checkpoint) => AgentState",
+          "applyStep": "(state: AgentState, step: ExecutionStep) => AgentState",
+          "applyPatch": "(state: AgentState, differences: Difference[]) => AgentState",
+          "validate": "(state: AgentState) => StateValidation",
+          "merge": "(base: AgentState, overlay: Partial<AgentState>) => AgentState",
+          "createMinimalState": "(agentId: string, agentName: string, model: string) => AgentState",
+          "clearCache": "() => void",
+          "clearRecordingCache": "(recordingId: string) => void",
+          "getCacheSize": "() => number"
+        },
+        "constructors": ["(options?: RestoreOptions) => StateRestorer"],
+        "statics": {}
+      },
+      "StateRestoreResult": {
+        "kind": "interface",
+        "members": {
+          "success": "boolean",
+          "state": "AgentState",
+          "stepIndex": "number",
+          "checkpoint?": "string",
+          "validationErrors?": "string[]"
+        }
+      },
+      "StateTimeline": {
+        "kind": "interface",
+        "members": {
+          "recordingId": "string",
+          "entries": "StateTimelineEntry[]",
+          "variables": "string[]",
+          "durationMs": "number"
+        }
+      },
+      "StateTimelineEntry": {
+        "kind": "interface",
+        "members": {
+          "timestamp": "number",
+          "stepIndex": "number",
+          "variable": "string",
+          "previousValue?": "unknown",
+          "newValue": "unknown",
+          "changeType": "\"added\" | \"removed\" | \"modified\""
+        }
+      },
+      "StateValidation": {
+        "kind": "interface",
+        "members": {
+          "valid": "boolean",
+          "errors": "string[]",
+          "warnings": "string[]"
+        }
+      },
+      "StepAction": {
+        "kind": "type",
+        "signature": "\"continue\" | \"step-over\" | \"step-into\" | \"step-out\" | \"stop\""
+      },
+      "StepAnalysis": {
+        "kind": "interface",
+        "members": {
+          "stepIndex": "number",
+          "type": "StepType",
+          "suspicious": "boolean",
+          "reasons": "string[]",
+          "relatedSteps": "number[]"
+        }
+      },
+      "StepBuilder": {
+        "kind": "interface",
+        "members": {
+          "input": "(data: unknown) => ExecutionStep",
+          "prompt": "(content: string) => ExecutionStep",
+          "response": "(content: string, usage?: TokenUsage) => ExecutionStep",
+          "toolCall": "(tool: ToolCall) => ExecutionStep",
+          "toolResult": "(tool: ToolCall, success: boolean) => ExecutionStep",
+          "decision": "(decision: Decision) => ExecutionStep",
+          "error": "(error: Error) => ExecutionStep",
+          "custom": "(type: StepType, data: unknown) => ExecutionStep"
+        }
+      },
+      "StepPerformance": {
+        "kind": "interface",
+        "members": {
+          "stepIndex": "number",
+          "type": "string",
+          "durationMs": "number",
+          "tokensUsed": "number",
+          "isBottleneck": "boolean"
+        }
+      },
+      "StepType": {
+        "kind": "type",
+        "signature": "\"error\" | \"tool-call\" | \"tool-result\" | \"decision\" | \"custom\" | \"input\" | \"prompt\" | \"response\" | \"memory-read\" | \"memory-write\" | \"handoff\" | \"delegation\" | \"output\""
+      },
+      "StorageStats": {
+        "kind": "interface",
+        "members": {
+          "totalRecordings": "number",
+          "totalSizeBytes": "number",
+          "oldestRecording?": "Date",
+          "newestRecording?": "Date"
+        }
+      },
+      "summarizeDiff": {
+        "kind": "function",
+        "signature": "(diffs: Difference[]) => { added: number; removed: number; changed: number; paths: string[]; }"
+      },
+      "Timeline": {
+        "kind": "class",
+        "members": {
+          "addEvent": "(options: TimelineEventOptions) => TimelineEvent",
+          "getEvent": "(id: string) => TimelineEvent | undefined",
+          "getEvents": "() => TimelineEvent[]",
+          "filterEvents": "(options: TimelineFilterOptions) => TimelineEvent[]",
+          "getEventsInRange": "(startStep: number, endStep: number) => TimelineEvent[]",
+          "getEventsByType": "(type: string) => TimelineEvent[]",
+          "getEventAtStep": "(stepIndex: number) => TimelineEvent | undefined",
+          "addMarker": "(options: Omit<TimelineMarker, \"id\" | \"timestamp\"> & { timestamp?: number; }) => TimelineMarker",
+          "getMarkers": "() => TimelineMarker[]",
+          "getMarkerAtStep": "(stepIndex: number) => TimelineMarker | undefined",
+          "removeMarker": "(id: string) => boolean",
+          "addSegment": "(options: Omit<TimelineSegment, \"id\">) => TimelineSegment",
+          "getSegments": "() => TimelineSegment[]",
+          "getSegmentForStep": "(stepIndex: number) => TimelineSegment | undefined",
+          "removeSegment": "(id: string) => boolean",
+          "getStats": "() => TimelineStats",
+          "getDurationBetween": "(startStep: number, endStep: number) => number",
+          "format": "() => string",
+          "clear": "() => void",
+          "count": "number",
+          "export": "() => { events: TimelineEvent[]; markers: TimelineMarker[]; segments: TimelineSegment[]; }",
+          "import": "(data: { events?: TimelineEvent[]; markers?: TimelineMarker[]; segments?: TimelineSegment[]; }) => void"
+        },
+        "constructors": ["() => Timeline"],
+        "statics": {}
+      },
+      "TimelineEvent": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "TimelineEventType",
+          "timestamp": "number",
+          "durationMs?": "number",
+          "summary": "string",
+          "description?": "string",
+          "stepIndex": "number",
+          "details?": "unknown",
+          "parentId?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "TimelineEventOptions": {
+        "kind": "interface",
+        "members": {
+          "id?": "string",
+          "type": "string",
+          "timestamp?": "number",
+          "stepIndex": "number",
+          "description": "string",
+          "durationMs?": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "TimelineEventType": {
+        "kind": "type",
+        "signature": "\"start\" | \"step\" | \"error\" | \"tool-call\" | \"tool-result\" | \"decision\" | \"custom\" | \"input\" | \"prompt\" | \"response\" | \"memory-read\" | \"memory-write\" | \"handoff\" | \"delegation\" | \"output\" | \"end\" | \"checkpoint\""
+      },
+      "TimelineFilterOptions": {
+        "kind": "interface",
+        "members": {
+          "types?": "string[]",
+          "stepRange?": "{ min?: number; max?: number; }",
+          "timeRange?": "{ after?: number; before?: number; }",
+          "search?": "string"
+        }
+      },
+      "TimelineMarker": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "timestamp": "number",
+          "stepIndex": "number",
+          "color?": "string",
+          "description?": "string"
+        }
+      },
+      "TimelineSegment": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "startStep": "number",
+          "endStep": "number",
+          "startTime": "number",
+          "endTime": "number",
+          "name": "string",
+          "type": "string"
+        }
+      },
+      "TimelineStats": {
+        "kind": "interface",
+        "members": {
+          "totalEvents": "number",
+          "eventsByType": "Record<string, number>",
+          "totalDurationMs": "number",
+          "avgEventDurationMs": "number",
+          "firstEventTime?": "number",
+          "lastEventTime?": "number"
+        }
+      },
+      "TokenUsage": {
+        "kind": "interface",
+        "members": {
+          "prompt": "number",
+          "completion": "number",
+          "total": "number",
+          "cached?": "number"
+        }
+      },
+      "ToolCall": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "arguments": "Record<string, unknown>",
+          "result?": "unknown",
+          "startedAt?": "number",
+          "endedAt?": "number",
+          "durationMs?": "number",
+          "success?": "boolean",
+          "error?": "string"
+        }
+      },
+      "ToolCallTree": {
+        "kind": "interface",
+        "members": {
+          "recordingId": "string",
+          "roots": "string[]",
+          "nodes": "Map<string, ToolCallTreeNode>",
+          "totalCalls": "number",
+          "maxDepth": "number"
+        }
+      },
+      "ToolCallTreeNode": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "toolCall": "ToolCall",
+          "stepIndex": "number",
+          "parentId?": "string",
+          "childIds": "string[]",
+          "depth": "number"
+        }
+      },
+      "toReplayDifferences": {
+        "kind": "function",
+        "signature": "(diffs: Difference[], stepIndex: number) => ReplayDifference[]"
+      },
+      "TreeBuildOptions": {
+        "kind": "interface",
+        "members": {
+          "includeToolCalls?": "boolean",
+          "allSteps?": "boolean",
+          "maxDepth?": "number",
+          "collapseSimilar?": "boolean"
+        }
+      },
+      "truncate": {
+        "kind": "function",
+        "signature": "(str: string, maxLength: number, suffix?: string) => string"
+      },
+      "VariableWatch": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "path": "string",
+          "value": "unknown",
+          "previousValue?": "unknown",
+          "changed": "boolean"
+        }
+      },
+      "WhatIfEngine": {
+        "kind": "class",
+        "members": {
+          "createScenario": "(options: ScenarioOptions) => WhatIfScenario",
+          "runScenario": "(scenarioId: string, recording: Recording, options?: { executeTools?: boolean; executeLLM?: boolean; onToolCall?: (step: ExecutionStep) => Promise<unknown>; onLLMCall?: (step: ExecutionStep) => Promise<string>; }) => Promise<ScenarioResult>",
+          "runBatch": "(options: BatchScenarioOptions, recording: Recording) => Promise<ScenarioResult[]>",
+          "compare": "(original: Recording, result: ScenarioResult) => ScenarioComparison",
+          "createFromDecision": "(recording: Recording, stepIndex: number, alternativeChoice: string) => WhatIfScenario",
+          "createFromToolResult": "(recording: Recording, stepIndex: number, alternativeResult: unknown) => WhatIfScenario",
+          "createFromSkip": "(recording: Recording, stepIndices: number[], name?: string) => WhatIfScenario",
+          "getScenario": "(id: string) => WhatIfScenario | undefined",
+          "getScenarios": "() => WhatIfScenario[]",
+          "getScenariosForRecording": "(recordingId: string) => WhatIfScenario[]",
+          "getResult": "(scenarioId: string) => ScenarioResult | undefined",
+          "getResults": "() => ScenarioResult[]",
+          "deleteScenario": "(id: string) => boolean",
+          "clear": "() => void",
+          "eventNames": "() => (keyof WhatIfEngineEvents)[]",
+          "listeners": "<T extends keyof WhatIfEngineEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<WhatIfEngineEvents>[Extract<T, keyof WhatIfEngineEvents>]) => void)[]",
+          "listenerCount": "(event: keyof WhatIfEngineEvents) => number",
+          "emit": "<T extends keyof WhatIfEngineEvents>(event: T, ...args: EventEmitter.ArgumentMap<WhatIfEngineEvents>[Extract<T, keyof WhatIfEngineEvents>]) => boolean",
+          "on": "<T extends keyof WhatIfEngineEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<WhatIfEngineEvents>[Extract<T, keyof WhatIfEngineEvents>]) => void, context?: any) => WhatIfEngine",
+          "addListener": "<T extends keyof WhatIfEngineEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<WhatIfEngineEvents>[Extract<T, keyof WhatIfEngineEvents>]) => void, context?: any) => WhatIfEngine",
+          "once": "<T extends keyof WhatIfEngineEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<WhatIfEngineEvents>[Extract<T, keyof WhatIfEngineEvents>]) => void, context?: any) => WhatIfEngine",
+          "removeListener": "<T extends keyof WhatIfEngineEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<WhatIfEngineEvents>[Extract<T, keyof WhatIfEngineEvents>]) => void, context?: any, once?: boolean) => WhatIfEngine",
+          "off": "<T extends keyof WhatIfEngineEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<WhatIfEngineEvents>[Extract<T, keyof WhatIfEngineEvents>]) => void, context?: any, once?: boolean) => WhatIfEngine",
+          "removeAllListeners": "(event?: keyof WhatIfEngineEvents) => WhatIfEngine"
+        },
+        "constructors": ["() => WhatIfEngine"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "WhatIfEngineEvents": {
+        "kind": "interface",
+        "members": {
+          "scenario:created": "(scenario: WhatIfScenario) => void",
+          "scenario:started": "(scenarioId: string) => void",
+          "scenario:completed": "(result: ScenarioResult) => void",
+          "scenario:failed": "(scenarioId: string, error: Error) => void",
+          "comparison:completed": "(comparison: ScenarioComparison) => void",
+          "error": "(error: Error) => void"
+        }
+      },
+      "WhatIfScenario": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description?": "string",
+          "baseRecordingId": "string",
+          "modifications": "ReplayModification[]",
+          "status": "ScenarioStatus",
+          "createdAt": "number"
+        }
+      }
+    },
+    "./recording": {
+      "CheckpointCreateOptions": {
+        "kind": "interface",
+        "members": {
+          "recordingId": "string",
+          "name": "string",
+          "description?": "string",
+          "stepIndex": "number",
+          "state": "AgentState",
+          "automatic?": "boolean",
+          "tags?": "string[]"
+        }
+      },
+      "CheckpointFilterOptions": {
+        "kind": "interface",
+        "members": {
+          "namePattern?": "string | RegExp",
+          "stepRange?": "{ min?: number; max?: number; }",
+          "timeRange?": "{ after?: number; before?: number; }",
+          "automatic?": "boolean",
+          "tags?": "string[]"
+        }
+      },
+      "CheckpointManager": {
+        "kind": "class",
+        "members": {
+          "create": "(options: CheckpointCreateOptions) => Checkpoint",
+          "get": "(id: string) => Checkpoint | undefined",
+          "getByName": "(name: string) => Checkpoint | undefined",
+          "getAll": "() => Checkpoint[]",
+          "filter": "(options: CheckpointFilterOptions) => Checkpoint[]",
+          "getAtStep": "(stepIndex: number) => Checkpoint | undefined",
+          "getAfterStep": "(stepIndex: number) => Checkpoint | undefined",
+          "getInRange": "(startStep: number, endStep: number) => Checkpoint[]",
+          "getState": "(id: string) => AgentState | undefined",
+          "update": "(id: string, updates: Partial<Pick<Checkpoint, \"name\" | \"description\">>) => boolean",
+          "delete": "(id: string) => boolean",
+          "clear": "() => void",
+          "count": "number",
+          "getLatest": "() => Checkpoint | undefined",
+          "getFirst": "() => Checkpoint | undefined",
+          "getManual": "() => Checkpoint[]",
+          "getAutomatic": "() => Checkpoint[]",
+          "export": "() => Checkpoint[]",
+          "import": "(checkpoints: Checkpoint[]) => void"
+        },
+        "constructors": ["() => CheckpointManager"],
+        "statics": {}
+      },
+      "createCheckpointManager": {
+        "kind": "function",
+        "signature": "() => CheckpointManager"
+      },
+      "createRecorder": {
+        "kind": "function",
+        "signature": "(config?: Partial<RecorderConfig>, storage?: RecordingStorageAdapter) => Recorder"
+      },
+      "createSnapshotManager": {
+        "kind": "function",
+        "signature": "(options?: SnapshotOptions) => SnapshotManager"
+      },
+      "createTimeline": {
+        "kind": "function",
+        "signature": "() => Timeline"
+      },
+      "IncrementalSnapshot": {
+        "kind": "interface",
+        "members": {
+          "diff?": "Difference[]",
+          "isFull": "boolean",
+          "previousId?": "string",
+          "id": "string",
+          "recordingId?": "string",
+          "stepIndex": "number",
+          "timestamp": "number",
+          "state": "AgentState",
+          "size?": "number",
+          "sizeBytes?": "number",
+          "compressed?": "boolean"
+        }
+      },
+      "Recorder": {
+        "kind": "class",
+        "members": {
+          "start": "(agentId: string, initialState: AgentState, agentName?: string) => string",
+          "stop": "() => Recording",
+          "pause": "() => void",
+          "resume": "() => void",
+          "recordStep": "(step: ExecutionStep, state: AgentState) => boolean",
+          "createCheckpoint": "(name: string, description?: string) => Checkpoint | undefined",
+          "getState": "() => RecordingState",
+          "getRecordingId": "() => string | undefined",
+          "getStepsCount": "() => number",
+          "getEstimatedSize": "() => number",
+          "getTimeline": "() => Timeline",
+          "getSnapshots": "() => Snapshot[]",
+          "getCheckpoints": "() => Checkpoint[]",
+          "save": "() => Promise<void>",
+          "eventNames": "() => (keyof RecorderEvents)[]",
+          "listeners": "<T extends keyof RecorderEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<RecorderEvents>[Extract<T, keyof RecorderEvents>]) => void)[]",
+          "listenerCount": "(event: keyof RecorderEvents) => number",
+          "emit": "<T extends keyof RecorderEvents>(event: T, ...args: EventEmitter.ArgumentMap<RecorderEvents>[Extract<T, keyof RecorderEvents>]) => boolean",
+          "on": "<T extends keyof RecorderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<RecorderEvents>[Extract<T, keyof RecorderEvents>]) => void, context?: any) => Recorder",
+          "addListener": "<T extends keyof RecorderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<RecorderEvents>[Extract<T, keyof RecorderEvents>]) => void, context?: any) => Recorder",
+          "once": "<T extends keyof RecorderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<RecorderEvents>[Extract<T, keyof RecorderEvents>]) => void, context?: any) => Recorder",
+          "removeListener": "<T extends keyof RecorderEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<RecorderEvents>[Extract<T, keyof RecorderEvents>]) => void, context?: any, once?: boolean) => Recorder",
+          "off": "<T extends keyof RecorderEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<RecorderEvents>[Extract<T, keyof RecorderEvents>]) => void, context?: any, once?: boolean) => Recorder",
+          "removeAllListeners": "(event?: keyof RecorderEvents) => Recorder"
+        },
+        "constructors": [
+          "(config?: Partial<RecorderConfig>, storage?: RecordingStorageAdapter) => Recorder"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "RecorderEvents": {
+        "kind": "interface",
+        "members": {
+          "recording:started": "(recordingId: string) => void",
+          "recording:stopped": "(recording: Recording) => void",
+          "recording:paused": "() => void",
+          "recording:resumed": "() => void",
+          "step:recorded": "(step: ExecutionStep) => void",
+          "snapshot:created": "(snapshot: Snapshot) => void",
+          "checkpoint:created": "(checkpoint: Checkpoint) => void",
+          "error": "(error: Error) => void"
+        }
+      },
+      "SnapshotManager": {
+        "kind": "class",
+        "members": {
+          "create": "(state: AgentState, stepIndex: number) => Snapshot",
+          "get": "(id: string) => Snapshot | undefined",
+          "getAll": "() => Snapshot[]",
+          "getAtStep": "(stepIndex: number) => Snapshot | undefined",
+          "getAfterStep": "(stepIndex: number) => Snapshot | undefined",
+          "getInRange": "(startStep: number, endStep: number) => Snapshot[]",
+          "restore": "(id: string) => AgentState | undefined",
+          "getLatest": "() => Snapshot | undefined",
+          "getFirst": "() => Snapshot | undefined",
+          "delete": "(id: string) => boolean",
+          "clear": "() => void",
+          "count": "number",
+          "getTotalSize": "() => number",
+          "compact": "() => void",
+          "compare": "(id1: string, id2: string) => Difference[] | undefined",
+          "export": "() => Snapshot[]",
+          "import": "(snapshots: Snapshot[]) => void"
+        },
+        "constructors": ["(options?: SnapshotOptions) => SnapshotManager"],
+        "statics": {}
+      },
+      "SnapshotOptions": {
+        "kind": "interface",
+        "members": {
+          "maxSnapshots?": "number",
+          "useDiffs?": "boolean",
+          "compressionLevel?": "number"
+        }
+      },
+      "Timeline": {
+        "kind": "class",
+        "members": {
+          "addEvent": "(options: TimelineEventOptions) => TimelineEvent",
+          "getEvent": "(id: string) => TimelineEvent | undefined",
+          "getEvents": "() => TimelineEvent[]",
+          "filterEvents": "(options: TimelineFilterOptions) => TimelineEvent[]",
+          "getEventsInRange": "(startStep: number, endStep: number) => TimelineEvent[]",
+          "getEventsByType": "(type: string) => TimelineEvent[]",
+          "getEventAtStep": "(stepIndex: number) => TimelineEvent | undefined",
+          "addMarker": "(options: Omit<TimelineMarker, \"id\" | \"timestamp\"> & { timestamp?: number; }) => TimelineMarker",
+          "getMarkers": "() => TimelineMarker[]",
+          "getMarkerAtStep": "(stepIndex: number) => TimelineMarker | undefined",
+          "removeMarker": "(id: string) => boolean",
+          "addSegment": "(options: Omit<TimelineSegment, \"id\">) => TimelineSegment",
+          "getSegments": "() => TimelineSegment[]",
+          "getSegmentForStep": "(stepIndex: number) => TimelineSegment | undefined",
+          "removeSegment": "(id: string) => boolean",
+          "getStats": "() => TimelineStats",
+          "getDurationBetween": "(startStep: number, endStep: number) => number",
+          "format": "() => string",
+          "clear": "() => void",
+          "count": "number",
+          "export": "() => { events: TimelineEvent[]; markers: TimelineMarker[]; segments: TimelineSegment[]; }",
+          "import": "(data: { events?: TimelineEvent[]; markers?: TimelineMarker[]; segments?: TimelineSegment[]; }) => void"
+        },
+        "constructors": ["() => Timeline"],
+        "statics": {}
+      },
+      "TimelineEventOptions": {
+        "kind": "interface",
+        "members": {
+          "id?": "string",
+          "type": "string",
+          "timestamp?": "number",
+          "stepIndex": "number",
+          "description": "string",
+          "durationMs?": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "TimelineFilterOptions": {
+        "kind": "interface",
+        "members": {
+          "types?": "string[]",
+          "stepRange?": "{ min?: number; max?: number; }",
+          "timeRange?": "{ after?: number; before?: number; }",
+          "search?": "string"
+        }
+      },
+      "TimelineMarker": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "timestamp": "number",
+          "stepIndex": "number",
+          "color?": "string",
+          "description?": "string"
+        }
+      },
+      "TimelineSegment": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "startStep": "number",
+          "endStep": "number",
+          "startTime": "number",
+          "endTime": "number",
+          "name": "string",
+          "type": "string"
+        }
+      },
+      "TimelineStats": {
+        "kind": "interface",
+        "members": {
+          "totalEvents": "number",
+          "eventsByType": "Record<string, number>",
+          "totalDurationMs": "number",
+          "avgEventDurationMs": "number",
+          "firstEventTime?": "number",
+          "lastEventTime?": "number"
+        }
+      }
+    },
+    "./replay": {
+      "createReplayController": {
+        "kind": "function",
+        "signature": "(recording: Recording, session: ReplaySession, config: Required<ReplayConfig>) => ReplayController"
+      },
+      "createReplayEngine": {
+        "kind": "function",
+        "signature": "(config?: Partial<ReplayConfig>) => ReplayEngine"
+      },
+      "createStateRestorer": {
+        "kind": "function",
+        "signature": "(options?: RestoreOptions) => StateRestorer"
+      },
+      "PlaybackState": {
+        "kind": "interface",
+        "members": {
+          "currentStep": "number",
+          "state": "AgentState",
+          "isPaused": "boolean",
+          "pauseReason?": "string"
+        }
+      },
+      "ReplayController": {
+        "kind": "class",
+        "members": {
+          "stepForward": "() => ExecutionStep | undefined",
+          "stepBackward": "() => ExecutionStep | undefined",
+          "jumpToStep": "(stepIndex: number) => ExecutionStep | undefined",
+          "jumpToCheckpoint": "(checkpointId: string) => boolean",
+          "getNextCheckpoint": "() => Checkpoint | undefined",
+          "getPreviousCheckpoint": "() => Checkpoint | undefined",
+          "pause": "(reason?: string) => void",
+          "resume": "() => void",
+          "getCurrentStep": "() => ExecutionStep | undefined",
+          "getCurrentState": "() => AgentState",
+          "getPlaybackState": "() => PlaybackState",
+          "isAtBeginning": "() => boolean",
+          "isAtEnd": "() => boolean",
+          "getProgress": "() => number",
+          "getCheckpoints": "() => Checkpoint[]",
+          "stepsCount": "number",
+          "eventNames": "() => (keyof ReplayControllerEvents)[]",
+          "listeners": "<T extends keyof ReplayControllerEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<ReplayControllerEvents>[Extract<T, keyof ReplayControllerEvents>]) => void)[]",
+          "listenerCount": "(event: keyof ReplayControllerEvents) => number",
+          "emit": "<T extends keyof ReplayControllerEvents>(event: T, ...args: EventEmitter.ArgumentMap<ReplayControllerEvents>[Extract<T, keyof ReplayControllerEvents>]) => boolean",
+          "on": "<T extends keyof ReplayControllerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ReplayControllerEvents>[Extract<T, keyof ReplayControllerEvents>]) => void, context?: any) => ReplayController",
+          "addListener": "<T extends keyof ReplayControllerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ReplayControllerEvents>[Extract<T, keyof ReplayControllerEvents>]) => void, context?: any) => ReplayController",
+          "once": "<T extends keyof ReplayControllerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ReplayControllerEvents>[Extract<T, keyof ReplayControllerEvents>]) => void, context?: any) => ReplayController",
+          "removeListener": "<T extends keyof ReplayControllerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ReplayControllerEvents>[Extract<T, keyof ReplayControllerEvents>]) => void, context?: any, once?: boolean) => ReplayController",
+          "off": "<T extends keyof ReplayControllerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ReplayControllerEvents>[Extract<T, keyof ReplayControllerEvents>]) => void, context?: any, once?: boolean) => ReplayController",
+          "removeAllListeners": "(event?: keyof ReplayControllerEvents) => ReplayController"
+        },
+        "constructors": [
+          "(recording: Recording, session: ReplaySession, config: Required<ReplayConfig>) => ReplayController"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "ReplayControllerEvents": {
+        "kind": "interface",
+        "members": {
+          "step:replayed": "(step: ExecutionStep, state: AgentState) => void",
+          "paused": "(reason: string) => void",
+          "resumed": "() => void",
+          "checkpoint:reached": "(checkpoint: Checkpoint) => void",
+          "error": "(error: Error) => void"
+        }
+      },
+      "ReplayEngine": {
+        "kind": "class",
+        "members": {
+          "start": "(recording: Recording, options?: ReplayOptions) => ReplaySession",
+          "pause": "() => void",
+          "resume": "() => void",
+          "stop": "() => void",
+          "setSpeed": "(speed: ReplaySpeed) => void",
+          "jumpToStep": "(stepIndex: number) => void",
+          "getSession": "() => ReplaySession | undefined",
+          "getSessionById": "(id: string) => ReplaySession | undefined",
+          "getSessions": "() => ReplaySession[]",
+          "eventNames": "() => (keyof ReplayEngineEvents)[]",
+          "listeners": "<T extends keyof ReplayEngineEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<ReplayEngineEvents>[Extract<T, keyof ReplayEngineEvents>]) => void)[]",
+          "listenerCount": "(event: keyof ReplayEngineEvents) => number",
+          "emit": "<T extends keyof ReplayEngineEvents>(event: T, ...args: EventEmitter.ArgumentMap<ReplayEngineEvents>[Extract<T, keyof ReplayEngineEvents>]) => boolean",
+          "on": "<T extends keyof ReplayEngineEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ReplayEngineEvents>[Extract<T, keyof ReplayEngineEvents>]) => void, context?: any) => ReplayEngine",
+          "addListener": "<T extends keyof ReplayEngineEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ReplayEngineEvents>[Extract<T, keyof ReplayEngineEvents>]) => void, context?: any) => ReplayEngine",
+          "once": "<T extends keyof ReplayEngineEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ReplayEngineEvents>[Extract<T, keyof ReplayEngineEvents>]) => void, context?: any) => ReplayEngine",
+          "removeListener": "<T extends keyof ReplayEngineEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ReplayEngineEvents>[Extract<T, keyof ReplayEngineEvents>]) => void, context?: any, once?: boolean) => ReplayEngine",
+          "off": "<T extends keyof ReplayEngineEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ReplayEngineEvents>[Extract<T, keyof ReplayEngineEvents>]) => void, context?: any, once?: boolean) => ReplayEngine",
+          "removeAllListeners": "(event?: keyof ReplayEngineEvents) => ReplayEngine"
+        },
+        "constructors": ["(config?: Partial<ReplayConfig>) => ReplayEngine"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "ReplayEngineEvents": {
+        "kind": "interface",
+        "members": {
+          "replay:started": "(session: ReplaySession) => void",
+          "replay:paused": "(session: ReplaySession) => void",
+          "replay:resumed": "(session: ReplaySession) => void",
+          "replay:stopped": "(session: ReplaySession) => void",
+          "replay:completed": "(result: ReplayResult) => void",
+          "step:replayed": "(step: ExecutionStep, state: AgentState) => void",
+          "step:modified": "(original: ExecutionStep, modified: ExecutionStep) => void",
+          "divergence:detected": "(differences: ReplayDifference[]) => void",
+          "error": "(error: Error) => void"
+        }
+      },
+      "ReplayOptions": {
+        "kind": "interface",
+        "members": {
+          "speed?": "ReplaySpeed",
+          "startStep?": "number",
+          "endStep?": "number",
+          "modifications?": "ReplayModification[]",
+          "executeTools?": "boolean",
+          "executeLLM?": "boolean",
+          "onToolCall?": "(step: ExecutionStep) => Promise<unknown>",
+          "onLLMCall?": "(step: ExecutionStep) => Promise<string>"
+        }
+      },
+      "RestoreOptions": {
+        "kind": "interface",
+        "members": {
+          "includeMemory?": "boolean",
+          "includeContext?": "boolean",
+          "includeMessages?": "boolean",
+          "includeTools?": "boolean"
+        }
+      },
+      "StateRestorer": {
+        "kind": "class",
+        "members": {
+          "restore": "(recording: Recording, stepIndex: number) => AgentState",
+          "restoreFromCheckpoint": "(checkpoint: Checkpoint) => AgentState",
+          "applyStep": "(state: AgentState, step: ExecutionStep) => AgentState",
+          "applyPatch": "(state: AgentState, differences: Difference[]) => AgentState",
+          "validate": "(state: AgentState) => StateValidation",
+          "merge": "(base: AgentState, overlay: Partial<AgentState>) => AgentState",
+          "createMinimalState": "(agentId: string, agentName: string, model: string) => AgentState",
+          "clearCache": "() => void",
+          "clearRecordingCache": "(recordingId: string) => void",
+          "getCacheSize": "() => number"
+        },
+        "constructors": ["(options?: RestoreOptions) => StateRestorer"],
+        "statics": {}
+      },
+      "StateValidation": {
+        "kind": "interface",
+        "members": {
+          "valid": "boolean",
+          "errors": "string[]",
+          "warnings": "string[]"
+        }
+      }
+    },
+    "./visualization": {
+      "createDecisionTreeBuilder": {
+        "kind": "function",
+        "signature": "(buildOptions?: TreeBuildOptions, layoutOptions?: LayoutOptions) => DecisionTreeBuilder"
+      },
+      "createFlowGraphBuilder": {
+        "kind": "function",
+        "signature": "(options?: GraphBuildOptions) => FlowGraphBuilder"
+      },
+      "DecisionTreeBuilder": {
+        "kind": "class",
+        "members": {
+          "build": "(recording: Recording) => DecisionTree",
+          "addNode": "(options: NodeOptions) => DecisionTreeNode",
+          "getNode": "(id: string) => DecisionTreeNode | undefined",
+          "getRoot": "() => DecisionTreeNode | undefined",
+          "getNodes": "() => DecisionTreeNode[]",
+          "getNodesAtDepth": "(depth: number) => DecisionTreeNode[]",
+          "getDepth": "() => number",
+          "findPath": "(nodeId: string) => DecisionTreeNode[]",
+          "findByStepIndex": "(stepIndex: number) => DecisionTreeNode[]",
+          "findDecisionNodes": "() => DecisionTreeNode[]",
+          "clear": "() => void",
+          "export": "() => DecisionTree",
+          "toMermaid": "() => string",
+          "calculateLayout": "() => Map<string, { x: number; y: number; }>"
+        },
+        "constructors": [
+          "(buildOptions?: TreeBuildOptions, layoutOptions?: LayoutOptions) => DecisionTreeBuilder"
+        ],
+        "statics": {}
+      },
+      "EdgeStyle": {
+        "kind": "interface",
+        "members": {
+          "stroke?": "string",
+          "strokeWidth?": "number",
+          "lineType?": "\"solid\" | \"dashed\" | \"dotted\"",
+          "arrowType?": "\"arrow\" | \"none\" | \"diamond\"",
+          "curveType?": "\"straight\" | \"bezier\" | \"step\""
+        }
+      },
+      "FlowGraphBuilder": {
+        "kind": "class",
+        "members": {
+          "build": "(recording: Recording) => FlowGraph",
+          "addNode": "(options: { label: string; type: StepType; stepIndex?: number; style?: NodeStyle; metadata?: Record<string, unknown>; }) => FlowGraphNode",
+          "addEdge": "(sourceId: string, targetId: string, options?: { label?: string; style?: EdgeStyle; durationMs?: number; }) => FlowGraphEdge",
+          "getNode": "(id: string) => FlowGraphNode | undefined",
+          "getNodes": "() => FlowGraphNode[]",
+          "getNodesByType": "(type: StepType) => FlowGraphNode[]",
+          "getEdge": "(id: string) => FlowGraphEdge | undefined",
+          "getEdges": "() => FlowGraphEdge[]",
+          "getEdgesFrom": "(nodeId: string) => FlowGraphEdge[]",
+          "getEdgesTo": "(nodeId: string) => FlowGraphEdge[]",
+          "findPath": "(startId: string, endId: string) => FlowGraphNode[] | null",
+          "getStats": "() => { nodeCount: number; edgeCount: number; nodesByType: Record<string, number>; avgDuration: number; }",
+          "clear": "() => void",
+          "export": "() => FlowGraph",
+          "toMermaid": "() => string",
+          "toDOT": "() => string"
+        },
+        "constructors": ["(options?: GraphBuildOptions) => FlowGraphBuilder"],
+        "statics": {}
+      },
+      "GraphBuildOptions": {
+        "kind": "interface",
+        "members": {
+          "groupSimilar?": "boolean",
+          "includeDurations?": "boolean",
+          "includeToolDetails?": "boolean",
+          "maxNodes?": "number",
+          "nodeStyles?": "Partial<Record<StepType, NodeStyle>>"
+        }
+      },
+      "LayoutOptions": {
+        "kind": "interface",
+        "members": {
+          "direction?": "\"horizontal\" | \"vertical\"",
+          "nodeSpacing?": "number",
+          "levelSpacing?": "number",
+          "nodeWidth?": "number",
+          "nodeHeight?": "number"
+        }
+      },
+      "NodeOptions": {
+        "kind": "interface",
+        "members": {
+          "label": "string",
+          "type": "\"decision\" | \"outcome\" | \"action\" | \"branch\"",
+          "decision?": "Decision",
+          "stepIndex?": "number",
+          "parentId?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "NodeStyle": {
+        "kind": "interface",
+        "members": {
+          "fill?": "string",
+          "stroke?": "string",
+          "strokeWidth?": "number",
+          "shape?": "\"diamond\" | \"rectangle\" | \"ellipse\" | \"hexagon\"",
+          "fontSize?": "number",
+          "textColor?": "string"
+        }
+      },
+      "TreeBuildOptions": {
+        "kind": "interface",
+        "members": {
+          "includeToolCalls?": "boolean",
+          "allSteps?": "boolean",
+          "maxDepth?": "number",
+          "collapseSimilar?": "boolean"
+        }
+      }
+    },
+    "./analysis": {
+      "AnalysisOptions": {
+        "kind": "interface",
+        "members": {
+          "includeDetailedSteps?": "boolean",
+          "includeMemoryAnalysis?": "boolean",
+          "includeTimingAnalysis?": "boolean",
+          "customPatterns?": "FailurePattern[]"
+        }
+      },
+      "BatchScenarioOptions": {
+        "kind": "interface",
+        "members": {
+          "recordingId": "string",
+          "variations": "{ name: string; modifications: ReplayModification[]; }[]",
+          "parallel?": "boolean"
+        }
+      },
+      "createFailureAnalyzer": {
+        "kind": "function",
+        "signature": "(options?: AnalysisOptions) => FailureAnalyzer"
+      },
+      "createWhatIfEngine": {
+        "kind": "function",
+        "signature": "() => WhatIfEngine"
+      },
+      "FailureAnalyzer": {
+        "kind": "class",
+        "members": {
+          "analyze": "(recording: Recording) => FailureAnalysis",
+          "analyzeSteps": "(steps: ExecutionStep[]) => StepAnalysis[]",
+          "addPattern": "(pattern: FailurePattern) => void",
+          "removePattern": "(patternId: string) => boolean",
+          "getPatterns": "() => FailurePattern[]"
+        },
+        "constructors": ["(options?: AnalysisOptions) => FailureAnalyzer"],
+        "statics": {}
+      },
+      "FailurePattern": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description": "string",
+          "matcher": "(recording: Recording, steps: ExecutionStep[]) => boolean",
+          "severity": "\"low\" | \"medium\" | \"high\" | \"critical\"",
+          "recommendations": "string[]"
+        }
+      },
+      "ScenarioOptions": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description?": "string",
+          "recordingId": "string",
+          "modifications": "ReplayModification[]",
+          "executeTools?": "boolean",
+          "executeLLM?": "boolean",
+          "onToolCall?": "(step: ExecutionStep) => Promise<unknown>",
+          "onLLMCall?": "(step: ExecutionStep) => Promise<string>"
+        }
+      },
+      "StepAnalysis": {
+        "kind": "interface",
+        "members": {
+          "stepIndex": "number",
+          "type": "StepType",
+          "suspicious": "boolean",
+          "reasons": "string[]",
+          "relatedSteps": "number[]"
+        }
+      },
+      "WhatIfEngine": {
+        "kind": "class",
+        "members": {
+          "createScenario": "(options: ScenarioOptions) => WhatIfScenario",
+          "runScenario": "(scenarioId: string, recording: Recording, options?: { executeTools?: boolean; executeLLM?: boolean; onToolCall?: (step: ExecutionStep) => Promise<unknown>; onLLMCall?: (step: ExecutionStep) => Promise<string>; }) => Promise<ScenarioResult>",
+          "runBatch": "(options: BatchScenarioOptions, recording: Recording) => Promise<ScenarioResult[]>",
+          "compare": "(original: Recording, result: ScenarioResult) => ScenarioComparison",
+          "createFromDecision": "(recording: Recording, stepIndex: number, alternativeChoice: string) => WhatIfScenario",
+          "createFromToolResult": "(recording: Recording, stepIndex: number, alternativeResult: unknown) => WhatIfScenario",
+          "createFromSkip": "(recording: Recording, stepIndices: number[], name?: string) => WhatIfScenario",
+          "getScenario": "(id: string) => WhatIfScenario | undefined",
+          "getScenarios": "() => WhatIfScenario[]",
+          "getScenariosForRecording": "(recordingId: string) => WhatIfScenario[]",
+          "getResult": "(scenarioId: string) => ScenarioResult | undefined",
+          "getResults": "() => ScenarioResult[]",
+          "deleteScenario": "(id: string) => boolean",
+          "clear": "() => void",
+          "eventNames": "() => (keyof WhatIfEngineEvents)[]",
+          "listeners": "<T extends keyof WhatIfEngineEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<WhatIfEngineEvents>[Extract<T, keyof WhatIfEngineEvents>]) => void)[]",
+          "listenerCount": "(event: keyof WhatIfEngineEvents) => number",
+          "emit": "<T extends keyof WhatIfEngineEvents>(event: T, ...args: EventEmitter.ArgumentMap<WhatIfEngineEvents>[Extract<T, keyof WhatIfEngineEvents>]) => boolean",
+          "on": "<T extends keyof WhatIfEngineEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<WhatIfEngineEvents>[Extract<T, keyof WhatIfEngineEvents>]) => void, context?: any) => WhatIfEngine",
+          "addListener": "<T extends keyof WhatIfEngineEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<WhatIfEngineEvents>[Extract<T, keyof WhatIfEngineEvents>]) => void, context?: any) => WhatIfEngine",
+          "once": "<T extends keyof WhatIfEngineEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<WhatIfEngineEvents>[Extract<T, keyof WhatIfEngineEvents>]) => void, context?: any) => WhatIfEngine",
+          "removeListener": "<T extends keyof WhatIfEngineEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<WhatIfEngineEvents>[Extract<T, keyof WhatIfEngineEvents>]) => void, context?: any, once?: boolean) => WhatIfEngine",
+          "off": "<T extends keyof WhatIfEngineEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<WhatIfEngineEvents>[Extract<T, keyof WhatIfEngineEvents>]) => void, context?: any, once?: boolean) => WhatIfEngine",
+          "removeAllListeners": "(event?: keyof WhatIfEngineEvents) => WhatIfEngine"
+        },
+        "constructors": ["() => WhatIfEngine"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "WhatIfEngineEvents": {
+        "kind": "interface",
+        "members": {
+          "scenario:created": "(scenario: WhatIfScenario) => void",
+          "scenario:started": "(scenarioId: string) => void",
+          "scenario:completed": "(result: ScenarioResult) => void",
+          "scenario:failed": "(scenarioId: string, error: Error) => void",
+          "comparison:completed": "(comparison: ScenarioComparison) => void",
+          "error": "(error: Error) => void"
+        }
+      }
+    },
+    "./storage": {
+      "createFileStorage": {
+        "kind": "function",
+        "signature": "(options: FileStorageOptions) => FileStorage"
+      },
+      "createMemoryStorage": {
+        "kind": "function",
+        "signature": "(options?: MemoryStorageOptions) => MemoryStorage"
+      },
+      "FileStorage": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "save": "(recording: Recording) => Promise<void>",
+          "load": "(id: string) => Promise<Recording | undefined>",
+          "delete": "(id: string) => Promise<boolean>",
+          "list": "() => Promise<RecordingMeta[]>",
+          "query": "(options: { agentId?: string; status?: string; startAfter?: number; startBefore?: number; limit?: number; }) => Promise<RecordingMeta[]>",
+          "saveCheckpoint": "(checkpoint: Checkpoint) => Promise<void>",
+          "loadCheckpoint": "(id: string) => Promise<Checkpoint | undefined>",
+          "listCheckpoints": "(recordingId: string) => Promise<Checkpoint[]>",
+          "getStats": "() => Promise<{ totalRecordings: number; totalCheckpoints: number; totalSizeBytes: number; }>"
+        },
+        "constructors": ["(options: FileStorageOptions) => FileStorage"],
+        "statics": {}
+      },
+      "FileStorageOptions": {
+        "kind": "interface",
+        "members": {
+          "basePath": "string",
+          "extension?": "string",
+          "compress?": "boolean",
+          "prettyPrint?": "boolean",
+          "fs": "FileSystem"
+        }
+      },
+      "FileSystem": {
+        "kind": "interface",
+        "members": {
+          "readFile": "(path: string) => Promise<string>",
+          "writeFile": "(path: string, content: string) => Promise<void>",
+          "exists": "(path: string) => Promise<boolean>",
+          "mkdir": "(path: string, options?: { recursive?: boolean; }) => Promise<void>",
+          "readdir": "(path: string) => Promise<string[]>",
+          "unlink": "(path: string) => Promise<void>",
+          "stat": "(path: string) => Promise<{ isFile(): boolean; isDirectory(): boolean; mtime: Date; }>"
+        }
+      },
+      "MemoryStorage": {
+        "kind": "class",
+        "members": {
+          "save": "(recording: Recording) => Promise<void>",
+          "load": "(id: string) => Promise<Recording | undefined>",
+          "delete": "(id: string) => Promise<boolean>",
+          "list": "() => Promise<Array<{ id: string; agentId: string; agentName: string; status: string; startedAt: number; endedAt?: number; durationMs: number; stepsCount: number; }>>",
+          "query": "(options: { agentId?: string; status?: string; startAfter?: number; startBefore?: number; limit?: number; }) => Promise<Array<{ id: string; agentId: string; agentName: string; status: string; startedAt: number; endedAt?: number; durationMs: number; stepsCount: number; }>>",
+          "saveCheckpoint": "(checkpoint: Checkpoint) => void",
+          "loadCheckpoint": "(id: string) => Checkpoint | undefined",
+          "deleteCheckpoint": "(id: string) => boolean",
+          "listCheckpoints": "(recordingId: string) => Checkpoint[]",
+          "clear": "() => void",
+          "getStats": "() => { totalRecordings: number; totalCheckpoints: number; totalSizeBytes: number; maxRecordings: number; maxSizeBytes: number; utilizationPercent: number; }",
+          "exportAll": "() => { recordings: Recording[]; checkpoints: Checkpoint[]; }",
+          "importAll": "(data: { recordings: Recording[]; checkpoints?: Checkpoint[]; }) => void"
+        },
+        "constructors": ["(options?: MemoryStorageOptions) => MemoryStorage"],
+        "statics": {}
+      },
+      "MemoryStorageOptions": {
+        "kind": "interface",
+        "members": {
+          "maxRecordings?": "number",
+          "maxSizeBytes?": "number",
+          "deepCopy?": "boolean"
+        }
+      },
+      "RecordingMeta": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "agentId": "string",
+          "agentName": "string",
+          "status": "string",
+          "startedAt": "number",
+          "endedAt?": "number",
+          "durationMs": "number",
+          "stepsCount": "number",
+          "filePath": "string",
+          "fileSize?": "number"
+        }
+      }
+    },
+    "./agentsea": {
+      "AgentDebugger": {
+        "kind": "class",
+        "members": {
+          "attach": "(agent: DebuggableAgent) => void",
+          "detach": "() => void",
+          "getMiddleware": "() => DebugMiddleware",
+          "startSession": "(context: ExecutionContext) => void",
+          "endSession": "() => Recording | undefined",
+          "breakOnTool": "(toolName?: string) => Breakpoint | undefined",
+          "breakOnError": "() => Breakpoint | undefined",
+          "breakOnDecision": "() => Breakpoint | undefined",
+          "breakAtStep": "(step: number) => Breakpoint | undefined",
+          "setBreakpoint": "(options: Parameters<Debugger[\"setBreakpoint\"]>[0]) => Breakpoint | undefined",
+          "clearBreakpoints": "() => void",
+          "continue": "() => void",
+          "stepOver": "() => void",
+          "stepInto": "() => void",
+          "stepOut": "() => void",
+          "pause": "() => void",
+          "stop": "() => void",
+          "createCheckpoint": "(name: string, description?: string) => Checkpoint | undefined",
+          "listCheckpoints": "() => Checkpoint[]",
+          "restoreCheckpoint": "(id: string) => boolean",
+          "getRecording": "() => Recording | undefined",
+          "loadRecording": "(id: string) => Promise<Recording | undefined>",
+          "listRecordings": "() => Promise<Array<{ id: string; agentId: string; agentName: string; status: string; startedAt: number; }>>",
+          "replay": "(recording: Recording, options?: Parameters<ReplayEngine[\"start\"]>[1]) => ReplaySession",
+          "getReplayEngine": "() => ReplayEngine",
+          "analyzeFailure": "(recording: Recording) => FailureAnalysis",
+          "getFailureAnalyzer": "() => FailureAnalyzer",
+          "createWhatIfScenario": "(recording: Recording, modifications: WhatIfScenario[\"modifications\"], name?: string) => WhatIfScenario",
+          "runWhatIfScenario": "(scenarioId: string, recording: Recording) => Promise<ScenarioResult>",
+          "getWhatIfEngine": "() => WhatIfEngine",
+          "buildDecisionTree": "(recording: Recording) => DecisionTree",
+          "buildFlowGraph": "(recording: Recording) => FlowGraph",
+          "inspect": "() => Inspector | undefined",
+          "getDebugger": "() => Debugger",
+          "getStorage": "() => RecordingStorageAdapter",
+          "eventNames": "() => (keyof AgentDebuggerEvents)[]",
+          "listeners": "<T extends keyof AgentDebuggerEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<AgentDebuggerEvents>[Extract<T, keyof AgentDebuggerEvents>]) => void)[]",
+          "listenerCount": "(event: keyof AgentDebuggerEvents) => number",
+          "emit": "<T extends keyof AgentDebuggerEvents>(event: T, ...args: EventEmitter.ArgumentMap<AgentDebuggerEvents>[Extract<T, keyof AgentDebuggerEvents>]) => boolean",
+          "on": "<T extends keyof AgentDebuggerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AgentDebuggerEvents>[Extract<T, keyof AgentDebuggerEvents>]) => void, context?: any) => AgentDebugger",
+          "addListener": "<T extends keyof AgentDebuggerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AgentDebuggerEvents>[Extract<T, keyof AgentDebuggerEvents>]) => void, context?: any) => AgentDebugger",
+          "once": "<T extends keyof AgentDebuggerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AgentDebuggerEvents>[Extract<T, keyof AgentDebuggerEvents>]) => void, context?: any) => AgentDebugger",
+          "removeListener": "<T extends keyof AgentDebuggerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<AgentDebuggerEvents>[Extract<T, keyof AgentDebuggerEvents>]) => void, context?: any, once?: boolean) => AgentDebugger",
+          "off": "<T extends keyof AgentDebuggerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<AgentDebuggerEvents>[Extract<T, keyof AgentDebuggerEvents>]) => void, context?: any, once?: boolean) => AgentDebugger",
+          "removeAllListeners": "(event?: keyof AgentDebuggerEvents) => AgentDebugger"
+        },
+        "constructors": ["(options?: AgentDebuggerOptions) => AgentDebugger"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "AgentDebuggerEvents": {
+        "kind": "interface",
+        "members": {
+          "recording:saved": "(recording: Recording) => void",
+          "replay:started": "(session: ReplaySession) => void",
+          "replay:completed": "(session: ReplaySession) => void",
+          "analysis:completed": "(analysis: FailureAnalysis) => void",
+          "session:started": "(sessionId: string) => void",
+          "session:ended": "(sessionId: string, recording: Recording) => void",
+          "step": "(step: ExecutionStep) => void",
+          "breakpoint:hit": "(breakpoint: Breakpoint, step: ExecutionStep) => void",
+          "paused": "(reason: string) => void",
+          "resumed": "() => void",
+          "error": "(error: Error) => void"
+        }
+      },
+      "AgentDebuggerOptions": {
+        "kind": "interface",
+        "members": {
+          "storage?": "RecordingStorageAdapter",
+          "autoSave?": "boolean",
+          "recordingEnabled?": "boolean",
+          "breakpointsEnabled?": "boolean"
+        }
+      },
+      "AgentMessage": {
+        "kind": "interface",
+        "members": {
+          "role": "\"user\" | \"assistant\" | \"system\" | \"tool\"",
+          "content": "string",
+          "toolCalls?": "{ id: string; name: string; arguments: Record<string, unknown>; }[]",
+          "toolCallId?": "string"
+        }
+      },
+      "createAgentDebugger": {
+        "kind": "function",
+        "signature": "(options?: AgentDebuggerOptions) => AgentDebugger"
+      },
+      "createDebugMiddleware": {
+        "kind": "function",
+        "signature": "(options?: DebugMiddlewareOptions) => DebugMiddleware"
+      },
+      "DebugMiddleware": {
+        "kind": "class",
+        "members": {
+          "startSession": "(context: ExecutionContext) => void",
+          "endSession": "() => void",
+          "onInput": "(input: unknown, context?: ExecutionContext) => void",
+          "onPrompt": "(prompt: string | AgentMessage[], context?: ExecutionContext) => void",
+          "onResponse": "(response: string, usage?: TokenUsage, context?: ExecutionContext) => void",
+          "onToolCall": "(tool: { id?: string; name: string; arguments: Record<string, unknown>; }, context?: ExecutionContext) => void",
+          "onToolResult": "(tool: { id: string; name: string; result: unknown; success: boolean; }, context?: ExecutionContext) => void",
+          "onDecision": "(decision: Decision, context?: ExecutionContext) => void",
+          "onError": "(error: Error, context?: ExecutionContext) => void",
+          "onMemoryWrite": "(data: Record<string, unknown>, context?: ExecutionContext) => void",
+          "onMemoryRead": "(query: string | Record<string, unknown>, result: unknown, context?: ExecutionContext) => void",
+          "createCheckpoint": "(name: string, description?: string) => void",
+          "getDebugger": "() => Debugger",
+          "getRecorder": "() => Recorder",
+          "isActive": "() => boolean",
+          "createHandler": "() => { beforeExecute: (context: ExecutionContext) => Promise<void>; afterExecute: (context: ExecutionContext) => Promise<void>; onStep: (type: StepType, data: Record<string, unknown>, context: ExecutionContext) => void; onError: (error: Error, context: ExecutionContext) => void; }"
+        },
+        "constructors": [
+          "(options?: DebugMiddlewareOptions) => DebugMiddleware"
+        ],
+        "statics": {}
+      },
+      "DebugMiddlewareOptions": {
+        "kind": "interface",
+        "members": {
+          "enabled?": "boolean",
+          "recordEnabled?": "boolean",
+          "debugger?": "Debugger",
+          "recorder?": "Recorder",
+          "autoStart?": "boolean",
+          "includePrompts?": "boolean",
+          "includeResponses?": "boolean"
+        }
+      },
+      "ExecutionContext": {
+        "kind": "interface",
+        "members": {
+          "agentId": "string",
+          "agentName": "string",
+          "model": "string",
+          "messages": "AgentMessage[]",
+          "tools": "string[]",
+          "memory?": "Record<string, unknown>",
+          "context?": "Record<string, unknown>"
+        }
+      }
+    }
+  }
+}

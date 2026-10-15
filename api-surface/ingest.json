@@ -1,0 +1,2223 @@
+{
+  "package": "@lov3kaizen/agentsea-ingest",
+  "entries": {
+    ".": {
+      "Annotation": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "\"highlight\" | \"underline\" | \"strikeout\" | \"comment\" | \"sticky_note\"",
+          "text?": "string",
+          "content?": "string",
+          "author?": "string",
+          "createdAt?": "Date",
+          "pageNumber?": "number",
+          "bbox?": "BoundingBox"
+        }
+      },
+      "AWSTextractConfig": {
+        "kind": "interface",
+        "members": {
+          "region?": "string",
+          "credentials?": "{ accessKeyId: string; secretAccessKey: string; }",
+          "featureTypes?": "(\"TABLES\" | \"FORMS\" | \"QUERIES\" | \"SIGNATURES\" | \"LAYOUT\")[]"
+        }
+      },
+      "AzureVisionConfig": {
+        "kind": "interface",
+        "members": {
+          "endpoint": "string",
+          "apiKey": "string",
+          "apiVersion?": "string",
+          "modelVersion?": "\"latest\" | \"2022-04-30\" | \"2023-02-28-preview\""
+        }
+      },
+      "BaseChunker": {
+        "kind": "class",
+        "members": {
+          "name": "string",
+          "strategy": "ChunkingStrategy",
+          "chunk": "(text: string, options?: ChunkingOptions) => Chunk[] | Promise<Chunk[]>",
+          "chunkElements": "(elements: Element[], options?: ChunkingOptions) => Chunk[] | Promise<Chunk[]>",
+          "estimateChunks": "(text: string, options?: ChunkingOptions) => number"
+        },
+        "constructors": ["(tokenCounter?: TokenCounter) => BaseChunker"],
+        "statics": {}
+      },
+      "BaseParser": {
+        "kind": "class",
+        "members": {
+          "name": "string",
+          "supportedMimeTypes": "string[]",
+          "supportedExtensions": "string[]",
+          "capabilities": "ParserCapabilities",
+          "canParse": "(mimeType: string, extension?: string) => boolean",
+          "parse": "(buffer: Buffer, options?: ParserOptions) => Promise<ParseResult>",
+          "parseStream?": "(stream: NodeJS.ReadableStream, options?: ParserOptions) => AsyncIterableIterator<Element>"
+        },
+        "constructors": ["() => BaseParser"],
+        "statics": {}
+      },
+      "BatchOptions": {
+        "kind": "interface",
+        "members": {
+          "batchSize?": "number",
+          "concurrency?": "number",
+          "onProgress?": "(processed: number, total: number) => void",
+          "continueOnError?": "boolean"
+        }
+      },
+      "BoundaryDetector": {
+        "kind": "interface",
+        "members": {
+          "detectBoundaries": "(text: string) => number[]",
+          "getBoundaryType": "(text: string, position: number) => BoundaryType"
+        }
+      },
+      "BoundaryType": {
+        "kind": "type",
+        "signature": "\"sentence\" | \"paragraph\" | \"section\" | \"page\" | \"element\" | \"word\" | \"none\""
+      },
+      "BoundingBox": {
+        "kind": "interface",
+        "members": {
+          "x": "number",
+          "y": "number",
+          "width": "number",
+          "height": "number"
+        }
+      },
+      "ChromaStorageOptions": {
+        "kind": "interface",
+        "members": {
+          "path": "string",
+          "collectionName": "string",
+          "embeddingFunction?": "(texts: string[]) => Promise<number[][]>"
+        }
+      },
+      "Chunk": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "documentId": "string",
+          "text": "string",
+          "tokenCount": "number",
+          "metadata": "ChunkMetadata",
+          "embedding?": "number[]"
+        }
+      },
+      "Chunker": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "strategy": "ChunkingStrategy",
+          "chunk": "(text: string, options?: ChunkingOptions) => Chunk[] | Promise<Chunk[]>",
+          "chunkElements": "(elements: Element[], options?: ChunkingOptions) => Chunk[] | Promise<Chunk[]>",
+          "estimateChunks": "(text: string, options?: ChunkingOptions) => number"
+        }
+      },
+      "ChunkerRegistry": {
+        "kind": "class",
+        "members": {
+          "register": "(chunker: Chunker) => void",
+          "unregister": "(strategy: ChunkingStrategy) => void",
+          "get": "(strategy: ChunkingStrategy) => Chunker | undefined",
+          "chunk": "(text: string, strategy: ChunkingStrategy, options?: ChunkingOptions) => Chunk[] | Promise<Chunk[]>",
+          "chunkElements": "(elements: Element[], strategy: ChunkingStrategy, options?: ChunkingOptions) => Chunk[] | Promise<Chunk[]>",
+          "isSupported": "(strategy: ChunkingStrategy) => boolean",
+          "getAll": "() => Chunker[]",
+          "getSupportedStrategies": "() => ChunkingStrategy[]",
+          "setDefaultOptions": "(options: ChunkingOptions) => void",
+          "getDefaultOptions": "() => ChunkingOptions"
+        },
+        "constructors": ["(config?: ChunkerRegistryConfig) => ChunkerRegistry"],
+        "statics": {}
+      },
+      "ChunkerRegistryConfig": {
+        "kind": "interface",
+        "members": {
+          "defaultOptions?": "ChunkingOptions",
+          "customChunkers?": "Chunker[]",
+          "strategyOverrides?": "Record<ChunkingStrategy, Chunker>",
+          "registerBuiltIns?": "boolean"
+        }
+      },
+      "ChunkIndex": {
+        "kind": "interface",
+        "members": {
+          "add": "(chunk: Chunk) => void",
+          "search": "(query: string, limit?: number) => Chunk[]",
+          "findByMetadata": "(filter: Partial<ChunkMetadata>) => Chunk[]",
+          "get": "(id: string) => Chunk | undefined",
+          "getAll": "() => Chunk[]"
+        }
+      },
+      "ChunkingConfig": {
+        "kind": "interface",
+        "members": {
+          "strategy": "ChunkingStrategy",
+          "maxTokens?": "number",
+          "maxCharacters?": "number",
+          "overlap?": "number",
+          "overlapPercent?": "number",
+          "preserveElements?": "boolean",
+          "includeMetadata?": "boolean",
+          "tokenCounter?": "TokenCounter"
+        }
+      },
+      "ChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "maxTokens?": "number",
+          "maxCharacters?": "number",
+          "overlap?": "number",
+          "overlapPercent?": "number",
+          "preserveElements?": "boolean",
+          "includeMetadata?": "boolean",
+          "tokenCounter?": "TokenCounter"
+        }
+      },
+      "ChunkingStrategy": {
+        "kind": "type",
+        "signature": "\"fixed\" | \"semantic\" | \"recursive\" | \"hierarchical\" | \"sentence\" | \"paragraph\" | \"sliding_window\" | \"custom\""
+      },
+      "ChunkMetadata": {
+        "kind": "interface",
+        "members": {
+          "index": "number",
+          "pageNumber?": "number",
+          "sectionPath?": "string[]",
+          "startOffset?": "number",
+          "endOffset?": "number",
+          "elementType?": "ElementType",
+          "parentId?": "string",
+          "childIds?": "string[]",
+          "custom?": "Record<string, unknown>"
+        }
+      },
+      "ChunkResult": {
+        "kind": "interface",
+        "members": {
+          "chunks": "Chunk[]",
+          "totalChunks": "number",
+          "averageTokens": "number",
+          "overlapRatio": "number",
+          "processingTime": "number"
+        }
+      },
+      "ChunkStorage": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "type": "StorageAdapterType",
+          "initialize": "() => Promise<void>",
+          "store": "(chunk: Chunk) => Promise<string>",
+          "storeBatch": "(chunks: Chunk[]) => Promise<string[]>",
+          "get": "(id: string) => Promise<Chunk | null>",
+          "getBatch": "(ids: string[]) => Promise<(Chunk | null)[]>",
+          "getByDocumentId": "(documentId: string) => Promise<Chunk[]>",
+          "update": "(id: string, updates: Partial<Chunk>) => Promise<void>",
+          "delete": "(id: string) => Promise<void>",
+          "deleteByDocumentId": "(documentId: string) => Promise<void>",
+          "list": "(options?: ListOptions) => Promise<ListResult<Chunk>>",
+          "count": "(documentId?: string) => Promise<number>",
+          "close": "() => Promise<void>"
+        }
+      },
+      "ClassificationConfig": {
+        "kind": "interface",
+        "members": {
+          "labels": "string[]",
+          "multiLabel?": "boolean",
+          "minConfidence?": "number",
+          "model?": "string",
+          "customPrompt?": "string"
+        }
+      },
+      "ClassificationResult": {
+        "kind": "interface",
+        "members": {
+          "labels": "{ label: string; score: number; }[]",
+          "primaryLabel": "string",
+          "confidence": "number"
+        }
+      },
+      "CleaningChange": {
+        "kind": "interface",
+        "members": {
+          "operation": "CleaningOperation",
+          "count": "number",
+          "samples?": "string[]"
+        }
+      },
+      "CleaningConfig": {
+        "kind": "interface",
+        "members": {
+          "operations": "CleaningOperation[]",
+          "customOperations?": "Record<string, CleaningHandler>",
+          "preservePatterns?": "RegExp[]",
+          "language?": "string",
+          "stopwords?": "string[]"
+        }
+      },
+      "CleaningHandler": {
+        "kind": "type",
+        "signature": "(text: string, options?: CleaningOptions) => string"
+      },
+      "CleaningOperation": {
+        "kind": "type",
+        "signature": "\"custom\" | \"normalize_whitespace\" | \"remove_extra_whitespace\" | \"normalize_unicode\" | \"remove_control_chars\" | \"fix_encoding\" | \"remove_html_tags\" | \"decode_html_entities\" | \"remove_urls\" | \"remove_emails\" | \"remove_phone_numbers\" | \"remove_special_chars\" | \"lowercase\" | \"uppercase\" | \"trim\" | \"remove_punctuation\" | \"remove_numbers\" | \"remove_stopwords\" | \"stem\" | \"lemmatize\" | \"fix_hyphenation\" | \"merge_lines\" | \"remove_headers_footers\" | \"remove_page_numbers\" | \"deduplicate_lines\""
+      },
+      "CleaningOptions": {
+        "kind": "interface",
+        "members": {
+          "preserveNewlines?": "boolean",
+          "preserveCase?": "boolean",
+          "minWordLength?": "number",
+          "maxNewlines?": "number",
+          "removePatterns?": "RegExp[]",
+          "replacePatterns?": "{ pattern: RegExp; replacement: string; }[]",
+          "encoding?": "BufferEncoding",
+          "replacements?": "Record<string, string>"
+        }
+      },
+      "CleaningResult": {
+        "kind": "interface",
+        "members": {
+          "text": "string",
+          "originalLength": "number",
+          "cleanedLength": "number",
+          "operationsApplied": "CleaningOperation[]",
+          "changes": "CleaningChange[]",
+          "processingTime": "number"
+        }
+      },
+      "ColorAnalysis": {
+        "kind": "interface",
+        "members": {
+          "dominantColors": "string[]",
+          "isGrayscale": "boolean",
+          "brightness": "number"
+        }
+      },
+      "ColumnType": {
+        "kind": "interface",
+        "members": {
+          "index": "number",
+          "type": "\"number\" | \"text\" | \"date\" | \"currency\" | \"percentage\" | \"mixed\"",
+          "format?": "string"
+        }
+      },
+      "ContentFilter": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "shouldFilter": "(content: string) => boolean",
+          "filter": "(content: string) => string",
+          "getFilterReason": "(content: string) => string | null"
+        }
+      },
+      "ContentFilterOptions": {
+        "kind": "interface",
+        "members": {
+          "filterProfanity?": "boolean",
+          "filterPII?": "boolean",
+          "customPatterns?": "RegExp[]",
+          "replacement?": "string",
+          "mask?": "boolean",
+          "piiTypes?": "PIIType[]"
+        }
+      },
+      "createChunker": {
+        "kind": "function",
+        "signature": "(strategy: ChunkingStrategy) => Chunker"
+      },
+      "createChunkerRegistry": {
+        "kind": "function",
+        "signature": "(config?: ChunkerRegistryConfig) => ChunkerRegistry"
+      },
+      "createCSVParser": {
+        "kind": "function",
+        "signature": "() => CSVParser"
+      },
+      "createDOCXParser": {
+        "kind": "function",
+        "signature": "() => DOCXParser"
+      },
+      "createEventEmitter": {
+        "kind": "function",
+        "signature": "() => PipelineEventEmitter"
+      },
+      "createExcelParser": {
+        "kind": "function",
+        "signature": "() => ExcelParser"
+      },
+      "createFixedChunker": {
+        "kind": "function",
+        "signature": "() => FixedChunker"
+      },
+      "createHierarchicalChunker": {
+        "kind": "function",
+        "signature": "() => HierarchicalChunker"
+      },
+      "createHTMLParser": {
+        "kind": "function",
+        "signature": "() => HTMLParser"
+      },
+      "createIngester": {
+        "kind": "function",
+        "signature": "(config?: IngesterConfig) => Ingester"
+      },
+      "createJSONParser": {
+        "kind": "function",
+        "signature": "() => JSONParser"
+      },
+      "createMarkdownParser": {
+        "kind": "function",
+        "signature": "() => MarkdownParser"
+      },
+      "createParagraphChunker": {
+        "kind": "function",
+        "signature": "() => ParagraphChunker"
+      },
+      "createParserRegistry": {
+        "kind": "function",
+        "signature": "(config?: ParserRegistryConfig) => ParserRegistry"
+      },
+      "createPDFParser": {
+        "kind": "function",
+        "signature": "() => PDFParser"
+      },
+      "createPipeline": {
+        "kind": "function",
+        "signature": "(config?: PipelineConfig) => Pipeline"
+      },
+      "createPipelineBuilder": {
+        "kind": "function",
+        "signature": "() => PipelineBuilder"
+      },
+      "createRecursiveChunker": {
+        "kind": "function",
+        "signature": "() => RecursiveChunker"
+      },
+      "createSemanticChunker": {
+        "kind": "function",
+        "signature": "() => SemanticChunker"
+      },
+      "createSentenceChunker": {
+        "kind": "function",
+        "signature": "() => SentenceChunker"
+      },
+      "createTextParser": {
+        "kind": "function",
+        "signature": "() => TextParser"
+      },
+      "CSVParser": {
+        "kind": "class",
+        "members": {
+          "name": "\"csv-parser\"",
+          "supportedMimeTypes": "string[]",
+          "supportedExtensions": "string[]",
+          "capabilities": "ParserCapabilities",
+          "parse": "(buffer: Buffer, options?: CSVParserOptions) => Promise<ParseResult>",
+          "parseStream": "(stream: NodeJS.ReadableStream, options?: CSVParserOptions) => AsyncIterableIterator<Element>",
+          "canParse": "(mimeType: string, extension?: string) => boolean"
+        },
+        "constructors": ["() => CSVParser"],
+        "statics": {}
+      },
+      "CSVParserOptions": {
+        "kind": "interface",
+        "members": {
+          "delimiter?": "string",
+          "hasHeader?": "boolean",
+          "quote?": "string",
+          "encoding?": "BufferEncoding",
+          "extractImages?": "boolean",
+          "extractTables?": "boolean",
+          "extractMetadata?": "boolean",
+          "ocrEngine?": "OCREngineInterface",
+          "password?": "string",
+          "maxPages?": "number",
+          "pageRange?": "{ start: number; end: number; }",
+          "custom?": "Record<string, unknown>"
+        }
+      },
+      "CustomStageHandler": {
+        "kind": "type",
+        "signature": "(document: ProcessedDocument, context: PipelineContext) => Promise<ProcessedDocument>"
+      },
+      "DeduplicationOptions": {
+        "kind": "interface",
+        "members": {
+          "threshold?": "number",
+          "scope?": "\"semantic\" | \"exact\" | \"fuzzy\"",
+          "hashAlgorithm?": "\"md5\" | \"sha256\" | \"simhash\" | \"minhash\"",
+          "ngramSize?": "number",
+          "keep?": "\"first\" | \"last\"",
+          "compareFields?": "string[]"
+        }
+      },
+      "DeduplicationResult": {
+        "kind": "interface",
+        "members": {
+          "unique": "T[]",
+          "duplicates": "DuplicateGroup<T>[]",
+          "duplicateCount": "number",
+          "processingTime": "number"
+        }
+      },
+      "DetectedHeaderFooter": {
+        "kind": "interface",
+        "members": {
+          "type": "\"header\" | \"footer\"",
+          "content": "string",
+          "pages": "number[]",
+          "confidence": "number"
+        }
+      },
+      "DirectoryIngestOptions": {
+        "kind": "interface",
+        "members": {
+          "recursive?": "boolean",
+          "include?": "string[]",
+          "exclude?": "string[]",
+          "maxFiles?": "number",
+          "sortBy?": "\"date\" | \"name\" | \"size\""
+        }
+      },
+      "DocumentEvent": {
+        "kind": "type",
+        "signature": "{ type: \"document:loaded\"; documentId: string; metadata: DocumentMetadata; } | { type: \"document:parsed\"; documentId: string; elementCount: number; } | { type: \"document:extracted\"; documentId: string; tables: number; images: number; } | { type: \"document:cleaned\"; documentId: string; originalLength: number; cleanedLength: number; } | { type: \"document:chunked\"; documentId: string; chunkCount: number; } | { type: \"document:enriched\"; documentId: string; enrichments: string[]; } | { type: \"document:embedded\"; documentId: string; embeddingCount: number; } | { type: \"document:stored\"; documentId: string; storageId: string; } | { type: \"document:completed\"; document: ProcessedDocument; } | { type: \"document:error\"; documentId: string; error: PipelineError; }"
+      },
+      "DocumentInput": {
+        "kind": "interface",
+        "members": {
+          "path?": "string",
+          "buffer?": "Buffer",
+          "url?": "string",
+          "filename?": "string",
+          "mimeType?": "string"
+        }
+      },
+      "DocumentMetadata": {
+        "kind": "interface",
+        "members": {
+          "filename?": "string",
+          "mimeType?": "string",
+          "title?": "string",
+          "author?": "string",
+          "createdAt?": "Date",
+          "modifiedAt?": "Date",
+          "pageCount?": "number",
+          "wordCount?": "number",
+          "characterCount?": "number",
+          "language?": "string",
+          "fileSize?": "number",
+          "sourceUrl?": "string",
+          "custom?": "Record<string, unknown>"
+        }
+      },
+      "DocumentQuery": {
+        "kind": "interface",
+        "members": {
+          "text?": "string",
+          "type?": "string | string[]",
+          "metadata?": "Record<string, unknown>",
+          "dateRange?": "{ field: \"createdAt\" | \"modifiedAt\" | \"processedAt\"; start?: Date; end?: Date; }",
+          "limit?": "number",
+          "offset?": "number"
+        }
+      },
+      "DocumentStatistics": {
+        "kind": "interface",
+        "members": {
+          "pageCount": "number",
+          "wordCount": "number",
+          "characterCount": "number",
+          "characterCountNoSpaces": "number",
+          "paragraphCount": "number",
+          "sentenceCount": "number",
+          "lineCount": "number",
+          "tableCount": "number",
+          "imageCount": "number",
+          "readingTime": "number"
+        }
+      },
+      "DocumentStorage": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "type": "StorageAdapterType",
+          "initialize": "() => Promise<void>",
+          "store": "(document: ProcessedDocument) => Promise<string>",
+          "storeBatch": "(documents: ProcessedDocument[]) => Promise<string[]>",
+          "get": "(id: string) => Promise<ProcessedDocument | null>",
+          "getBatch": "(ids: string[]) => Promise<(ProcessedDocument | null)[]>",
+          "update": "(id: string, updates: Partial<ProcessedDocument>) => Promise<void>",
+          "delete": "(id: string) => Promise<void>",
+          "deleteBatch": "(ids: string[]) => Promise<void>",
+          "list": "(options?: ListOptions) => Promise<ListResult<ProcessedDocument>>",
+          "search": "(query: DocumentQuery) => Promise<ProcessedDocument[]>",
+          "count": "(query?: DocumentQuery) => Promise<number>",
+          "exists": "(id: string) => Promise<boolean>",
+          "close": "() => Promise<void>"
+        }
+      },
+      "DocumentType": {
+        "kind": "type",
+        "signature": "\"unknown\" | \"email\" | \"pdf\" | \"docx\" | \"html\" | \"markdown\" | \"txt\" | \"csv\" | \"xlsx\" | \"pptx\" | \"epub\" | \"json\""
+      },
+      "DOCXParser": {
+        "kind": "class",
+        "members": {
+          "name": "\"docx-parser\"",
+          "supportedMimeTypes": "string[]",
+          "supportedExtensions": "string[]",
+          "capabilities": "ParserCapabilities",
+          "parse": "(buffer: Buffer, options?: DOCXParserOptions) => Promise<ParseResult>",
+          "canParse": "(mimeType: string, extension?: string) => boolean",
+          "parseStream?": "(stream: NodeJS.ReadableStream, options?: ParserOptions) => AsyncIterableIterator<Element>"
+        },
+        "constructors": ["() => DOCXParser"],
+        "statics": {}
+      },
+      "DOCXParserOptions": {
+        "kind": "interface",
+        "members": {
+          "includeStyles?": "boolean",
+          "preserveNumbering?": "boolean",
+          "extractComments?": "boolean",
+          "extractImages?": "boolean",
+          "extractTables?": "boolean",
+          "extractMetadata?": "boolean",
+          "ocrEngine?": "OCREngineInterface",
+          "password?": "string",
+          "maxPages?": "number",
+          "pageRange?": "{ start: number; end: number; }",
+          "custom?": "Record<string, unknown>"
+        }
+      },
+      "DuplicateGroup": {
+        "kind": "interface",
+        "members": {
+          "kept": "T",
+          "removed": "T[]",
+          "similarities?": "number[]"
+        }
+      },
+      "Element": {
+        "kind": "interface",
+        "members": {
+          "type": "ElementType",
+          "text": "string",
+          "pageNumber?": "number",
+          "bbox?": "BoundingBox",
+          "metadata?": "Record<string, unknown>",
+          "children?": "Element[]"
+        }
+      },
+      "ElementType": {
+        "kind": "type",
+        "signature": "\"paragraph\" | \"text\" | \"title\" | \"heading\" | \"list\" | \"list_item\" | \"table\" | \"image\" | \"code\" | \"quote\" | \"link\" | \"footnote\" | \"header\" | \"footer\" | \"page_break\" | \"unknown\""
+      },
+      "EmbeddingConfig": {
+        "kind": "interface",
+        "members": {
+          "model": "string",
+          "dimensions?": "number",
+          "normalize?": "boolean",
+          "batchSize?": "number"
+        }
+      },
+      "EmbeddingPipelineConfig": {
+        "kind": "interface",
+        "members": {
+          "model": "string",
+          "provider?": "string",
+          "batchSize?": "number",
+          "embedChunks?": "boolean",
+          "embedSummary?": "boolean"
+        }
+      },
+      "EmbeddingResult": {
+        "kind": "interface",
+        "members": {
+          "embedding": "number[]",
+          "model": "string",
+          "tokenCount": "number"
+        }
+      },
+      "EmotionResult": {
+        "kind": "interface",
+        "members": {
+          "emotion": "EmotionType",
+          "score": "number"
+        }
+      },
+      "EmotionType": {
+        "kind": "type",
+        "signature": "\"joy\" | \"sadness\" | \"anger\" | \"fear\" | \"surprise\" | \"disgust\" | \"trust\" | \"anticipation\" | \"neutral\""
+      },
+      "Enricher": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "supportedTypes": "EnrichmentType[]",
+          "enrich": "(text: string, config: EnrichmentConfig) => Promise<EnrichmentData>",
+          "supports": "(type: EnrichmentType) => boolean"
+        }
+      },
+      "EnrichmentConfig": {
+        "kind": "interface",
+        "members": {
+          "enrichments": "EnrichmentType[]",
+          "entities?": "EntityExtractionConfig",
+          "keywords?": "KeywordExtractionConfig",
+          "summary?": "SummarizationConfig",
+          "sentiment?": "SentimentConfig",
+          "topics?": "TopicConfig",
+          "classification?": "ClassificationConfig",
+          "embeddings?": "EmbeddingConfig",
+          "customHandlers?": "Record<string, EnrichmentHandler>"
+        }
+      },
+      "EnrichmentData": {
+        "kind": "interface",
+        "members": {
+          "entities?": "Entity[]",
+          "keywords?": "string[]",
+          "summary?": "string",
+          "sentiment?": "SentimentResult",
+          "topics?": "string[]",
+          "custom?": "Record<string, unknown>"
+        }
+      },
+      "EnrichmentHandler": {
+        "kind": "type",
+        "signature": "(text: string, options?: unknown) => Promise<unknown>"
+      },
+      "EnrichmentResult": {
+        "kind": "interface",
+        "members": {
+          "extendedEntities?": "ExtendedEntity[]",
+          "extendedKeywords?": "ExtractedKeyword[]",
+          "summaryResult?": "SummaryResult",
+          "extendedSentiment?": "ExtendedSentimentResult",
+          "topicResults?": "TopicResult[]",
+          "classificationResults?": "ClassificationResult",
+          "embeddingResult?": "EmbeddingResult",
+          "relations?": "ExtractedRelation[]",
+          "processingTime": "number",
+          "entities?": "Entity[]",
+          "keywords?": "string[]",
+          "summary?": "string",
+          "sentiment?": "SentimentResult",
+          "topics?": "string[]",
+          "custom?": "Record<string, unknown>"
+        }
+      },
+      "EnrichmentType": {
+        "kind": "type",
+        "signature": "\"custom\" | \"entities\" | \"keywords\" | \"summary\" | \"sentiment\" | \"topics\" | \"language\" | \"classification\" | \"embeddings\" | \"relations\""
+      },
+      "Entity": {
+        "kind": "interface",
+        "members": {
+          "type": "string",
+          "value": "string",
+          "count": "number",
+          "positions?": "{ start: number; end: number; }[]"
+        }
+      },
+      "EntityExtractionConfig": {
+        "kind": "interface",
+        "members": {
+          "types?": "EntityType[]",
+          "useLLM?": "boolean",
+          "llmModel?": "string",
+          "mergeOverlapping?": "boolean",
+          "minConfidence?": "number",
+          "maxEntities?": "number",
+          "customPatterns?": "Record<string, RegExp>"
+        }
+      },
+      "EntityType": {
+        "kind": "type",
+        "signature": "\"PERSON\" | \"ORGANIZATION\" | \"LOCATION\" | \"DATE\" | \"TIME\" | \"MONEY\" | \"PERCENT\" | \"EMAIL\" | \"PHONE\" | \"URL\" | \"PRODUCT\" | \"EVENT\" | \"WORK_OF_ART\" | \"LAW\" | \"LANGUAGE\" | \"QUANTITY\" | \"ORDINAL\" | \"CARDINAL\" | \"CUSTOM\""
+      },
+      "ErrorHandlingConfig": {
+        "kind": "interface",
+        "members": {
+          "continueOnError?": "boolean",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "onError?": "(error: PipelineError) => void",
+          "skipFailing?": "boolean"
+        }
+      },
+      "ExcelParser": {
+        "kind": "class",
+        "members": {
+          "name": "\"excel-parser\"",
+          "supportedMimeTypes": "string[]",
+          "supportedExtensions": "string[]",
+          "capabilities": "ParserCapabilities",
+          "parse": "(buffer: Buffer, options?: ExcelParserOptions) => Promise<ParseResult>",
+          "canParse": "(mimeType: string, extension?: string) => boolean",
+          "parseStream?": "(stream: NodeJS.ReadableStream, options?: ParserOptions) => AsyncIterableIterator<Element>"
+        },
+        "constructors": ["() => ExcelParser"],
+        "statics": {}
+      },
+      "ExcelParserOptions": {
+        "kind": "interface",
+        "members": {
+          "sheets?": "string[] | number[]",
+          "includeFormulas?": "boolean",
+          "includeStyles?": "boolean",
+          "extractImages?": "boolean",
+          "extractTables?": "boolean",
+          "extractMetadata?": "boolean",
+          "ocrEngine?": "OCREngineInterface",
+          "password?": "string",
+          "maxPages?": "number",
+          "pageRange?": "{ start: number; end: number; }",
+          "custom?": "Record<string, unknown>"
+        }
+      },
+      "ExtendedEntity": {
+        "kind": "interface",
+        "members": {
+          "entityType": "EntityType",
+          "confidence": "number",
+          "normalizedValue?": "string",
+          "wikiLink?": "string",
+          "description?": "string",
+          "relatedEntities?": "string[]",
+          "type": "string",
+          "value": "string",
+          "count": "number",
+          "positions?": "{ start: number; end: number; }[]"
+        }
+      },
+      "ExtendedMetadata": {
+        "kind": "interface",
+        "members": {
+          "keywords?": "string[]",
+          "subject?": "string",
+          "category?": "string",
+          "version?": "string",
+          "status?": "string",
+          "contributors?": "string[]",
+          "publisher?": "string",
+          "copyright?": "string",
+          "customProperties?": "Record<string, string | number | boolean | Date>",
+          "filename?": "string",
+          "mimeType?": "string",
+          "title?": "string",
+          "author?": "string",
+          "createdAt?": "Date",
+          "modifiedAt?": "Date",
+          "pageCount?": "number",
+          "wordCount?": "number",
+          "characterCount?": "number",
+          "language?": "string",
+          "fileSize?": "number",
+          "sourceUrl?": "string",
+          "custom?": "Record<string, unknown>"
+        }
+      },
+      "ExtendedSentimentResult": {
+        "kind": "interface",
+        "members": {
+          "aspects?": "Record<string, SentimentResult>",
+          "emotions?": "EmotionResult[]",
+          "segments?": "SentimentSegment[]",
+          "label": "\"mixed\" | \"neutral\" | \"positive\" | \"negative\"",
+          "score": "number",
+          "confidence?": "number"
+        }
+      },
+      "ExtractedImage": {
+        "kind": "interface",
+        "members": {
+          "confidence": "number",
+          "imageType?": "ImageType",
+          "colorAnalysis?": "ColorAnalysis",
+          "labels?": "string[]",
+          "id": "string",
+          "pageNumber?": "number",
+          "width": "number",
+          "height": "number",
+          "format": "string",
+          "url?": "string",
+          "base64?": "string",
+          "ocrText?": "string",
+          "caption?": "string",
+          "altText?": "string",
+          "bbox?": "BoundingBox"
+        }
+      },
+      "ExtractedKeyword": {
+        "kind": "interface",
+        "members": {
+          "keyword": "string",
+          "score": "number",
+          "count": "number",
+          "isPhrase": "boolean",
+          "positions?": "{ start: number; end: number; }[]"
+        }
+      },
+      "ExtractedLink": {
+        "kind": "interface",
+        "members": {
+          "url": "string",
+          "text?": "string",
+          "title?": "string",
+          "type": "\"internal\" | \"external\" | \"anchor\" | \"mailto\" | \"tel\"",
+          "position?": "LinkPosition"
+        }
+      },
+      "ExtractedRelation": {
+        "kind": "interface",
+        "members": {
+          "subject": "ExtendedEntity",
+          "relation": "string",
+          "object": "ExtendedEntity",
+          "confidence": "number",
+          "sourceText?": "string"
+        }
+      },
+      "ExtractedTable": {
+        "kind": "interface",
+        "members": {
+          "confidence": "number",
+          "tableType?": "\"data\" | \"layout\" | \"form\"",
+          "structure?": "TableStructure",
+          "id": "string",
+          "pageNumber?": "number",
+          "headers": "string[]",
+          "rows": "string[][]",
+          "raw?": "unknown",
+          "bbox?": "BoundingBox",
+          "caption?": "string"
+        }
+      },
+      "ExtractionConfig": {
+        "kind": "interface",
+        "members": {
+          "tables?": "TableExtractionOptions",
+          "images?": "ImageExtractionOptions",
+          "metadata?": "MetadataExtractionOptions"
+        }
+      },
+      "Extractor": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "extract": "(buffer: Buffer, options?: O) => Promise<T[]>",
+          "isSupported": "(mimeType: string) => boolean"
+        }
+      },
+      "FileStorageOptions": {
+        "kind": "interface",
+        "members": {
+          "baseDir": "string",
+          "format?": "\"json\" | \"msgpack\"",
+          "createDirs?": "boolean",
+          "compression?": "\"none\" | \"gzip\""
+        }
+      },
+      "FixedChunker": {
+        "kind": "class",
+        "members": {
+          "name": "\"fixed-chunker\"",
+          "strategy": "\"fixed\"",
+          "chunk": "(text: string, options?: FixedChunkingOptions) => Chunk[]",
+          "chunkElements": "(elements: Element[], options?: ChunkingOptions) => Chunk[] | Promise<Chunk[]>",
+          "estimateChunks": "(text: string, options?: ChunkingOptions) => number"
+        },
+        "constructors": ["(tokenCounter?: TokenCounter) => FixedChunker"],
+        "statics": {}
+      },
+      "FixedChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "splitOnWords?": "boolean",
+          "splitOnSentences?": "boolean",
+          "maxTokens?": "number",
+          "maxCharacters?": "number",
+          "overlap?": "number",
+          "overlapPercent?": "number",
+          "preserveElements?": "boolean",
+          "includeMetadata?": "boolean",
+          "tokenCounter?": "TokenCounter"
+        }
+      },
+      "FormField": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "type": "\"number\" | \"text\" | \"date\" | \"checkbox\" | \"radio\" | \"select\" | \"textarea\"",
+          "value?": "string | number | boolean",
+          "label?": "string",
+          "required?": "boolean",
+          "options?": "string[]",
+          "bbox?": "BoundingBox"
+        }
+      },
+      "getBuiltInChunkers": {
+        "kind": "function",
+        "signature": "() => Chunker[]"
+      },
+      "getBuiltInParsers": {
+        "kind": "function",
+        "signature": "() => Parser[]"
+      },
+      "GoogleVisionConfig": {
+        "kind": "interface",
+        "members": {
+          "credentials?": "string | Record<string, unknown>",
+          "features?": "GoogleVisionFeature[]",
+          "imageContext?": "{ languageHints?: string[]; cropHintsParams?: { aspectRatios: number[]; }; }"
+        }
+      },
+      "GoogleVisionFeature": {
+        "kind": "type",
+        "signature": "\"TEXT_DETECTION\" | \"DOCUMENT_TEXT_DETECTION\" | \"LABEL_DETECTION\" | \"LOGO_DETECTION\" | \"FACE_DETECTION\""
+      },
+      "HeaderFooterOptions": {
+        "kind": "interface",
+        "members": {
+          "method": "\"pattern\" | \"position\" | \"similarity\"",
+          "patterns?": "RegExp[]",
+          "positionThreshold?": "number",
+          "similarityThreshold?": "number",
+          "minOccurrences?": "number"
+        }
+      },
+      "HierarchicalChunker": {
+        "kind": "class",
+        "members": {
+          "name": "\"hierarchical-chunker\"",
+          "strategy": "\"hierarchical\"",
+          "chunk": "(text: string, options?: HierarchicalChunkingOptions) => Chunk[]",
+          "chunkElements": "(elements: Element[], options?: HierarchicalChunkingOptions) => Chunk[]",
+          "estimateChunks": "(text: string, options?: ChunkingOptions) => number"
+        },
+        "constructors": [
+          "(tokenCounter?: TokenCounter) => HierarchicalChunker"
+        ],
+        "statics": {}
+      },
+      "HierarchicalChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "headingLevels?": "number[]",
+          "includeParentContext?": "boolean",
+          "maxDepth?": "number",
+          "maxTokens?": "number",
+          "maxCharacters?": "number",
+          "overlap?": "number",
+          "overlapPercent?": "number",
+          "preserveElements?": "boolean",
+          "includeMetadata?": "boolean",
+          "tokenCounter?": "TokenCounter"
+        }
+      },
+      "HTMLParser": {
+        "kind": "class",
+        "members": {
+          "name": "\"html-parser\"",
+          "supportedMimeTypes": "string[]",
+          "supportedExtensions": "string[]",
+          "capabilities": "ParserCapabilities",
+          "parse": "(buffer: Buffer, options?: HTMLParserOptions) => Promise<ParseResult>",
+          "canParse": "(mimeType: string, extension?: string) => boolean",
+          "parseStream?": "(stream: NodeJS.ReadableStream, options?: ParserOptions) => AsyncIterableIterator<Element>"
+        },
+        "constructors": ["() => HTMLParser"],
+        "statics": {}
+      },
+      "HTMLParserOptions": {
+        "kind": "interface",
+        "members": {
+          "contentSelector?": "string",
+          "excludeSelectors?": "string[]",
+          "extractLinks?": "boolean",
+          "baseUrl?": "string",
+          "extractImages?": "boolean",
+          "extractTables?": "boolean",
+          "extractMetadata?": "boolean",
+          "ocrEngine?": "OCREngineInterface",
+          "password?": "string",
+          "maxPages?": "number",
+          "pageRange?": "{ start: number; end: number; }",
+          "custom?": "Record<string, unknown>"
+        }
+      },
+      "ImageData": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "pageNumber?": "number",
+          "width": "number",
+          "height": "number",
+          "format": "string",
+          "url?": "string",
+          "base64?": "string",
+          "ocrText?": "string",
+          "caption?": "string",
+          "altText?": "string",
+          "bbox?": "BoundingBox"
+        }
+      },
+      "ImageExtractionOptions": {
+        "kind": "interface",
+        "members": {
+          "minWidth?": "number",
+          "minHeight?": "number",
+          "outputFormat?": "ImageOutputFormat",
+          "quality?": "number",
+          "embeddedOnly?": "boolean",
+          "includeData?": "boolean",
+          "runOcr?": "boolean",
+          "generateCaptions?": "boolean"
+        }
+      },
+      "ImageExtractor": {
+        "kind": "interface",
+        "members": {
+          "getImageBuffer": "(image: ExtractedImage) => Promise<Buffer>",
+          "name": "string",
+          "extract": "(buffer: Buffer, options?: ImageExtractionOptions) => Promise<ExtractedImage[]>",
+          "isSupported": "(mimeType: string) => boolean"
+        }
+      },
+      "ImageOutputFormat": {
+        "kind": "type",
+        "signature": "\"png\" | \"jpeg\" | \"webp\" | \"original\""
+      },
+      "ImageType": {
+        "kind": "type",
+        "signature": "\"unknown\" | \"photo\" | \"diagram\" | \"chart\" | \"screenshot\" | \"logo\" | \"icon\" | \"illustration\""
+      },
+      "Ingester": {
+        "kind": "class",
+        "members": {
+          "ingestFile": "(path: string) => Promise<ProcessedDocument>",
+          "ingestUrl": "(url: string) => Promise<ProcessedDocument>",
+          "ingestBuffer": "(buffer: Buffer, filename?: string) => Promise<ProcessedDocument>",
+          "ingestDirectory": "(dirPath: string, options?: DirectoryIngestOptions) => Promise<PipelineResult>",
+          "startWatching": "() => void",
+          "stopWatching": "() => void",
+          "getStatus": "() => IngesterStatus",
+          "process": "(input: DocumentInput) => Promise<ProcessedDocument>",
+          "name": "string",
+          "config": "PipelineConfig",
+          "processBatch": "(inputs: DocumentInput[]) => Promise<PipelineResult>",
+          "processStream": "(inputs: AsyncIterable<DocumentInput>) => AsyncIterable<ProcessedDocument>",
+          "addStage": "(name: string, handler: CustomStageHandler, after?: PipelineStage) => void",
+          "removeStage": "(stage: string) => void",
+          "getStageHandler": "(stage: string) => CustomStageHandler | undefined",
+          "validate": "() => PipelineValidationResult",
+          "abort": "() => void",
+          "getEventEmitter": "() => IngestEventEmitter",
+          "getParserRegistry": "() => ParserRegistry",
+          "getChunkerRegistry": "() => ChunkerRegistry"
+        },
+        "constructors": ["(config?: IngesterConfig) => Ingester"],
+        "statics": {}
+      },
+      "IngesterConfig": {
+        "kind": "interface",
+        "members": {
+          "concurrency?": "number",
+          "defaultType?": "string",
+          "fileSizeLimit?": "number",
+          "supportedMimeTypes?": "string[]",
+          "watchMode?": "WatchModeConfig",
+          "name?": "string",
+          "stages?": "PipelineStage[]",
+          "parser?": "ParserOptions",
+          "extraction?": "ExtractionConfig",
+          "cleaning?": "CleaningConfig",
+          "chunking?": "ChunkingConfig",
+          "enrichment?": "EnrichmentConfig",
+          "embedding?": "EmbeddingPipelineConfig",
+          "storage?": "StorageConfig",
+          "ocr?": "OCRConfig",
+          "errorHandling?": "ErrorHandlingConfig",
+          "callbacks?": "PipelineCallbacks",
+          "customStages?": "Record<string, CustomStageHandler>"
+        }
+      },
+      "IngesterStatus": {
+        "kind": "interface",
+        "members": {
+          "isProcessing": "boolean",
+          "isWatching": "boolean",
+          "documentsProcessed": "number",
+          "documentsPending": "number",
+          "currentDocument?": "string",
+          "errorsCount": "number",
+          "uptime": "number"
+        }
+      },
+      "IngestEventEmitter": {
+        "kind": "class",
+        "members": {
+          "on": "(eventType: DocumentEvent[\"type\"], handler: EventHandler<DocumentEvent>) => void",
+          "off": "(eventType: DocumentEvent[\"type\"], handler: EventHandler<DocumentEvent>) => void",
+          "once": "(eventType: DocumentEvent[\"type\"], handler: EventHandler<DocumentEvent>) => void",
+          "emit": "(event: DocumentEvent) => void",
+          "removeAllListeners": "(eventType?: DocumentEvent[\"type\"]) => void",
+          "listenerCount": "(eventType: DocumentEvent[\"type\"]) => number"
+        },
+        "constructors": ["() => IngestEventEmitter"],
+        "statics": {}
+      },
+      "JSONParser": {
+        "kind": "class",
+        "members": {
+          "name": "\"json-parser\"",
+          "supportedMimeTypes": "string[]",
+          "supportedExtensions": "string[]",
+          "capabilities": "ParserCapabilities",
+          "parse": "(buffer: Buffer, options?: ParserOptions) => Promise<ParseResult>",
+          "canParse": "(mimeType: string, extension?: string) => boolean",
+          "parseStream?": "(stream: NodeJS.ReadableStream, options?: ParserOptions) => AsyncIterableIterator<Element>"
+        },
+        "constructors": ["() => JSONParser"],
+        "statics": {}
+      },
+      "KeywordExtractionConfig": {
+        "kind": "interface",
+        "members": {
+          "method?": "KeywordExtractionMethod",
+          "maxKeywords?": "number",
+          "minScore?": "number",
+          "includePhrases?": "boolean",
+          "maxPhraseLength?": "number",
+          "stopwords?": "string[]",
+          "language?": "string"
+        }
+      },
+      "KeywordExtractionMethod": {
+        "kind": "type",
+        "signature": "\"tfidf\" | \"textrank\" | \"rake\" | \"yake\" | \"keybert\" | \"llm\" | \"frequency\""
+      },
+      "LinkExtractionOptions": {
+        "kind": "interface",
+        "members": {
+          "internal?": "boolean",
+          "external?": "boolean",
+          "anchors?": "boolean",
+          "resolveRelative?": "boolean",
+          "baseUrl?": "string"
+        }
+      },
+      "LinkPosition": {
+        "kind": "interface",
+        "members": {
+          "pageNumber?": "number",
+          "elementIndex?": "number",
+          "startOffset?": "number",
+          "endOffset?": "number"
+        }
+      },
+      "ListOptions": {
+        "kind": "interface",
+        "members": {
+          "limit?": "number",
+          "offset?": "number",
+          "cursor?": "string",
+          "sortBy?": "string",
+          "sortOrder?": "\"asc\" | \"desc\"",
+          "filter?": "Record<string, unknown>"
+        }
+      },
+      "ListResult": {
+        "kind": "interface",
+        "members": {
+          "items": "T[]",
+          "total": "number",
+          "hasMore": "boolean",
+          "nextCursor?": "string"
+        }
+      },
+      "MarkdownParser": {
+        "kind": "class",
+        "members": {
+          "name": "\"markdown-parser\"",
+          "supportedMimeTypes": "string[]",
+          "supportedExtensions": "string[]",
+          "capabilities": "ParserCapabilities",
+          "parse": "(buffer: Buffer, options?: MarkdownParserOptions) => Promise<ParseResult>",
+          "canParse": "(mimeType: string, extension?: string) => boolean",
+          "parseStream?": "(stream: NodeJS.ReadableStream, options?: ParserOptions) => AsyncIterableIterator<Element>"
+        },
+        "constructors": ["() => MarkdownParser"],
+        "statics": {}
+      },
+      "MarkdownParserOptions": {
+        "kind": "interface",
+        "members": {
+          "gfm?": "boolean",
+          "extractFrontmatter?": "boolean",
+          "preserveCodeBlocks?": "boolean",
+          "extractImages?": "boolean",
+          "extractTables?": "boolean",
+          "extractMetadata?": "boolean",
+          "ocrEngine?": "OCREngineInterface",
+          "password?": "string",
+          "maxPages?": "number",
+          "pageRange?": "{ start: number; end: number; }",
+          "custom?": "Record<string, unknown>"
+        }
+      },
+      "MemoryStorageOptions": {
+        "kind": "interface",
+        "members": {
+          "maxItems?": "number",
+          "ttl?": "number"
+        }
+      },
+      "MergedCellRegion": {
+        "kind": "interface",
+        "members": {
+          "startRow": "number",
+          "startCol": "number",
+          "endRow": "number",
+          "endCol": "number"
+        }
+      },
+      "MetadataExtractionOptions": {
+        "kind": "interface",
+        "members": {
+          "standard?": "boolean",
+          "custom?": "boolean",
+          "statistics?": "boolean",
+          "parseDates?": "boolean"
+        }
+      },
+      "MetadataExtractor": {
+        "kind": "interface",
+        "members": {
+          "getStatistics": "(buffer: Buffer) => Promise<DocumentStatistics>",
+          "name": "string",
+          "extract": "(buffer: Buffer, options?: MetadataExtractionOptions) => Promise<ExtendedMetadata[]>",
+          "isSupported": "(mimeType: string) => boolean"
+        }
+      },
+      "MongoDBStorageOptions": {
+        "kind": "interface",
+        "members": {
+          "connectionString": "string",
+          "database": "string",
+          "writeConcern?": "number | \"majority\"",
+          "readPreference?": "\"primary\" | \"secondary\" | \"nearest\""
+        }
+      },
+      "NormalizationOptions": {
+        "kind": "interface",
+        "members": {
+          "unicodeForm?": "\"NFC\" | \"NFD\" | \"NFKC\" | \"NFKD\"",
+          "normalizeQuotes?": "boolean",
+          "normalizeDashes?": "boolean",
+          "normalizeEllipsis?": "boolean",
+          "removeAccents?": "boolean",
+          "toAscii?": "boolean"
+        }
+      },
+      "OCRBlock": {
+        "kind": "interface",
+        "members": {
+          "type": "OCRBlockType",
+          "text": "string",
+          "confidence": "number",
+          "bbox": "BoundingBox",
+          "children?": "OCRElement[]"
+        }
+      },
+      "OCRBlockType": {
+        "kind": "type",
+        "signature": "\"paragraph\" | \"word\" | \"table\" | \"unknown\" | \"line\" | \"figure\""
+      },
+      "OCRConfig": {
+        "kind": "interface",
+        "members": {
+          "engine": "OCREngineType",
+          "languages?": "string[]",
+          "pageSegMode?": "PageSegmentationMode",
+          "engineConfig?": "Record<string, unknown>",
+          "preprocessing?": "OCRPreprocessingOptions",
+          "confidenceThreshold?": "number"
+        }
+      },
+      "OCRElement": {
+        "kind": "interface",
+        "members": {
+          "type": "\"word\" | \"line\" | \"character\"",
+          "text": "string",
+          "confidence": "number",
+          "bbox": "BoundingBox",
+          "font?": "OCRFontInfo"
+        }
+      },
+      "OCREngine": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "type": "OCREngineType",
+          "supportedLanguages": "string[]",
+          "initialize": "() => Promise<void>",
+          "isInitialized": "() => boolean",
+          "recognize": "(image: Buffer, options?: OCROptions) => Promise<OCRResult>",
+          "recognizeUrl?": "(url: string, options?: OCROptions) => Promise<OCRResult>",
+          "recognizeBatch?": "(images: Buffer[], options?: OCROptions) => Promise<OCRResult[]>",
+          "detectTextRegions?": "(image: Buffer) => Promise<BoundingBox[]>",
+          "terminate": "() => Promise<void>"
+        }
+      },
+      "OCREngineFactoryConfig": {
+        "kind": "interface",
+        "members": {
+          "defaultEngine": "OCREngineType",
+          "engines?": "{ tesseract?: TesseractConfig; google_vision?: GoogleVisionConfig; aws_textract?: AWSTextractConfig; azure_vision?: AzureVisionConfig; }"
+        }
+      },
+      "OCREngineInterface": {
+        "kind": "interface",
+        "members": {
+          "recognize": "(image: Buffer) => Promise<string>"
+        }
+      },
+      "OCREngineType": {
+        "kind": "type",
+        "signature": "\"custom\" | \"tesseract\" | \"google_vision\" | \"aws_textract\" | \"azure_vision\""
+      },
+      "OCRFontInfo": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "size?": "number",
+          "bold?": "boolean",
+          "italic?": "boolean",
+          "underline?": "boolean",
+          "monospace?": "boolean"
+        }
+      },
+      "OCROptions": {
+        "kind": "interface",
+        "members": {
+          "languages?": "string[]",
+          "pageSegMode?": "PageSegmentationMode",
+          "includeDetails?": "boolean",
+          "preprocessing?": "OCRPreprocessingOptions",
+          "roi?": "BoundingBox"
+        }
+      },
+      "OCRPreprocessingOptions": {
+        "kind": "interface",
+        "members": {
+          "deskew?": "boolean",
+          "denoise?": "boolean",
+          "binarize?": "boolean",
+          "binarizeThreshold?": "number",
+          "scale?": "number",
+          "enhanceContrast?": "boolean",
+          "removeBorders?": "boolean"
+        }
+      },
+      "OCRQualityMetrics": {
+        "kind": "interface",
+        "members": {
+          "averageConfidence": "number",
+          "lowConfidenceWords": "number",
+          "noiseLevel": "\"low\" | \"medium\" | \"high\"",
+          "suggestions?": "string[]"
+        }
+      },
+      "OCRResult": {
+        "kind": "interface",
+        "members": {
+          "text": "string",
+          "confidence": "number",
+          "language?": "string",
+          "blocks?": "OCRBlock[]",
+          "processingTime": "number",
+          "engine": "OCREngineType"
+        }
+      },
+      "OverlapConfig": {
+        "kind": "interface",
+        "members": {
+          "size": "number",
+          "unit": "\"tokens\" | \"characters\"",
+          "includeContext?": "boolean"
+        }
+      },
+      "PageSegmentationMode": {
+        "kind": "type",
+        "signature": "\"auto\" | \"single_block\" | \"single_column\" | \"single_line\" | \"single_word\" | \"single_char\" | \"sparse_text\""
+      },
+      "ParagraphChunker": {
+        "kind": "class",
+        "members": {
+          "name": "\"paragraph-chunker\"",
+          "strategy": "\"paragraph\"",
+          "chunk": "(text: string, options?: ParagraphChunkingOptions) => Chunk[]",
+          "chunkElements": "(elements: Element[], options?: ChunkingOptions) => Chunk[] | Promise<Chunk[]>",
+          "estimateChunks": "(text: string, options?: ChunkingOptions) => number"
+        },
+        "constructors": ["(tokenCounter?: TokenCounter) => ParagraphChunker"],
+        "statics": {}
+      },
+      "ParagraphChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "minParagraphs?": "number",
+          "maxParagraphs?": "number",
+          "separatorPattern?": "RegExp",
+          "maxTokens?": "number",
+          "maxCharacters?": "number",
+          "overlap?": "number",
+          "overlapPercent?": "number",
+          "preserveElements?": "boolean",
+          "includeMetadata?": "boolean",
+          "tokenCounter?": "TokenCounter"
+        }
+      },
+      "Parser": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "supportedMimeTypes": "string[]",
+          "supportedExtensions": "string[]",
+          "capabilities": "ParserCapabilities",
+          "canParse": "(mimeType: string, extension?: string) => boolean",
+          "parse": "(buffer: Buffer, options?: ParserOptions) => Promise<ParseResult>",
+          "parseStream?": "(stream: NodeJS.ReadableStream, options?: ParserOptions) => AsyncIterableIterator<Element>"
+        }
+      },
+      "ParserCapabilities": {
+        "kind": "interface",
+        "members": {
+          "text": "boolean",
+          "structure": "boolean",
+          "tables": "boolean",
+          "images": "boolean",
+          "metadata": "boolean",
+          "streaming": "boolean"
+        }
+      },
+      "ParseResult": {
+        "kind": "interface",
+        "members": {
+          "type": "DocumentType",
+          "text": "string",
+          "elements": "Element[]",
+          "tables": "TableData[]",
+          "images": "ImageData[]",
+          "metadata": "DocumentMetadata",
+          "warnings?": "string[]"
+        }
+      },
+      "ParserOptions": {
+        "kind": "interface",
+        "members": {
+          "extractImages?": "boolean",
+          "extractTables?": "boolean",
+          "extractMetadata?": "boolean",
+          "ocrEngine?": "OCREngineInterface",
+          "password?": "string",
+          "maxPages?": "number",
+          "pageRange?": "{ start: number; end: number; }",
+          "custom?": "Record<string, unknown>"
+        }
+      },
+      "ParserRegistry": {
+        "kind": "class",
+        "members": {
+          "register": "(parser: Parser) => void",
+          "unregister": "(name: string) => void",
+          "get": "(name: string) => Parser | undefined",
+          "findParser": "(mimeType?: string, extension?: string) => Parser | undefined",
+          "parse": "(buffer: Buffer, mimeType?: string, extension?: string, options?: ParserOptions) => Promise<ParseResult>",
+          "isSupported": "(mimeType?: string, extension?: string) => boolean",
+          "getAll": "() => Parser[]",
+          "getSupportedMimeTypes": "() => string[]",
+          "getSupportedExtensions": "() => string[]"
+        },
+        "constructors": ["(config?: ParserRegistryConfig) => ParserRegistry"],
+        "statics": {
+          "detectMimeType": "(extension: string) => string | undefined",
+          "detectExtension": "(mimeType: string) => string | undefined",
+          "getExtension": "(filename: string) => string"
+        }
+      },
+      "ParserRegistryConfig": {
+        "kind": "interface",
+        "members": {
+          "defaultOptions?": "ParserOptions",
+          "customParsers?": "Parser[]",
+          "mimeTypeOverrides?": "Record<string, Parser>",
+          "registerBuiltIns?": "boolean"
+        }
+      },
+      "PDFParser": {
+        "kind": "class",
+        "members": {
+          "name": "\"pdf-parser\"",
+          "supportedMimeTypes": "string[]",
+          "supportedExtensions": "string[]",
+          "capabilities": "ParserCapabilities",
+          "parse": "(buffer: Buffer, options?: PDFParserOptions) => Promise<ParseResult>",
+          "canParse": "(mimeType: string, extension?: string) => boolean",
+          "parseStream?": "(stream: NodeJS.ReadableStream, options?: ParserOptions) => AsyncIterableIterator<Element>"
+        },
+        "constructors": ["() => PDFParser"],
+        "statics": {}
+      },
+      "PDFParserOptions": {
+        "kind": "interface",
+        "members": {
+          "useNativeText?": "boolean",
+          "preserveFormatting?": "boolean",
+          "extractForms?": "boolean",
+          "extractAnnotations?": "boolean",
+          "extractImages?": "boolean",
+          "extractTables?": "boolean",
+          "extractMetadata?": "boolean",
+          "ocrEngine?": "OCREngineInterface",
+          "password?": "string",
+          "maxPages?": "number",
+          "pageRange?": "{ start: number; end: number; }",
+          "custom?": "Record<string, unknown>"
+        }
+      },
+      "PIIDetectionResult": {
+        "kind": "interface",
+        "members": {
+          "instances": "PIIInstance[]",
+          "totalFound": "number",
+          "riskLevel": "\"none\" | \"low\" | \"medium\" | \"high\""
+        }
+      },
+      "PIIInstance": {
+        "kind": "interface",
+        "members": {
+          "type": "PIIType",
+          "value": "string",
+          "position": "{ start: number; end: number; }",
+          "confidence": "number"
+        }
+      },
+      "PIIType": {
+        "kind": "type",
+        "signature": "\"email\" | \"phone\" | \"ssn\" | \"credit_card\" | \"address\" | \"name\" | \"date_of_birth\" | \"ip_address\" | \"passport\" | \"drivers_license\""
+      },
+      "PineconeStorageOptions": {
+        "kind": "interface",
+        "members": {
+          "apiKey": "string",
+          "environment": "string",
+          "indexName": "string",
+          "namespace?": "string",
+          "metric?": "\"cosine\" | \"euclidean\" | \"dotproduct\""
+        }
+      },
+      "Pipeline": {
+        "kind": "class",
+        "members": {
+          "name": "string",
+          "config": "PipelineConfig",
+          "process": "(input: DocumentInput) => Promise<ProcessedDocument>",
+          "processBatch": "(inputs: DocumentInput[]) => Promise<PipelineResult>",
+          "processStream": "(inputs: AsyncIterable<DocumentInput>) => AsyncIterable<ProcessedDocument>",
+          "addStage": "(name: string, handler: CustomStageHandler, after?: PipelineStage) => void",
+          "removeStage": "(stage: string) => void",
+          "getStageHandler": "(stage: string) => CustomStageHandler | undefined",
+          "validate": "() => PipelineValidationResult",
+          "abort": "() => void",
+          "getEventEmitter": "() => IngestEventEmitter",
+          "getParserRegistry": "() => ParserRegistry",
+          "getChunkerRegistry": "() => ChunkerRegistry"
+        },
+        "constructors": ["(config?: PipelineConfig) => Pipeline"],
+        "statics": {}
+      },
+      "PipelineBuilder": {
+        "kind": "class",
+        "members": {
+          "withName": "(name: string) => PipelineBuilder",
+          "withStages": "(stages: PipelineStage[]) => PipelineBuilder",
+          "withParser": "(options: ParserOptions) => PipelineBuilder",
+          "withExtraction": "(options: ExtractionConfig) => PipelineBuilder",
+          "withCleaning": "(config: CleaningConfig) => PipelineBuilder",
+          "withChunking": "(config: ChunkingConfig) => PipelineBuilder",
+          "withEnrichment": "(config: EnrichmentConfig) => PipelineBuilder",
+          "withEmbedding": "(config: EmbeddingPipelineConfig) => PipelineBuilder",
+          "withStorage": "(config: StorageConfig) => PipelineBuilder",
+          "withOCR": "(config: OCRConfig) => PipelineBuilder",
+          "addCustomStage": "(name: string, handler: CustomStageHandler, after?: PipelineStage) => PipelineBuilder",
+          "withErrorHandling": "(config: ErrorHandlingConfig) => PipelineBuilder",
+          "withCallbacks": "(callbacks: PipelineCallbacks) => PipelineBuilder",
+          "build": "() => Pipeline$1",
+          "clone": "() => PipelineBuilder"
+        },
+        "constructors": ["() => PipelineBuilder"],
+        "statics": {}
+      },
+      "PipelineCallbacks": {
+        "kind": "interface",
+        "members": {
+          "onStageStart?": "(stage: PipelineStage, documentId: string) => void",
+          "onStageComplete?": "(stage: PipelineStage, documentId: string, result: unknown) => void",
+          "onStageError?": "(stage: PipelineStage, documentId: string, error: Error) => void",
+          "onDocumentStart?": "(documentId: string, input: DocumentInput) => void",
+          "onDocumentComplete?": "(document: ProcessedDocument) => void",
+          "onProgress?": "(progress: PipelineProgress) => void"
+        }
+      },
+      "PipelineConfig": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "stages?": "PipelineStage[]",
+          "parser?": "ParserOptions",
+          "extraction?": "ExtractionConfig",
+          "cleaning?": "CleaningConfig",
+          "chunking?": "ChunkingConfig",
+          "enrichment?": "EnrichmentConfig",
+          "embedding?": "EmbeddingPipelineConfig",
+          "storage?": "StorageConfig",
+          "ocr?": "OCRConfig",
+          "errorHandling?": "ErrorHandlingConfig",
+          "callbacks?": "PipelineCallbacks",
+          "customStages?": "Record<string, CustomStageHandler>"
+        }
+      },
+      "PipelineContext": {
+        "kind": "interface",
+        "members": {
+          "config": "PipelineConfig",
+          "currentStage": "PipelineStage",
+          "stageResults": "Map<PipelineStage, unknown>",
+          "sharedData": "Map<string, unknown>",
+          "abortSignal?": "AbortSignal",
+          "logger?": "PipelineLogger"
+        }
+      },
+      "PipelineError": {
+        "kind": "interface",
+        "members": {
+          "stage": "PipelineStage",
+          "documentId?": "string",
+          "message": "string",
+          "cause?": "Error",
+          "recoverable": "boolean",
+          "retryCount?": "number"
+        }
+      },
+      "PipelineEventEmitter": {
+        "kind": "interface",
+        "members": {
+          "on": "(event: DocumentEvent[\"type\"], handler: (event: DocumentEvent) => void) => void",
+          "off": "(event: DocumentEvent[\"type\"], handler: (event: DocumentEvent) => void) => void",
+          "once": "(event: DocumentEvent[\"type\"], handler: (event: DocumentEvent) => void) => void",
+          "emit": "(event: DocumentEvent) => void"
+        }
+      },
+      "PipelineLogger": {
+        "kind": "interface",
+        "members": {
+          "debug": "(message: string, meta?: Record<string, unknown>) => void",
+          "info": "(message: string, meta?: Record<string, unknown>) => void",
+          "warn": "(message: string, meta?: Record<string, unknown>) => void",
+          "error": "(message: string, meta?: Record<string, unknown>) => void"
+        }
+      },
+      "PipelineProgress": {
+        "kind": "interface",
+        "members": {
+          "documentIndex": "number",
+          "totalDocuments": "number",
+          "currentStage": "PipelineStage",
+          "stageProgress": "number",
+          "overallProgress": "number",
+          "elapsedTime": "number",
+          "estimatedRemaining?": "number"
+        }
+      },
+      "PipelineResult": {
+        "kind": "interface",
+        "members": {
+          "documents": "ProcessedDocument[]",
+          "successCount": "number",
+          "failedCount": "number",
+          "skippedCount": "number",
+          "totalChunks": "number",
+          "errors": "PipelineError[]",
+          "processingTime": "number",
+          "stageTimings": "Map<PipelineStage, number>"
+        }
+      },
+      "pipelines": {
+        "kind": "value",
+        "signature": "{ simple(): PipelineBuilder; full(): PipelineBuilder; rag(): PipelineBuilder; analysis(): PipelineBuilder; ocr(): PipelineBuilder; }"
+      },
+      "PipelineStage": {
+        "kind": "type",
+        "signature": "\"custom\" | \"load\" | \"parse\" | \"extract\" | \"clean\" | \"chunk\" | \"enrich\" | \"embed\" | \"store\""
+      },
+      "PipelineValidationResult": {
+        "kind": "interface",
+        "members": {
+          "valid": "boolean",
+          "errors": "string[]",
+          "warnings": "string[]"
+        }
+      },
+      "PostgresStorageOptions": {
+        "kind": "interface",
+        "members": {
+          "connectionString": "string",
+          "schema?": "string",
+          "poolSize?": "number",
+          "ssl?": "boolean",
+          "enablePgvector?": "boolean"
+        }
+      },
+      "ProcessedDocument": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "DocumentType",
+          "text": "string",
+          "metadata": "DocumentMetadata",
+          "elements": "Element[]",
+          "chunks": "Chunk[]",
+          "tables": "TableData[]",
+          "images": "ImageData[]",
+          "enrichment?": "EnrichmentData",
+          "processedAt": "Date",
+          "errors?": "ProcessingError[]"
+        }
+      },
+      "ProcessingError": {
+        "kind": "interface",
+        "members": {
+          "stage": "string",
+          "message": "string",
+          "details?": "unknown"
+        }
+      },
+      "QdrantStorageOptions": {
+        "kind": "interface",
+        "members": {
+          "url": "string",
+          "apiKey?": "string",
+          "collectionName": "string",
+          "dimensions": "number",
+          "distance?": "\"Cosine\" | \"Euclid\" | \"Dot\""
+        }
+      },
+      "RecursiveChunker": {
+        "kind": "class",
+        "members": {
+          "name": "\"recursive-chunker\"",
+          "strategy": "\"recursive\"",
+          "chunk": "(text: string, options?: RecursiveChunkingOptions) => Chunk[]",
+          "chunkElements": "(elements: Element[], options?: ChunkingOptions) => Chunk[] | Promise<Chunk[]>",
+          "estimateChunks": "(text: string, options?: ChunkingOptions) => number"
+        },
+        "constructors": ["(tokenCounter?: TokenCounter) => RecursiveChunker"],
+        "statics": {}
+      },
+      "RecursiveChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "separators?": "string[]",
+          "keepSeparator?": "boolean",
+          "minChunkSize?": "number",
+          "maxTokens?": "number",
+          "maxCharacters?": "number",
+          "overlap?": "number",
+          "overlapPercent?": "number",
+          "preserveElements?": "boolean",
+          "includeMetadata?": "boolean",
+          "tokenCounter?": "TokenCounter"
+        }
+      },
+      "RedisStorageOptions": {
+        "kind": "interface",
+        "members": {
+          "url": "string",
+          "prefix?": "string",
+          "ttl?": "number",
+          "cluster?": "boolean"
+        }
+      },
+      "registerBuiltInChunkers": {
+        "kind": "function",
+        "signature": "(register: (chunker: Chunker) => void) => void"
+      },
+      "registerBuiltInParsers": {
+        "kind": "function",
+        "signature": "(register: (parser: Parser) => void) => void"
+      },
+      "RelationConfig": {
+        "kind": "interface",
+        "members": {
+          "relationTypes?": "string[]",
+          "useLLM?": "boolean",
+          "model?": "string"
+        }
+      },
+      "SemanticChunker": {
+        "kind": "class",
+        "members": {
+          "name": "\"semantic-chunker\"",
+          "strategy": "\"semantic\"",
+          "chunk": "(text: string, options?: SemanticChunkingOptions) => Promise<Chunk[]>",
+          "chunkElements": "(elements: Element[], options?: ChunkingOptions) => Chunk[] | Promise<Chunk[]>",
+          "estimateChunks": "(text: string, options?: ChunkingOptions) => number"
+        },
+        "constructors": ["(tokenCounter?: TokenCounter) => SemanticChunker"],
+        "statics": {}
+      },
+      "SemanticChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "similarityThreshold?": "number",
+          "embedFunction?": "(text: string) => Promise<number[]>",
+          "minChunkSize?": "number",
+          "maxTokens?": "number",
+          "maxCharacters?": "number",
+          "overlap?": "number",
+          "overlapPercent?": "number",
+          "preserveElements?": "boolean",
+          "includeMetadata?": "boolean",
+          "tokenCounter?": "TokenCounter"
+        }
+      },
+      "SentenceChunker": {
+        "kind": "class",
+        "members": {
+          "name": "\"sentence-chunker\"",
+          "strategy": "\"sentence\"",
+          "chunk": "(text: string, options?: SentenceChunkingOptions) => Chunk[]",
+          "chunkElements": "(elements: Element[], options?: ChunkingOptions) => Chunk[] | Promise<Chunk[]>",
+          "estimateChunks": "(text: string, options?: ChunkingOptions) => number"
+        },
+        "constructors": ["(tokenCounter?: TokenCounter) => SentenceChunker"],
+        "statics": {}
+      },
+      "SentenceChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "minSentences?": "number",
+          "maxSentences?": "number",
+          "delimiters?": "string[]",
+          "maxTokens?": "number",
+          "maxCharacters?": "number",
+          "overlap?": "number",
+          "overlapPercent?": "number",
+          "preserveElements?": "boolean",
+          "includeMetadata?": "boolean",
+          "tokenCounter?": "TokenCounter"
+        }
+      },
+      "SentimentConfig": {
+        "kind": "interface",
+        "members": {
+          "granularity?": "\"sentence\" | \"paragraph\" | \"document\"",
+          "aspects?": "string[]",
+          "includeEmotions?": "boolean",
+          "model?": "string"
+        }
+      },
+      "SentimentResult": {
+        "kind": "interface",
+        "members": {
+          "label": "\"mixed\" | \"neutral\" | \"positive\" | \"negative\"",
+          "score": "number",
+          "confidence?": "number"
+        }
+      },
+      "SentimentSegment": {
+        "kind": "interface",
+        "members": {
+          "text": "string",
+          "sentiment": "SentimentResult",
+          "start": "number",
+          "end": "number"
+        }
+      },
+      "SlidingWindowChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "windowSize": "number",
+          "stepSize": "number",
+          "maxTokens?": "number",
+          "maxCharacters?": "number",
+          "overlap?": "number",
+          "overlapPercent?": "number",
+          "preserveElements?": "boolean",
+          "includeMetadata?": "boolean",
+          "tokenCounter?": "TokenCounter"
+        }
+      },
+      "SQLiteStorageOptions": {
+        "kind": "interface",
+        "members": {
+          "path": "string",
+          "walMode?": "boolean",
+          "busyTimeout?": "number"
+        }
+      },
+      "StorageAdapterType": {
+        "kind": "type",
+        "signature": "\"custom\" | \"memory\" | \"file\" | \"sqlite\" | \"postgres\" | \"mongodb\" | \"redis\" | \"pinecone\" | \"weaviate\" | \"qdrant\" | \"chroma\""
+      },
+      "StorageConfig": {
+        "kind": "interface",
+        "members": {
+          "adapter": "StorageAdapterType",
+          "connectionString?": "string",
+          "database?": "string",
+          "documentsCollection?": "string",
+          "chunksCollection?": "string",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "StorageFactoryConfig": {
+        "kind": "interface",
+        "members": {
+          "defaultAdapter": "StorageAdapterType",
+          "adapters?": "{ memory?: MemoryStorageOptions; file?: FileStorageOptions; sqlite?: SQLiteStorageOptions; postgres?: PostgresStorageOptions; mongodb?: MongoDBStorageOptions; redis?: RedisStorageOptions; pinecone?: PineconeStorageOptions; weaviate?: WeaviateStorageOptions; qdrant?: QdrantStorageOptions; chroma?: ChromaStorageOptions; }"
+        }
+      },
+      "StreamOptions": {
+        "kind": "interface",
+        "members": {
+          "highWaterMark?": "number",
+          "bufferSize?": "number",
+          "timeout?": "number"
+        }
+      },
+      "SummarizationConfig": {
+        "kind": "interface",
+        "members": {
+          "type?": "SummaryType",
+          "maxLength?": "number",
+          "lengthUnit?": "\"characters\" | \"words\" | \"sentences\"",
+          "model?": "string",
+          "focusAspects?": "string[]",
+          "bulletPoints?": "boolean",
+          "targetAudience?": "string"
+        }
+      },
+      "SummaryResult": {
+        "kind": "interface",
+        "members": {
+          "text": "string",
+          "type": "SummaryType",
+          "compressionRatio": "number",
+          "keySentences?": "string[]",
+          "topics?": "string[]"
+        }
+      },
+      "SummaryType": {
+        "kind": "type",
+        "signature": "\"extractive\" | \"abstractive\" | \"hybrid\" | \"key_points\""
+      },
+      "TableData": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "pageNumber?": "number",
+          "headers": "string[]",
+          "rows": "string[][]",
+          "raw?": "unknown",
+          "bbox?": "BoundingBox",
+          "caption?": "string"
+        }
+      },
+      "TableExtractionOptions": {
+        "kind": "interface",
+        "members": {
+          "detectMergedCells?": "boolean",
+          "preserveFormatting?": "boolean",
+          "detectHeaders?": "boolean",
+          "minRows?": "number",
+          "minColumns?": "number",
+          "outputFormat?": "TableOutputFormat"
+        }
+      },
+      "TableExtractor": {
+        "kind": "interface",
+        "members": {
+          "convertTo": "(table: ExtractedTable, format: TableOutputFormat) => string",
+          "name": "string",
+          "extract": "(buffer: Buffer, options?: TableExtractionOptions) => Promise<ExtractedTable[]>",
+          "isSupported": "(mimeType: string) => boolean"
+        }
+      },
+      "TableOutputFormat": {
+        "kind": "type",
+        "signature": "\"html\" | \"markdown\" | \"csv\" | \"json\" | \"array\""
+      },
+      "TableStructure": {
+        "kind": "interface",
+        "members": {
+          "headerRows": "number",
+          "headerColumns": "number",
+          "mergedCells?": "MergedCellRegion[]",
+          "columnTypes?": "ColumnType[]"
+        }
+      },
+      "TesseractConfig": {
+        "kind": "interface",
+        "members": {
+          "dataPath?": "string",
+          "workerCount?": "number",
+          "cacheWorkers?": "boolean",
+          "oem?": "0 | 1 | 2 | 3",
+          "psm?": "number",
+          "whitelist?": "string",
+          "blacklist?": "string"
+        }
+      },
+      "TextCleaner": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "clean": "(text: string, config: CleaningConfig) => CleaningResult",
+          "applyOperation": "(text: string, operation: CleaningOperation, options?: CleaningOptions) => string",
+          "getAvailableOperations": "() => CleaningOperation[]"
+        }
+      },
+      "TextNormalizer": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "normalize": "(text: string, options?: NormalizationOptions) => string",
+          "needsNormalization": "(text: string) => boolean"
+        }
+      },
+      "TextParser": {
+        "kind": "class",
+        "members": {
+          "name": "\"text-parser\"",
+          "supportedMimeTypes": "string[]",
+          "supportedExtensions": "string[]",
+          "capabilities": "ParserCapabilities",
+          "parse": "(buffer: Buffer, options?: ParserOptions) => Promise<ParseResult>",
+          "parseStream": "(stream: NodeJS.ReadableStream, _options?: ParserOptions) => AsyncIterableIterator<Element>",
+          "canParse": "(mimeType: string, extension?: string) => boolean"
+        },
+        "constructors": ["() => TextParser"],
+        "statics": {}
+      },
+      "TokenCounter": {
+        "kind": "type",
+        "signature": "(text: string) => number"
+      },
+      "TopicConfig": {
+        "kind": "interface",
+        "members": {
+          "method?": "TopicMethod",
+          "numTopics?": "number",
+          "wordsPerTopic?": "number",
+          "predefinedTopics?": "string[]",
+          "model?": "string"
+        }
+      },
+      "TopicMethod": {
+        "kind": "type",
+        "signature": "\"llm\" | \"lda\" | \"nmf\" | \"bertopic\" | \"zero_shot\""
+      },
+      "TopicResult": {
+        "kind": "interface",
+        "members": {
+          "label": "string",
+          "score": "number",
+          "topWords?": "string[]",
+          "isPredefined?": "boolean"
+        }
+      },
+      "VectorIndexStats": {
+        "kind": "interface",
+        "members": {
+          "totalVectors": "number",
+          "dimensions": "number",
+          "indexType?": "string",
+          "memoryUsage?": "number",
+          "namespaces?": "string[]"
+        }
+      },
+      "VectorSearchOptions": {
+        "kind": "interface",
+        "members": {
+          "topK?": "number",
+          "minScore?": "number",
+          "filter?": "Record<string, unknown>",
+          "includeEmbeddings?": "boolean",
+          "includeMetadata?": "boolean",
+          "namespace?": "string"
+        }
+      },
+      "VectorSearchResult": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "score": "number",
+          "chunk": "Chunk",
+          "distance?": "number"
+        }
+      },
+      "VectorStorage": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "type": "StorageAdapterType",
+          "dimensions": "number",
+          "initialize": "() => Promise<void>",
+          "store": "(chunk: Chunk) => Promise<string>",
+          "storeBatch": "(chunks: Chunk[]) => Promise<string[]>",
+          "search": "(vector: number[], options?: VectorSearchOptions) => Promise<VectorSearchResult[]>",
+          "searchByText?": "(text: string, options?: VectorSearchOptions) => Promise<VectorSearchResult[]>",
+          "updateEmbedding": "(id: string, embedding: number[]) => Promise<void>",
+          "delete": "(id: string) => Promise<void>",
+          "deleteByDocumentId": "(documentId: string) => Promise<void>",
+          "getStats": "() => Promise<VectorIndexStats>",
+          "close": "() => Promise<void>"
+        }
+      },
+      "WatchModeConfig": {
+        "kind": "interface",
+        "members": {
+          "enabled": "boolean",
+          "paths": "string[]",
+          "include?": "string[]",
+          "exclude?": "string[]",
+          "debounceDelay?": "number",
+          "processExisting?": "boolean"
+        }
+      },
+      "WeaviateStorageOptions": {
+        "kind": "interface",
+        "members": {
+          "url": "string",
+          "apiKey?": "string",
+          "className": "string",
+          "schema?": "Record<string, unknown>"
+        }
+      }
+    }
+  }
+}

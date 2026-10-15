@@ -1,0 +1,4200 @@
+{
+  "package": "@lov3kaizen/agentsea-embeddings",
+  "entries": {
+    ".": {
+      "BaseCache": {
+        "kind": "class",
+        "members": {
+          "backendType": "CacheBackendType",
+          "generateKey": "(text: string, model: string) => string",
+          "get": "(key: string) => Promise<CachedEmbedding | undefined>",
+          "set": "(key: string, entry: CachedEmbedding) => Promise<void>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "close": "() => Promise<void>",
+          "lookup": "(key: string) => Promise<CacheLookupResult>",
+          "lookupBatch": "(keys: string[]) => Promise<BatchCacheLookupResult>",
+          "store": "(key: string, result: EmbeddingResult, model: string, ttl?: number) => Promise<void>",
+          "storeBatch": "(entries: Array<{ key: string; result: EmbeddingResult; model: string; }>, ttl?: number) => Promise<void>",
+          "getStats": "() => CacheStats",
+          "resetStats": "() => void",
+          "cleanup": "(options?: CacheCleanupOptions) => Promise<CacheCleanupResult>",
+          "export": "() => Promise<CacheExportFormat>",
+          "import": "(data: CacheExportFormat, options?: CacheImportOptions) => Promise<{ imported: number; skipped: number; }>"
+        },
+        "constructors": ["(options?: CacheOptions) => BaseCache"],
+        "statics": {}
+      },
+      "BaseChunker": {
+        "kind": "class",
+        "members": {
+          "strategyType": "ChunkingStrategyType",
+          "chunk": "(text: string, options?: ChunkingOptions) => Promise<Chunk[]>",
+          "chunkWithResult": "(text: string, options?: ChunkingOptions) => Promise<ChunkingResult>"
+        },
+        "constructors": ["() => BaseChunker"],
+        "statics": {}
+      },
+      "BaseProvider": {
+        "kind": "class",
+        "members": {
+          "embed": "(text: string, options?: EmbeddingOptions) => Promise<EmbeddingResult>",
+          "embedBatch": "(texts: string[], options?: BatchEmbeddingOptions) => Promise<BatchEmbeddingResult>",
+          "getMetrics": "() => ProviderMetrics",
+          "getHealth": "() => ProviderHealth",
+          "checkHealth": "() => Promise<ProviderHealth>",
+          "resetMetrics": "() => void",
+          "info": "EmbeddingModelInfo",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "name": "string",
+          "provider": "string",
+          "countTokens": "(text: string) => number",
+          "exceedsMaxTokens": "(text: string) => boolean",
+          "truncateToMaxTokens": "(text: string) => string"
+        },
+        "constructors": ["(config: ProviderConfig) => BaseProvider"],
+        "statics": {
+          "cosineSimilarity": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "euclideanDistance": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "dotProduct": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "normalize": "(vector: EmbeddingVector) => EmbeddingVector",
+          "average": "(vectors: EmbeddingVector[]) => EmbeddingVector",
+          "weightedAverage": "(vectors: EmbeddingVector[], weights: number[]) => EmbeddingVector"
+        }
+      },
+      "BaseStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "VectorStoreType",
+          "upsert": "(records: VectorRecord[], options?: UpsertOptions) => Promise<UpsertResult>",
+          "query": "(vector: EmbeddingVector, options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "delete": "(ids: string[], options?: DeleteOptions) => Promise<DeleteResult>",
+          "deleteAll": "(options?: DeleteOptions) => Promise<DeleteResult>",
+          "getStats": "() => Promise<StoreStats>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "namespace": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric"
+        },
+        "constructors": ["(config: StoreConfig) => BaseStore"],
+        "statics": {}
+      },
+      "batch": {
+        "kind": "function",
+        "signature": "<T>(items: T[], batchSize: number) => T[][]"
+      },
+      "BatchCacheLookupResult": {
+        "kind": "interface",
+        "members": {
+          "hits": "Map<string, CachedEmbedding>",
+          "misses": "string[]",
+          "hitRate": "number",
+          "latencyMs": "number"
+        }
+      },
+      "BatchEmbeddingOptions": {
+        "kind": "interface",
+        "members": {
+          "concurrency?": "number",
+          "onProgress?": "(progress: BatchProgress) => void",
+          "continueOnError?": "boolean",
+          "retryFailed?": "boolean",
+          "maxRetries?": "number",
+          "metadata?": "Record<string, unknown>",
+          "user?": "string",
+          "model?": "string",
+          "skipCache?": "boolean",
+          "forceCache?": "boolean",
+          "timeout?": "number"
+        }
+      },
+      "BatchEmbeddingRequest": {
+        "kind": "interface",
+        "members": {
+          "texts": "string[]",
+          "model?": "string",
+          "user?": "string",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "BatchEmbeddingResult": {
+        "kind": "interface",
+        "members": {
+          "results": "EmbeddingResult[]",
+          "totalTokens": "number",
+          "totalLatencyMs": "number",
+          "cacheHits": "number",
+          "cacheMisses": "number",
+          "failures": "number"
+        }
+      },
+      "BatchPipelineOptions": {
+        "kind": "interface",
+        "members": {
+          "batchSize?": "number",
+          "concurrency?": "number",
+          "continueOnError?": "boolean",
+          "onProgress?": "(progress: PipelineProgress) => void",
+          "onItem?": "(output: PipelineOutput) => void",
+          "onError?": "(error: PipelineError) => void",
+          "metadata?": "Record<string, unknown>",
+          "user?": "string",
+          "model?": "string",
+          "skipCache?": "boolean",
+          "forceCache?": "boolean",
+          "timeout?": "number"
+        }
+      },
+      "BatchProgress": {
+        "kind": "interface",
+        "members": {
+          "percent": "number",
+          "processed": "number",
+          "total": "number",
+          "current?": "string",
+          "elapsedMs": "number",
+          "estimatedRemainingMs?": "number"
+        }
+      },
+      "BenchmarkResult": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "model": "string",
+          "dataset": "string",
+          "metrics": "Record<string, number>",
+          "latency": "{ p50: number; p95: number; p99: number; mean: number; }",
+          "throughput": "number",
+          "totalItems": "number",
+          "durationMs": "number",
+          "timestamp": "number"
+        }
+      },
+      "CacheBackendType": {
+        "kind": "type",
+        "signature": "\"memory\" | \"redis\" | \"sqlite\" | \"file\" | \"tiered\""
+      },
+      "CacheCleanupOptions": {
+        "kind": "interface",
+        "members": {
+          "removeExpired?": "boolean",
+          "olderThan?": "number",
+          "notAccessedSince?": "number",
+          "model?": "string",
+          "version?": "string",
+          "dryRun?": "boolean"
+        }
+      },
+      "CacheCleanupResult": {
+        "kind": "interface",
+        "members": {
+          "removed": "number",
+          "freedBytes": "number",
+          "durationMs": "number",
+          "dryRun": "boolean"
+        }
+      },
+      "CachedEmbedding": {
+        "kind": "interface",
+        "members": {
+          "key": "string",
+          "vector": "EmbeddingVector",
+          "text": "string",
+          "model": "string",
+          "dimensions": "number",
+          "tokenCount": "number",
+          "createdAt": "number",
+          "accessedAt": "number",
+          "accessCount": "number",
+          "ttl": "number",
+          "version?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "CacheEntryInfo": {
+        "kind": "interface",
+        "members": {
+          "key": "string",
+          "model": "string",
+          "dimensions": "number",
+          "tokenCount": "number",
+          "createdAt": "number",
+          "accessedAt": "number",
+          "accessCount": "number",
+          "sizeBytes": "number"
+        }
+      },
+      "CacheEvictionPolicy": {
+        "kind": "type",
+        "signature": "\"lru\" | \"lfu\" | \"fifo\" | \"ttl\" | \"random\""
+      },
+      "CacheExportFormat": {
+        "kind": "interface",
+        "members": {
+          "version": "string",
+          "exportedAt": "number",
+          "totalEntries": "number",
+          "entries": "CachedEmbedding[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "CacheImportOptions": {
+        "kind": "interface",
+        "members": {
+          "skipExisting?": "boolean",
+          "updateExisting?": "boolean",
+          "validate?": "boolean",
+          "onProgress?": "(progress: { imported: number; total: number; }) => void"
+        }
+      },
+      "cacheKey": {
+        "kind": "function",
+        "signature": "(text: string, model: string, prefix?: string) => string"
+      },
+      "CacheKeyOptions": {
+        "kind": "interface",
+        "members": {
+          "includeModel?": "boolean",
+          "includeVersion?": "boolean",
+          "prefix?": "string",
+          "hashAlgorithm?": "\"md5\" | \"sha1\" | \"sha256\" | \"xxhash\""
+        }
+      },
+      "CacheLookupResult": {
+        "kind": "interface",
+        "members": {
+          "hit": "boolean",
+          "entry?": "CachedEmbedding",
+          "tier?": "string",
+          "latencyMs": "number"
+        }
+      },
+      "CacheOptions": {
+        "kind": "interface",
+        "members": {
+          "defaultTTL?": "number",
+          "maxEntries?": "number",
+          "maxSizeBytes?": "number",
+          "keyPrefix?": "string",
+          "compression?": "boolean",
+          "compressionThreshold?": "number"
+        }
+      },
+      "CacheStats": {
+        "kind": "interface",
+        "members": {
+          "entries": "number",
+          "sizeBytes": "number",
+          "hits": "number",
+          "misses": "number",
+          "hitRate": "number",
+          "gets": "number",
+          "sets": "number",
+          "deletes": "number",
+          "evictions": "number",
+          "avgGetLatencyMs": "number",
+          "avgSetLatencyMs": "number",
+          "memoryUsageBytes?": "number",
+          "tierStats?": "Record<string, CacheStats>"
+        }
+      },
+      "CacheWarmupOptions": {
+        "kind": "interface",
+        "members": {
+          "texts": "string[]",
+          "concurrency?": "number",
+          "onProgress?": "(progress: { completed: number; total: number; }) => void"
+        }
+      },
+      "ChromaStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "VectorStoreType",
+          "init": "() => Promise<void>",
+          "upsert": "(records: VectorRecord[], _options?: UpsertOptions) => Promise<UpsertResult>",
+          "query": "(vector: EmbeddingVector, options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "delete": "(ids: string[], _options?: DeleteOptions) => Promise<DeleteResult>",
+          "deleteAll": "(_options?: DeleteOptions) => Promise<DeleteResult>",
+          "getStats": "() => Promise<StoreStats>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "namespace": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric"
+        },
+        "constructors": ["(config: ChromaStoreConfig) => ChromaStore"],
+        "statics": {}
+      },
+      "ChromaStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"chroma\"",
+          "url?": "string",
+          "collectionName": "string",
+          "auth?": "{ token?: string; credentials?: string; }",
+          "tenant?": "string",
+          "database?": "string",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "chunk": {
+        "kind": "function",
+        "signature": "(text: string, strategy?: ChunkingStrategyType, options?: ChunkingOptions) => Promise<Chunk[]>"
+      },
+      "Chunk": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "text": "string",
+          "index": "number",
+          "startPosition": "number",
+          "endPosition": "number",
+          "tokenCount": "number",
+          "charCount": "number",
+          "overlapPrev": "number",
+          "overlapNext": "number",
+          "metadata": "ChunkingMetadata"
+        }
+      },
+      "ChunkingMetadata": {
+        "kind": "interface",
+        "members": {
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "page?": "number",
+          "section?": "string",
+          "language?": "string",
+          "boundaryType?": "string"
+        }
+      },
+      "ChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "chunkSize?": "number",
+          "chunkOverlap?": "number",
+          "minChunkSize?": "number",
+          "maxChunkSize?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "ChunkingPipelineConfig": {
+        "kind": "interface",
+        "members": {
+          "strategy": "ChunkingStrategyType",
+          "options": "ChunkingOptions",
+          "preProcess?": "(text: string) => string",
+          "postProcess?": "(chunks: Chunk[]) => Chunk[]"
+        }
+      },
+      "ChunkingResult": {
+        "kind": "interface",
+        "members": {
+          "chunks": "Chunk[]",
+          "totalChunks": "number",
+          "totalTokens": "number",
+          "avgChunkSize": "number",
+          "processingTimeMs": "number",
+          "strategy": "ChunkingStrategyType",
+          "originalLength": "number"
+        }
+      },
+      "ChunkingStats": {
+        "kind": "interface",
+        "members": {
+          "documentsProcessed": "number",
+          "chunksCreated": "number",
+          "tokensProcessed": "number",
+          "avgChunksPerDocument": "number",
+          "avgTokensPerChunk": "number",
+          "strategyDistribution": "Record<ChunkingStrategyType, number>"
+        }
+      },
+      "ChunkingStrategyConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "ChunkingStrategyType",
+          "options": "ChunkingOptions",
+          "description?": "string"
+        }
+      },
+      "ChunkingStrategyType": {
+        "kind": "type",
+        "signature": "\"fixed\" | \"semantic\" | \"recursive\" | \"markdown\" | \"code\" | \"sentence\" | \"paragraph\" | \"custom\""
+      },
+      "ChunkMetadata": {
+        "kind": "interface",
+        "members": {
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "page?": "number",
+          "section?": "string"
+        }
+      },
+      "clamp": {
+        "kind": "function",
+        "signature": "(value: number, min: number, max: number) => number"
+      },
+      "ClusterQualityDetails": {
+        "kind": "interface",
+        "members": {
+          "silhouetteScore": "number",
+          "calinskiHarabaszIndex": "number",
+          "daviesBouldinIndex": "number",
+          "numClusters": "number"
+        }
+      },
+      "CodeChunker": {
+        "kind": "class",
+        "members": {
+          "strategyType": "ChunkingStrategyType",
+          "chunk": "(text: string, options?: CodeChunkingOptions) => Promise<Chunk[]>",
+          "chunkWithResult": "(text: string, options?: ChunkingOptions) => Promise<ChunkingResult>"
+        },
+        "constructors": ["() => CodeChunker"],
+        "statics": {}
+      },
+      "CodeChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "language?": "string",
+          "autoDetectLanguage?": "boolean",
+          "splitBy?": "\"function\" | \"class\" | \"module\" | \"auto\"",
+          "includeComments?": "boolean",
+          "includeImports?": "boolean",
+          "includeTypeDefinitions?": "boolean",
+          "chunkSize?": "number",
+          "chunkOverlap?": "number",
+          "minChunkSize?": "number",
+          "maxChunkSize?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "CoherenceDetails": {
+        "kind": "interface",
+        "members": {
+          "intraClusterCoherence": "number",
+          "topicCoherence": "number",
+          "semanticConsistency": "number"
+        }
+      },
+      "CohereProvider": {
+        "kind": "class",
+        "members": {
+          "info": "EmbeddingModelInfo",
+          "setInputType": "(inputType: CohereProviderConfig[\"inputType\"]) => CohereProvider",
+          "countTokens": "(text: string) => number",
+          "embed": "(text: string, options?: EmbeddingOptions) => Promise<EmbeddingResult>",
+          "embedBatch": "(texts: string[], options?: BatchEmbeddingOptions) => Promise<BatchEmbeddingResult>",
+          "getMetrics": "() => ProviderMetrics",
+          "getHealth": "() => ProviderHealth",
+          "checkHealth": "() => Promise<ProviderHealth>",
+          "resetMetrics": "() => void",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "name": "string",
+          "provider": "string",
+          "exceedsMaxTokens": "(text: string) => boolean",
+          "truncateToMaxTokens": "(text: string) => string"
+        },
+        "constructors": ["(config: CohereProviderConfig) => CohereProvider"],
+        "statics": {
+          "cosineSimilarity": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "euclideanDistance": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "dotProduct": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "normalize": "(vector: EmbeddingVector) => EmbeddingVector",
+          "average": "(vectors: EmbeddingVector[]) => EmbeddingVector",
+          "weightedAverage": "(vectors: EmbeddingVector[], weights: number[]) => EmbeddingVector"
+        }
+      },
+      "CohereProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"cohere\"",
+          "model?": "string",
+          "inputType?": "\"search_document\" | \"search_query\" | \"classification\" | \"clustering\"",
+          "truncate?": "\"NONE\" | \"START\" | \"END\"",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "CollectionInfo": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "vectorCount": "number",
+          "dimensions": "number",
+          "metric": "DistanceMetric",
+          "createdAt?": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "contentHash": {
+        "kind": "function",
+        "signature": "(text: string, algorithm?: \"md5\" | \"sha1\" | \"sha256\") => string"
+      },
+      "createCache": {
+        "kind": "function",
+        "signature": "(type: CacheBackendType, options?: CacheOptions) => BaseCache"
+      },
+      "createChromaStore": {
+        "kind": "function",
+        "signature": "(config: ChromaStoreConfig) => ChromaStore"
+      },
+      "createChunker": {
+        "kind": "function",
+        "signature": "(strategy: ChunkingStrategyType) => BaseChunker"
+      },
+      "createCodeChunker": {
+        "kind": "function",
+        "signature": "() => CodeChunker"
+      },
+      "createCohereProvider": {
+        "kind": "function",
+        "signature": "(config: CohereProviderConfig) => CohereProvider"
+      },
+      "createDriftDetector": {
+        "kind": "function",
+        "signature": "(config?: DriftMonitorConfig) => DriftDetector"
+      },
+      "createEmbeddingManager": {
+        "kind": "function",
+        "signature": "(config?: EmbeddingManagerConfig) => EmbeddingManager"
+      },
+      "createEventEmitter": {
+        "kind": "function",
+        "signature": "<T extends Record<string, unknown[]>>() => { on<K extends keyof T>(event: K, listener: (...args: T[K]) => void): () => void; off<K extends keyof T>(event: K, listener: (...args: T[K]) => void): void; emit<K extends keyof T>(event: K, ...args: T[K]): void; removeAllListeners<K extends keyof T>(event?: K): void; }"
+      },
+      "createFixedChunker": {
+        "kind": "function",
+        "signature": "() => FixedChunker"
+      },
+      "createHuggingFaceProvider": {
+        "kind": "function",
+        "signature": "(config: HuggingFaceProviderConfig) => HuggingFaceProvider"
+      },
+      "createLocalProvider": {
+        "kind": "function",
+        "signature": "(config: LocalProviderOptions) => LocalProvider"
+      },
+      "createMarkdownChunker": {
+        "kind": "function",
+        "signature": "() => MarkdownChunker"
+      },
+      "createMemoryCache": {
+        "kind": "function",
+        "signature": "(options?: MemoryCacheOptions) => MemoryCache"
+      },
+      "createMemoryStore": {
+        "kind": "function",
+        "signature": "(config?: MemoryStoreConfig) => MemoryStore"
+      },
+      "createMockProvider": {
+        "kind": "function",
+        "signature": "(config: { dimensions: number; name?: string; delay?: number; }) => LocalProvider"
+      },
+      "createOpenAIProvider": {
+        "kind": "function",
+        "signature": "(config: OpenAIProviderConfig) => OpenAIProvider"
+      },
+      "createPineconeStore": {
+        "kind": "function",
+        "signature": "(config: PineconeStoreConfig) => PineconeStore"
+      },
+      "createQdrantStore": {
+        "kind": "function",
+        "signature": "(config: QdrantStoreConfig) => QdrantStore"
+      },
+      "createRandomProvider": {
+        "kind": "function",
+        "signature": "(config: { dimensions: number; name?: string; }) => LocalProvider"
+      },
+      "createRecursiveChunker": {
+        "kind": "function",
+        "signature": "() => RecursiveChunker"
+      },
+      "createRedisCache": {
+        "kind": "function",
+        "signature": "(options: RedisCacheOptions) => RedisCache"
+      },
+      "createSemanticChunker": {
+        "kind": "function",
+        "signature": "() => SemanticChunker"
+      },
+      "createSQLiteCache": {
+        "kind": "function",
+        "signature": "(options?: SQLiteCacheOptions) => SQLiteCache"
+      },
+      "createStandardTieredCache": {
+        "kind": "function",
+        "signature": "(options?: { memoryMaxEntries?: number; persistentPath?: string; useRedis?: boolean; redisUrl?: string; }) => TieredCache"
+      },
+      "createStore": {
+        "kind": "function",
+        "signature": "(type: VectorStoreType, config: StoreConfig) => BaseStore"
+      },
+      "createTieredCache": {
+        "kind": "function",
+        "signature": "(options: TieredCacheOptions) => TieredCache"
+      },
+      "createVersionRegistry": {
+        "kind": "function",
+        "signature": "(options?: VersionRegistryOptions) => VersionRegistry"
+      },
+      "createVoyageProvider": {
+        "kind": "function",
+        "signature": "(config: VoyageProviderConfig) => VoyageProvider"
+      },
+      "CustomChunkingFn": {
+        "kind": "type",
+        "signature": "(text: string, options: ChunkingOptions) => Promise<Chunk[]> | Chunk[]"
+      },
+      "CustomProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"custom\"",
+          "embedFn": "(text: string, options?: Record<string, unknown>) => Promise<EmbeddingResult>",
+          "batchEmbedFn?": "(texts: string[], options?: Record<string, unknown>) => Promise<BatchEmbeddingResult>",
+          "modelInfo": "ModelInfo",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "model?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "deepClone": {
+        "kind": "function",
+        "signature": "<T>(obj: T) => T"
+      },
+      "defaultTokenCounter": {
+        "kind": "value",
+        "signature": "TokenCounterFn"
+      },
+      "deferred": {
+        "kind": "function",
+        "signature": "<T>() => { promise: Promise<T>; resolve: (value: T) => void; reject: (reason?: unknown) => void; }"
+      },
+      "DeleteOptions": {
+        "kind": "interface",
+        "members": {
+          "namespace?": "string",
+          "deleteAll?": "boolean",
+          "filter?": "Record<string, unknown>"
+        }
+      },
+      "DeleteResult": {
+        "kind": "interface",
+        "members": {
+          "deletedCount": "number",
+          "countExact": "boolean",
+          "requestedCount?": "number",
+          "durationMs": "number"
+        }
+      },
+      "DimensionStats": {
+        "kind": "interface",
+        "members": {
+          "dimension": "number",
+          "referenceMean": "number",
+          "currentMean": "number",
+          "meanChange": "number",
+          "referenceVariance": "number",
+          "currentVariance": "number",
+          "varianceChange": "number",
+          "significantChange": "boolean"
+        }
+      },
+      "DistanceMetric": {
+        "kind": "type",
+        "signature": "\"cosine\" | \"euclidean\" | \"dot_product\" | \"manhattan\""
+      },
+      "DistributionComparison": {
+        "kind": "interface",
+        "members": {
+          "klDivergence": "number",
+          "jsDivergence": "number",
+          "wassersteinDistance": "number",
+          "meanCosineSimilarity": "number",
+          "dimensionStats?": "DimensionStats[]"
+        }
+      },
+      "DiversityDetails": {
+        "kind": "interface",
+        "members": {
+          "uniqueCoverage": "number",
+          "pairwiseDiversity": "number",
+          "clusterSpread": "number"
+        }
+      },
+      "DocumentEmbeddingOptions": {
+        "kind": "interface",
+        "members": {
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "chunkMetadata?": "Record<string, unknown>",
+          "concurrency?": "number",
+          "onProgress?": "(progress: BatchProgress) => void",
+          "continueOnError?": "boolean",
+          "retryFailed?": "boolean",
+          "maxRetries?": "number",
+          "metadata?": "Record<string, unknown>",
+          "user?": "string",
+          "model?": "string",
+          "skipCache?": "boolean",
+          "forceCache?": "boolean",
+          "timeout?": "number"
+        }
+      },
+      "DocumentPipelineOptions": {
+        "kind": "interface",
+        "members": {
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "chunkingStrategy?": "ChunkingStrategyType",
+          "chunkingOptions?": "ChunkingOptions",
+          "store?": "boolean",
+          "storeNamespace?": "string",
+          "batchSize?": "number",
+          "concurrency?": "number",
+          "continueOnError?": "boolean",
+          "onProgress?": "(progress: PipelineProgress) => void",
+          "onItem?": "(output: PipelineOutput) => void",
+          "onError?": "(error: PipelineError) => void",
+          "metadata?": "Record<string, unknown>",
+          "user?": "string",
+          "model?": "string",
+          "skipCache?": "boolean",
+          "forceCache?": "boolean",
+          "timeout?": "number"
+        }
+      },
+      "DriftDetectionResult": {
+        "kind": "interface",
+        "members": {
+          "driftDetected": "boolean",
+          "severity": "\"none\" | \"low\" | \"medium\" | \"high\" | \"critical\"",
+          "driftScore": "number",
+          "affectedDimensionsPercent": "number",
+          "meanShift": "number",
+          "varianceChange": "number",
+          "distributionComparison": "DistributionComparison",
+          "detectedAt": "number",
+          "referenceTimestamp": "number",
+          "currentTimestamp": "number",
+          "recommendations": "string[]",
+          "details?": "Record<string, unknown>"
+        }
+      },
+      "DriftDetector": {
+        "kind": "class",
+        "members": {
+          "setReference": "(embeddings: EmbeddingVector[], model: string, version?: string) => ReferenceDistribution",
+          "getReference": "() => ReferenceDistribution | null",
+          "detect": "(currentEmbeddings: EmbeddingVector[]) => DriftDetectionResult",
+          "addSample": "(embedding: EmbeddingVector) => void",
+          "startMonitoring": "() => void",
+          "stopMonitoring": "() => void",
+          "eventNames": "() => (keyof DriftDetectorEvents)[]",
+          "listeners": "<T extends keyof DriftDetectorEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<DriftDetectorEvents>[Extract<T, keyof DriftDetectorEvents>]) => void)[]",
+          "listenerCount": "(event: keyof DriftDetectorEvents) => number",
+          "emit": "<T extends keyof DriftDetectorEvents>(event: T, ...args: EventEmitter.ArgumentMap<DriftDetectorEvents>[Extract<T, keyof DriftDetectorEvents>]) => boolean",
+          "on": "<T extends keyof DriftDetectorEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<DriftDetectorEvents>[Extract<T, keyof DriftDetectorEvents>]) => void, context?: any) => DriftDetector",
+          "addListener": "<T extends keyof DriftDetectorEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<DriftDetectorEvents>[Extract<T, keyof DriftDetectorEvents>]) => void, context?: any) => DriftDetector",
+          "once": "<T extends keyof DriftDetectorEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<DriftDetectorEvents>[Extract<T, keyof DriftDetectorEvents>]) => void, context?: any) => DriftDetector",
+          "removeListener": "<T extends keyof DriftDetectorEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<DriftDetectorEvents>[Extract<T, keyof DriftDetectorEvents>]) => void, context?: any, once?: boolean) => DriftDetector",
+          "off": "<T extends keyof DriftDetectorEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<DriftDetectorEvents>[Extract<T, keyof DriftDetectorEvents>]) => void, context?: any, once?: boolean) => DriftDetector",
+          "removeAllListeners": "(event?: keyof DriftDetectorEvents) => DriftDetector"
+        },
+        "constructors": ["(config?: DriftMonitorConfig) => DriftDetector"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "DriftMonitorConfig": {
+        "kind": "interface",
+        "members": {
+          "checkInterval?": "number",
+          "sampleSize?": "number",
+          "driftThreshold?": "number",
+          "alertSeverity?": "\"low\" | \"medium\" | \"high\" | \"critical\"",
+          "autoUpdateBaseline?": "boolean",
+          "baselineUpdateInterval?": "number",
+          "onAlert?": "(result: DriftDetectionResult) => void"
+        }
+      },
+      "EmbeddedChunk": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "text": "string",
+          "vector": "EmbeddingVector",
+          "index": "number",
+          "startPosition": "number",
+          "endPosition": "number",
+          "tokenCount": "number",
+          "metadata": "ChunkMetadata"
+        }
+      },
+      "EmbeddingCache": {
+        "kind": "interface",
+        "members": {
+          "get": "(key: string) => Promise<EmbeddingResult | undefined>",
+          "set": "(key: string, result: EmbeddingResult, ttl?: number) => Promise<void>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>"
+        }
+      },
+      "EmbeddingChunker": {
+        "kind": "interface",
+        "members": {
+          "chunk": "(text: string, options?: Record<string, unknown>) => Promise<Array<{ text: string; metadata: Record<string, unknown>; }>>"
+        }
+      },
+      "EmbeddingManager": {
+        "kind": "class",
+        "members": {
+          "registerModel": "(model: EmbeddingModel, isDefault?: boolean) => EmbeddingManager",
+          "setCache": "(cache: EmbeddingCache) => EmbeddingManager",
+          "setChunker": "(chunker: EmbeddingChunker) => EmbeddingManager",
+          "setStore": "(store: EmbeddingStore) => EmbeddingManager",
+          "embed": "(text: string, options?: EmbeddingOptions) => Promise<EmbeddingResult>",
+          "embedBatch": "(texts: string[], options?: BatchEmbeddingOptions) => Promise<BatchEmbeddingResult>",
+          "embedDocument": "(text: string, options?: DocumentEmbeddingOptions) => Promise<EmbeddedChunk[]>",
+          "search": "(query: string, options?: SearchOptions) => Promise<SearchResult[]>",
+          "similarity": "(text1: string, text2: string) => Promise<number>",
+          "getStats": "() => EmbeddingStats",
+          "resetStats": "() => void",
+          "getModels": "() => Array<{ provider: string; name: string; dimensions: number; }>",
+          "eventNames": "() => (keyof EmbeddingManagerEvents)[]",
+          "listeners": "<T extends keyof EmbeddingManagerEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<EmbeddingManagerEvents>[Extract<T, keyof EmbeddingManagerEvents>]) => void)[]",
+          "listenerCount": "(event: keyof EmbeddingManagerEvents) => number",
+          "emit": "<T extends keyof EmbeddingManagerEvents>(event: T, ...args: EventEmitter.ArgumentMap<EmbeddingManagerEvents>[Extract<T, keyof EmbeddingManagerEvents>]) => boolean",
+          "on": "<T extends keyof EmbeddingManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<EmbeddingManagerEvents>[Extract<T, keyof EmbeddingManagerEvents>]) => void, context?: any) => EmbeddingManager",
+          "addListener": "<T extends keyof EmbeddingManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<EmbeddingManagerEvents>[Extract<T, keyof EmbeddingManagerEvents>]) => void, context?: any) => EmbeddingManager",
+          "once": "<T extends keyof EmbeddingManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<EmbeddingManagerEvents>[Extract<T, keyof EmbeddingManagerEvents>]) => void, context?: any) => EmbeddingManager",
+          "removeListener": "<T extends keyof EmbeddingManagerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<EmbeddingManagerEvents>[Extract<T, keyof EmbeddingManagerEvents>]) => void, context?: any, once?: boolean) => EmbeddingManager",
+          "off": "<T extends keyof EmbeddingManagerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<EmbeddingManagerEvents>[Extract<T, keyof EmbeddingManagerEvents>]) => void, context?: any, once?: boolean) => EmbeddingManager",
+          "removeAllListeners": "(event?: keyof EmbeddingManagerEvents) => EmbeddingManager"
+        },
+        "constructors": [
+          "(config?: EmbeddingManagerConfig) => EmbeddingManager"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "EmbeddingManagerConfig": {
+        "kind": "interface",
+        "members": {
+          "defaultModel?": "string",
+          "defaultProvider?": "string",
+          "caching?": "boolean",
+          "batchSize?": "number",
+          "concurrency?": "number",
+          "retry?": "{ maxRetries?: number; initialDelay?: number; maxDelay?: number; }"
+        }
+      },
+      "EmbeddingManagerEvents": {
+        "kind": "interface",
+        "members": {
+          "embed:start": "[text: string, options?: EmbeddingOptions]",
+          "embed:complete": "[result: EmbeddingResult]",
+          "embed:error": "[error: Error, text: string]",
+          "batch:start": "[texts: string[], options?: BatchEmbeddingOptions]",
+          "batch:progress": "[progress: { completed: number; total: number; }]",
+          "batch:complete": "[result: BatchEmbeddingResult]",
+          "batch:error": "[error: Error]",
+          "cache:hit": "[key: string]",
+          "cache:miss": "[key: string]"
+        }
+      },
+      "EmbeddingModel": {
+        "kind": "class",
+        "members": {
+          "info": "EmbeddingModelInfo",
+          "embed": "(text: string, options?: EmbeddingOptions) => Promise<EmbeddingResult>",
+          "embedBatch": "(texts: string[], options?: BatchEmbeddingOptions) => Promise<BatchEmbeddingResult>",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "name": "string",
+          "provider": "string",
+          "countTokens": "(text: string) => number",
+          "exceedsMaxTokens": "(text: string) => boolean",
+          "truncateToMaxTokens": "(text: string) => string"
+        },
+        "constructors": ["() => EmbeddingModel"],
+        "statics": {
+          "cosineSimilarity": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "euclideanDistance": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "dotProduct": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "normalize": "(vector: EmbeddingVector) => EmbeddingVector",
+          "average": "(vectors: EmbeddingVector[]) => EmbeddingVector",
+          "weightedAverage": "(vectors: EmbeddingVector[], weights: number[]) => EmbeddingVector"
+        }
+      },
+      "EmbeddingModelInfo": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "provider": "string",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "costPer1K?": "number",
+          "description?": "string"
+        }
+      },
+      "EmbeddingOptions": {
+        "kind": "interface",
+        "members": {
+          "metadata?": "Record<string, unknown>",
+          "user?": "string",
+          "model?": "string",
+          "skipCache?": "boolean",
+          "forceCache?": "boolean",
+          "timeout?": "number"
+        }
+      },
+      "EmbeddingProviderType": {
+        "kind": "type",
+        "signature": "\"custom\" | \"cohere\" | \"openai\" | \"voyage\" | \"local\" | \"huggingface\" | \"anthropic\" | \"google\""
+      },
+      "EmbeddingRequest": {
+        "kind": "interface",
+        "members": {
+          "text": "string",
+          "model?": "string",
+          "user?": "string",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "EmbeddingResult": {
+        "kind": "interface",
+        "members": {
+          "vector": "EmbeddingVector",
+          "text": "string",
+          "tokenCount": "number",
+          "cached": "boolean",
+          "model": "string",
+          "dimensions": "number",
+          "latencyMs": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "EmbeddingStats": {
+        "kind": "interface",
+        "members": {
+          "totalEmbeddings": "number",
+          "totalTokens": "number",
+          "avgLatencyMs": "number",
+          "cacheHitRate": "number",
+          "apiCalls": "number",
+          "errors": "number",
+          "estimatedCostUSD": "number"
+        }
+      },
+      "EmbeddingStore": {
+        "kind": "interface",
+        "members": {
+          "upsert": "(chunks: EmbeddedChunk[], namespace?: string) => Promise<{ upsertedCount: number; }>",
+          "query": "(vector: EmbeddingVector, options?: SearchOptions) => Promise<SearchResult[]>",
+          "delete": "(ids: string[], namespace?: string) => Promise<{ deletedCount: number; }>"
+        }
+      },
+      "EmbeddingVector": {
+        "kind": "type",
+        "signature": "number[]"
+      },
+      "EmbeddingVersion": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "provider": "EmbeddingProviderType",
+          "model": "string",
+          "dimensions": "number",
+          "description?": "string",
+          "createdAt": "number",
+          "active": "boolean",
+          "deprecated": "boolean",
+          "deprecationReason?": "string",
+          "replacement?": "string",
+          "modelInfo?": "ModelInfo",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "estimateTokens": {
+        "kind": "function",
+        "signature": "(text: string) => number"
+      },
+      "FixedChunker": {
+        "kind": "class",
+        "members": {
+          "strategyType": "ChunkingStrategyType",
+          "chunk": "(text: string, options?: FixedChunkingOptions) => Promise<Chunk[]>",
+          "chunkWithResult": "(text: string, options?: ChunkingOptions) => Promise<ChunkingResult>"
+        },
+        "constructors": ["() => FixedChunker"],
+        "statics": {}
+      },
+      "FixedChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "splitByChars?": "boolean",
+          "separator?": "string",
+          "keepSeparator?": "boolean",
+          "chunkSize?": "number",
+          "chunkOverlap?": "number",
+          "minChunkSize?": "number",
+          "maxChunkSize?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "formatBytes": {
+        "kind": "function",
+        "signature": "(bytes: number) => string"
+      },
+      "formatDuration": {
+        "kind": "function",
+        "signature": "(ms: number) => string"
+      },
+      "generateId": {
+        "kind": "function",
+        "signature": "(prefix?: string) => string"
+      },
+      "GroundTruthData": {
+        "kind": "interface",
+        "members": {
+          "pairs": "{ query: string; relevantDocs: string[]; irrelevantDocs?: string[]; }[]",
+          "labels?": "{ text: string; label: string; }[]"
+        }
+      },
+      "HuggingFaceProvider": {
+        "kind": "class",
+        "members": {
+          "info": "EmbeddingModelInfo",
+          "countTokens": "(text: string) => number",
+          "embed": "(text: string, options?: EmbeddingOptions) => Promise<EmbeddingResult>",
+          "embedBatch": "(texts: string[], options?: BatchEmbeddingOptions) => Promise<BatchEmbeddingResult>",
+          "getMetrics": "() => ProviderMetrics",
+          "getHealth": "() => ProviderHealth",
+          "checkHealth": "() => Promise<ProviderHealth>",
+          "resetMetrics": "() => void",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "name": "string",
+          "provider": "string",
+          "exceedsMaxTokens": "(text: string) => boolean",
+          "truncateToMaxTokens": "(text: string) => string"
+        },
+        "constructors": [
+          "(config: HuggingFaceProviderConfig) => HuggingFaceProvider"
+        ],
+        "statics": {
+          "cosineSimilarity": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "euclideanDistance": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "dotProduct": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "normalize": "(vector: EmbeddingVector) => EmbeddingVector",
+          "average": "(vectors: EmbeddingVector[]) => EmbeddingVector",
+          "weightedAverage": "(vectors: EmbeddingVector[], weights: number[]) => EmbeddingVector"
+        }
+      },
+      "HuggingFaceProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"huggingface\"",
+          "model?": "string",
+          "useInferenceApi?": "boolean",
+          "waitForModel?": "boolean",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "IndexInfo": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric",
+          "vectorCount": "number",
+          "indexType?": "string",
+          "createdAt?": "number",
+          "status": "\"ready\" | \"initializing\" | \"scaling\" | \"error\""
+        }
+      },
+      "LocalEmbeddingFn": {
+        "kind": "type",
+        "signature": "(texts: string[], options?: Record<string, unknown>) => Promise<number[][]>"
+      },
+      "LocalProvider": {
+        "kind": "class",
+        "members": {
+          "info": "EmbeddingModelInfo",
+          "setEmbedFunction": "(fn: LocalEmbeddingFn) => LocalProvider",
+          "countTokens": "(text: string) => number",
+          "embed": "(text: string, options?: EmbeddingOptions) => Promise<EmbeddingResult>",
+          "embedBatch": "(texts: string[], options?: BatchEmbeddingOptions) => Promise<BatchEmbeddingResult>",
+          "getMetrics": "() => ProviderMetrics",
+          "getHealth": "() => ProviderHealth",
+          "checkHealth": "() => Promise<ProviderHealth>",
+          "resetMetrics": "() => void",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "name": "string",
+          "provider": "string",
+          "exceedsMaxTokens": "(text: string) => boolean",
+          "truncateToMaxTokens": "(text: string) => string"
+        },
+        "constructors": ["(config: LocalProviderOptions) => LocalProvider"],
+        "statics": {
+          "cosineSimilarity": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "euclideanDistance": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "dotProduct": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "normalize": "(vector: EmbeddingVector) => EmbeddingVector",
+          "average": "(vectors: EmbeddingVector[]) => EmbeddingVector",
+          "weightedAverage": "(vectors: EmbeddingVector[], weights: number[]) => EmbeddingVector"
+        }
+      },
+      "LocalProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"local\"",
+          "modelPath?": "string",
+          "modelType?": "\"onnx\" | \"transformers\" | \"sentence-transformers\"",
+          "device?": "\"cpu\" | \"cuda\" | \"mps\"",
+          "batchSize?": "number",
+          "normalize?": "boolean",
+          "pooling?": "\"mean\" | \"cls\" | \"max\"",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "model?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "LocalProviderOptions": {
+        "kind": "interface",
+        "members": {
+          "embedFn?": "LocalEmbeddingFn",
+          "dimensions": "number",
+          "name?": "string",
+          "maxTokens?": "number",
+          "maxBatchSize?": "number",
+          "type": "\"local\"",
+          "modelPath?": "string",
+          "modelType?": "\"onnx\" | \"transformers\" | \"sentence-transformers\"",
+          "device?": "\"cpu\" | \"cuda\" | \"mps\"",
+          "batchSize?": "number",
+          "normalize?": "boolean",
+          "pooling?": "\"mean\" | \"cls\" | \"max\"",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "model?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "MarkdownChunker": {
+        "kind": "class",
+        "members": {
+          "strategyType": "ChunkingStrategyType",
+          "chunk": "(text: string, options?: MarkdownChunkingOptions) => Promise<Chunk[]>",
+          "chunkWithResult": "(text: string, options?: ChunkingOptions) => Promise<ChunkingResult>"
+        },
+        "constructors": ["() => MarkdownChunker"],
+        "statics": {}
+      },
+      "MarkdownChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "preserveHeaders?": "boolean",
+          "includeHeaderHierarchy?": "boolean",
+          "headingLevels?": "number[]",
+          "splitCodeBlocks?": "boolean",
+          "preserveLinks?": "boolean",
+          "chunkSize?": "number",
+          "chunkOverlap?": "number",
+          "minChunkSize?": "number",
+          "maxChunkSize?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "mean": {
+        "kind": "function",
+        "signature": "(values: number[]) => number"
+      },
+      "measureTime": {
+        "kind": "function",
+        "signature": "<T>(fn: () => Promise<T>) => Promise<{ result: T; durationMs: number; }>"
+      },
+      "MemoryCache": {
+        "kind": "class",
+        "members": {
+          "backendType": "CacheBackendType",
+          "get": "(key: string) => Promise<CachedEmbedding | undefined>",
+          "set": "(key: string, entry: CachedEmbedding) => Promise<void>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "close": "() => Promise<void>",
+          "getMemoryInfo": "() => { entries: number; calculatedSize: number; maxSize: number; }",
+          "prune": "() => void",
+          "generateKey": "(text: string, model: string) => string",
+          "lookup": "(key: string) => Promise<CacheLookupResult>",
+          "lookupBatch": "(keys: string[]) => Promise<BatchCacheLookupResult>",
+          "store": "(key: string, result: EmbeddingResult, model: string, ttl?: number) => Promise<void>",
+          "storeBatch": "(entries: Array<{ key: string; result: EmbeddingResult; model: string; }>, ttl?: number) => Promise<void>",
+          "getStats": "() => CacheStats",
+          "resetStats": "() => void",
+          "cleanup": "(options?: CacheCleanupOptions) => Promise<CacheCleanupResult>",
+          "export": "() => Promise<CacheExportFormat>",
+          "import": "(data: CacheExportFormat, options?: CacheImportOptions) => Promise<{ imported: number; skipped: number; }>"
+        },
+        "constructors": ["(options?: MemoryCacheOptions) => MemoryCache"],
+        "statics": {}
+      },
+      "MemoryCacheOptions": {
+        "kind": "interface",
+        "members": {
+          "maxAge?": "number",
+          "updateAgeOnGet?": "boolean",
+          "staleWhileRevalidate?": "number",
+          "defaultTTL?": "number",
+          "maxEntries?": "number",
+          "maxSizeBytes?": "number",
+          "keyPrefix?": "string",
+          "compression?": "boolean",
+          "compressionThreshold?": "number"
+        }
+      },
+      "MemoryStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "VectorStoreType",
+          "upsert": "(records: VectorRecord[], options?: UpsertOptions) => Promise<UpsertResult>",
+          "query": "(vector: EmbeddingVector, options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "delete": "(ids: string[], options?: DeleteOptions) => Promise<DeleteResult>",
+          "deleteAll": "(options?: DeleteOptions) => Promise<DeleteResult>",
+          "getStats": "() => Promise<StoreStats>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "persist": "() => Promise<void>",
+          "load": "() => Promise<void>",
+          "getAll": "() => VectorRecord[]",
+          "getById": "(id: string) => VectorRecord | undefined",
+          "namespace": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric"
+        },
+        "constructors": ["(config?: MemoryStoreConfig) => MemoryStore"],
+        "statics": {}
+      },
+      "MemoryStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"memory\"",
+          "maxVectors?": "number",
+          "persistPath?": "string",
+          "persistInterval?": "number",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "mergeSmallChunks": {
+        "kind": "function",
+        "signature": "(chunks: Chunk[], minTokens: number, tokenCounter: TokenCounterFn) => Chunk[]"
+      },
+      "MigrationError": {
+        "kind": "interface",
+        "members": {
+          "itemId": "string",
+          "stepId": "string",
+          "message": "string",
+          "code?": "string",
+          "retryable": "boolean",
+          "timestamp": "number"
+        }
+      },
+      "MigrationOptions": {
+        "kind": "interface",
+        "members": {
+          "batchSize?": "number",
+          "concurrency?": "number",
+          "continueOnError?": "boolean",
+          "maxErrors?": "number",
+          "validate?": "boolean",
+          "backup?": "boolean",
+          "backupPath?": "string",
+          "dryRun?": "boolean",
+          "onProgress?": "(progress: MigrationProgress) => void",
+          "onStep?": "(step: MigrationStep) => void",
+          "onError?": "(error: MigrationError) => void"
+        }
+      },
+      "MigrationPlan": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "sourceVersion": "string",
+          "targetVersion": "string",
+          "steps": "MigrationStep[]",
+          "totalItems": "number",
+          "estimatedDurationMinutes": "number",
+          "createdAt": "number",
+          "status": "MigrationPlanStatus",
+          "validation?": "MigrationValidation",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "MigrationPlanStatus": {
+        "kind": "type",
+        "signature": "\"ready\" | \"draft\" | \"validated\" | \"in_progress\" | \"paused\" | \"completed\" | \"failed\" | \"cancelled\""
+      },
+      "MigrationProgress": {
+        "kind": "interface",
+        "members": {
+          "migrationId": "string",
+          "currentStep": "string",
+          "overallProgress": "number",
+          "stepProgress": "number",
+          "itemsProcessed": "number",
+          "totalItems": "number",
+          "itemsPerSecond": "number",
+          "estimatedRemainingSeconds": "number",
+          "errors": "number",
+          "startedAt": "number",
+          "status": "MigrationPlanStatus"
+        }
+      },
+      "MigrationResult": {
+        "kind": "interface",
+        "members": {
+          "migrationId": "string",
+          "success": "boolean",
+          "sourceVersion": "string",
+          "targetVersion": "string",
+          "itemsMigrated": "number",
+          "itemsFailed": "number",
+          "durationMs": "number",
+          "startedAt": "number",
+          "completedAt": "number",
+          "errors": "MigrationError[]",
+          "rolledBack": "boolean",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "MigrationStep": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "MigrationStepType",
+          "description": "string",
+          "order": "number",
+          "status": "MigrationStepStatus",
+          "itemCount": "number",
+          "processedCount": "number",
+          "config?": "Record<string, unknown>",
+          "startedAt?": "number",
+          "completedAt?": "number",
+          "error?": "string"
+        }
+      },
+      "MigrationStepStatus": {
+        "kind": "type",
+        "signature": "\"in_progress\" | \"completed\" | \"failed\" | \"pending\" | \"skipped\""
+      },
+      "MigrationStepType": {
+        "kind": "type",
+        "signature": "\"backup\" | \"validate_source\" | \"re_embed\" | \"transform\" | \"upsert\" | \"verify\" | \"cleanup\" | \"rollback\""
+      },
+      "MigrationValidation": {
+        "kind": "interface",
+        "members": {
+          "valid": "boolean",
+          "errors": "string[]",
+          "warnings": "string[]",
+          "validatedAt": "number"
+        }
+      },
+      "MilvusStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"milvus\"",
+          "url": "string",
+          "username?": "string",
+          "password?": "string",
+          "collectionName": "string",
+          "indexType?": "\"IVF_FLAT\" | \"IVF_SQ8\" | \"IVF_PQ\" | \"HNSW\" | \"ANNOY\"",
+          "indexParams?": "Record<string, unknown>",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "ModelInfo": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "provider": "EmbeddingProviderType",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "costPer1K?": "number",
+          "description?": "string",
+          "releaseDate?": "string",
+          "deprecated?": "boolean",
+          "replacement?": "string"
+        }
+      },
+      "modelRegistry": {
+        "kind": "value",
+        "signature": "ModelRegistry"
+      },
+      "ModelRegistry": {
+        "kind": "class",
+        "members": {
+          "register": "(model: EmbeddingModel, isDefault?: boolean) => void",
+          "get": "(provider: string, name: string) => EmbeddingModel | undefined",
+          "getByKey": "(key: string) => EmbeddingModel | undefined",
+          "getDefault": "() => EmbeddingModel | undefined",
+          "setDefault": "(provider: string, name: string) => void",
+          "list": "() => EmbeddingModelInfo[]",
+          "has": "(provider: string, name: string) => boolean",
+          "remove": "(provider: string, name: string) => boolean",
+          "clear": "() => void"
+        },
+        "constructors": ["() => ModelRegistry"],
+        "statics": {}
+      },
+      "normalize": {
+        "kind": "function",
+        "signature": "(value: number, min: number, max: number) => number"
+      },
+      "OpenAIProvider": {
+        "kind": "class",
+        "members": {
+          "info": "EmbeddingModelInfo",
+          "countTokens": "(text: string) => number",
+          "embed": "(text: string, options?: EmbeddingOptions) => Promise<EmbeddingResult>",
+          "embedBatch": "(texts: string[], options?: BatchEmbeddingOptions) => Promise<BatchEmbeddingResult>",
+          "getMetrics": "() => ProviderMetrics",
+          "getHealth": "() => ProviderHealth",
+          "checkHealth": "() => Promise<ProviderHealth>",
+          "resetMetrics": "() => void",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "name": "string",
+          "provider": "string",
+          "exceedsMaxTokens": "(text: string) => boolean",
+          "truncateToMaxTokens": "(text: string) => string"
+        },
+        "constructors": ["(config: OpenAIProviderConfig) => OpenAIProvider"],
+        "statics": {
+          "cosineSimilarity": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "euclideanDistance": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "dotProduct": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "normalize": "(vector: EmbeddingVector) => EmbeddingVector",
+          "average": "(vectors: EmbeddingVector[]) => EmbeddingVector",
+          "weightedAverage": "(vectors: EmbeddingVector[], weights: number[]) => EmbeddingVector"
+        }
+      },
+      "OpenAIProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"openai\"",
+          "organization?": "string",
+          "apiVersion?": "string",
+          "model?": "string",
+          "encodingFormat?": "\"float\" | \"base64\"",
+          "dimensions?": "number",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "ParagraphChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "combineParagraphs?": "boolean",
+          "paragraphBoundary?": "RegExp",
+          "minParagraphs?": "number",
+          "chunkSize?": "number",
+          "chunkOverlap?": "number",
+          "minChunkSize?": "number",
+          "maxChunkSize?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "percentile": {
+        "kind": "function",
+        "signature": "(values: number[], p: number) => number"
+      },
+      "PgVectorStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"pgvector\"",
+          "connectionString?": "string",
+          "host?": "string",
+          "port?": "number",
+          "database?": "string",
+          "user?": "string",
+          "password?": "string",
+          "tableName": "string",
+          "vectorColumn?": "string",
+          "contentColumn?": "string",
+          "metadataColumn?": "string",
+          "indexType?": "\"ivfflat\" | \"hnsw\"",
+          "indexParams?": "{ lists?: number; m?: number; efConstruction?: number; }",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "PineconeStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "VectorStoreType",
+          "init": "() => Promise<void>",
+          "upsert": "(records: VectorRecord[], options?: UpsertOptions) => Promise<UpsertResult>",
+          "query": "(vector: EmbeddingVector, options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "delete": "(ids: string[], options?: DeleteOptions) => Promise<DeleteResult>",
+          "deleteAll": "(options?: DeleteOptions) => Promise<DeleteResult>",
+          "getStats": "() => Promise<StoreStats>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "namespace": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric"
+        },
+        "constructors": ["(config: PineconeStoreConfig) => PineconeStore"],
+        "statics": {}
+      },
+      "PineconeStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"pinecone\"",
+          "apiKey": "string",
+          "environment?": "string",
+          "indexName": "string",
+          "podType?": "string",
+          "replicas?": "number",
+          "metric?": "DistanceMetric",
+          "namespace?": "string",
+          "dimensions?": "number"
+        }
+      },
+      "PipelineBuilderOptions": {
+        "kind": "interface",
+        "members": {
+          "defaultBatchSize?": "number",
+          "defaultConcurrency?": "number",
+          "defaultRetry?": "RetryConfig",
+          "checkpointing?": "boolean",
+          "checkpointInterval?": "number"
+        }
+      },
+      "PipelineCheckpoint": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "pipelineId": "string",
+          "processedIds": "string[]",
+          "failedIds": "string[]",
+          "lastProcessedIndex": "number",
+          "progress": "PipelineProgress",
+          "createdAt": "number",
+          "data?": "Record<string, unknown>"
+        }
+      },
+      "PipelineConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "type": "PipelineType",
+          "batchSize?": "number",
+          "concurrency?": "number",
+          "retry?": "RetryConfig",
+          "chunking?": "ChunkingPipelineConfig",
+          "caching?": "boolean",
+          "qualityChecks?": "boolean",
+          "progressInterval?": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "PipelineError": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "inputId?": "string",
+          "message": "string",
+          "code?": "string",
+          "retryCount": "number",
+          "willRetry": "boolean",
+          "timestamp": "number",
+          "stack?": "string"
+        }
+      },
+      "PipelineEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "PipelineEventType",
+          "pipelineId": "string",
+          "timestamp": "number",
+          "data?": "Record<string, unknown>"
+        }
+      },
+      "PipelineEventType": {
+        "kind": "type",
+        "signature": "\"paused\" | \"completed\" | \"failed\" | \"cancelled\" | \"started\" | \"progress\" | \"batch_completed\" | \"item_completed\" | \"item_failed\" | \"resumed\""
+      },
+      "PipelineInput": {
+        "kind": "interface",
+        "members": {
+          "id?": "string",
+          "text": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "PipelineMetrics": {
+        "kind": "interface",
+        "members": {
+          "totalItems": "number",
+          "successfulItems": "number",
+          "failedItems": "number",
+          "retriedItems": "number",
+          "totalTokens": "number",
+          "cacheHits": "number",
+          "cacheMisses": "number",
+          "avgLatencyMs": "number",
+          "p50LatencyMs": "number",
+          "p95LatencyMs": "number",
+          "p99LatencyMs": "number",
+          "throughput": "number",
+          "estimatedCostUSD": "number"
+        }
+      },
+      "PipelineOutput": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "inputId": "string",
+          "result": "EmbeddingResult",
+          "chunks?": "Chunk[]",
+          "processingTimeMs": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "PipelineProgress": {
+        "kind": "interface",
+        "members": {
+          "pipelineId": "string",
+          "status": "PipelineStatus",
+          "totalItems": "number",
+          "processedItems": "number",
+          "failedItems": "number",
+          "progressPercent": "number",
+          "itemsPerSecond": "number",
+          "elapsedMs": "number",
+          "estimatedRemainingMs": "number",
+          "currentBatch?": "number",
+          "totalBatches?": "number"
+        }
+      },
+      "PipelineResult": {
+        "kind": "interface",
+        "members": {
+          "pipelineId": "string",
+          "status": "PipelineStatus",
+          "outputs": "PipelineOutput[]",
+          "totalProcessed": "number",
+          "totalFailed": "number",
+          "totalTokens": "number",
+          "durationMs": "number",
+          "errors": "PipelineError[]",
+          "metrics": "PipelineMetrics"
+        }
+      },
+      "PipelineStatus": {
+        "kind": "type",
+        "signature": "\"paused\" | \"completed\" | \"failed\" | \"cancelled\" | \"idle\" | \"running\""
+      },
+      "PipelineType": {
+        "kind": "type",
+        "signature": "\"custom\" | \"batch\" | \"stream\" | \"document\""
+      },
+      "ProviderCapabilities": {
+        "kind": "interface",
+        "members": {
+          "batch": "boolean",
+          "maxBatchSize": "number",
+          "streaming": "boolean",
+          "customDimensions": "boolean",
+          "inputTypes": "string[]",
+          "models": "string[]"
+        }
+      },
+      "ProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "EmbeddingProviderType",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "model?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "ProviderError": {
+        "kind": "interface",
+        "members": {
+          "code": "string",
+          "message": "string",
+          "status?": "number",
+          "retryable": "boolean",
+          "retryAfter?": "number",
+          "details?": "Record<string, unknown>"
+        }
+      },
+      "ProviderFactoryOptions": {
+        "kind": "interface",
+        "members": {
+          "defaultProvider?": "EmbeddingProviderType",
+          "providers?": "Record<EmbeddingProviderType, ProviderConfig>",
+          "enableMetrics?": "boolean",
+          "enableHealthChecks?": "boolean",
+          "healthCheckInterval?": "number"
+        }
+      },
+      "ProviderHealth": {
+        "kind": "interface",
+        "members": {
+          "healthy": "boolean",
+          "latencyMs": "number",
+          "lastCheck": "number",
+          "error?": "string",
+          "rateLimit?": "RateLimitInfo"
+        }
+      },
+      "ProviderMetrics": {
+        "kind": "interface",
+        "members": {
+          "provider": "EmbeddingProviderType",
+          "totalRequests": "number",
+          "successfulRequests": "number",
+          "failedRequests": "number",
+          "totalTokens": "number",
+          "avgLatencyMs": "number",
+          "p50LatencyMs": "number",
+          "p95LatencyMs": "number",
+          "p99LatencyMs": "number",
+          "errorRate": "number",
+          "rateLimitHits": "number",
+          "estimatedCostUSD": "number"
+        }
+      },
+      "ProviderResponse": {
+        "kind": "interface",
+        "members": {
+          "embeddings": "EmbeddingVector[]",
+          "model": "string",
+          "usage": "TokenUsage",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "QdrantStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "VectorStoreType",
+          "init": "() => Promise<void>",
+          "upsert": "(records: VectorRecord[], options?: UpsertOptions) => Promise<UpsertResult>",
+          "query": "(vector: EmbeddingVector, options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "delete": "(ids: string[], _options?: DeleteOptions) => Promise<DeleteResult>",
+          "deleteAll": "(_options?: DeleteOptions) => Promise<DeleteResult>",
+          "getStats": "() => Promise<StoreStats>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "namespace": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric"
+        },
+        "constructors": ["(config: QdrantStoreConfig) => QdrantStore"],
+        "statics": {}
+      },
+      "QdrantStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"qdrant\"",
+          "url": "string",
+          "apiKey?": "string",
+          "collectionName": "string",
+          "vectorConfig?": "QdrantVectorConfig",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "QualityAlert": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "\"quality_degradation\" | \"drift_detected\" | \"threshold_breach\"",
+          "severity": "\"low\" | \"medium\" | \"high\" | \"critical\"",
+          "message": "string",
+          "metric?": "QualityMetricType",
+          "currentValue?": "number",
+          "thresholdValue?": "number",
+          "createdAt": "number",
+          "acknowledged": "boolean",
+          "acknowledgedAt?": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "QualityEvaluationOptions": {
+        "kind": "interface",
+        "members": {
+          "metrics?": "QualityMetricType[]",
+          "sampleSize?": "number",
+          "referenceEmbeddings?": "EmbeddingVector[]",
+          "referenceTexts?": "string[]",
+          "groundTruth?": "GroundTruthData",
+          "thresholds?": "Record<QualityMetricType, number>"
+        }
+      },
+      "QualityMetricType": {
+        "kind": "type",
+        "signature": "\"coherence\" | \"diversity\" | \"coverage\" | \"stability\" | \"retrieval_accuracy\" | \"semantic_similarity\" | \"cluster_quality\""
+      },
+      "QualityMonitoringOptions": {
+        "kind": "interface",
+        "members": {
+          "enabled?": "boolean",
+          "checkInterval?": "number",
+          "metrics?": "QualityMetricType[]",
+          "thresholds?": "Record<QualityMetricType, number>",
+          "onAlert?": "(alert: QualityAlert) => void",
+          "onReport?": "(report: QualityReport) => void"
+        }
+      },
+      "QualityReport": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "model": "string",
+          "version?": "string",
+          "scores": "QualityScore[]",
+          "overallScore": "number",
+          "overallInterpretation": "\"poor\" | \"fair\" | \"good\" | \"excellent\"",
+          "recommendations": "string[]",
+          "createdAt": "number",
+          "sampleCount": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "QualityScore": {
+        "kind": "interface",
+        "members": {
+          "metric": "QualityMetricType",
+          "score": "number",
+          "interpretation": "\"poor\" | \"fair\" | \"good\" | \"excellent\"",
+          "threshold": "number",
+          "passed": "boolean",
+          "sampleSize": "number",
+          "computedAt": "number",
+          "details?": "Record<string, unknown>"
+        }
+      },
+      "RateLimitInfo": {
+        "kind": "interface",
+        "members": {
+          "remaining": "number",
+          "limit": "number",
+          "reset": "number",
+          "retryAfter?": "number"
+        }
+      },
+      "RecursiveChunker": {
+        "kind": "class",
+        "members": {
+          "strategyType": "ChunkingStrategyType",
+          "chunk": "(text: string, options?: RecursiveChunkingOptions) => Promise<Chunk[]>",
+          "chunkWithResult": "(text: string, options?: ChunkingOptions) => Promise<ChunkingResult>"
+        },
+        "constructors": ["() => RecursiveChunker"],
+        "statics": {}
+      },
+      "RecursiveChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "separators?": "string[]",
+          "keepSeparator?": "boolean",
+          "mergeSmallChunks?": "boolean",
+          "chunkSize?": "number",
+          "chunkOverlap?": "number",
+          "minChunkSize?": "number",
+          "maxChunkSize?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "RedisCache": {
+        "kind": "class",
+        "members": {
+          "backendType": "CacheBackendType",
+          "connect": "() => Promise<void>",
+          "get": "(key: string) => Promise<CachedEmbedding | undefined>",
+          "set": "(key: string, entry: CachedEmbedding) => Promise<void>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "close": "() => Promise<void>",
+          "isConnected": "() => boolean",
+          "generateKey": "(text: string, model: string) => string",
+          "lookup": "(key: string) => Promise<CacheLookupResult>",
+          "lookupBatch": "(keys: string[]) => Promise<BatchCacheLookupResult>",
+          "store": "(key: string, result: EmbeddingResult, model: string, ttl?: number) => Promise<void>",
+          "storeBatch": "(entries: Array<{ key: string; result: EmbeddingResult; model: string; }>, ttl?: number) => Promise<void>",
+          "getStats": "() => CacheStats",
+          "resetStats": "() => void",
+          "cleanup": "(options?: CacheCleanupOptions) => Promise<CacheCleanupResult>",
+          "export": "() => Promise<CacheExportFormat>",
+          "import": "(data: CacheExportFormat, options?: CacheImportOptions) => Promise<{ imported: number; skipped: number; }>"
+        },
+        "constructors": ["(options: RedisCacheOptions) => RedisCache"],
+        "statics": {}
+      },
+      "RedisCacheOptions": {
+        "kind": "interface",
+        "members": {
+          "host?": "string",
+          "port?": "number",
+          "password?": "string",
+          "db?": "number",
+          "url?": "string",
+          "connectTimeout?": "number",
+          "commandTimeout?": "number",
+          "cluster?": "boolean",
+          "clusterNodes?": "{ host: string; port: number; }[]",
+          "sentinel?": "{ master: string; sentinels: Array<{ host: string; port: number; }>; }",
+          "defaultTTL?": "number",
+          "maxEntries?": "number",
+          "maxSizeBytes?": "number",
+          "keyPrefix?": "string",
+          "compression?": "boolean",
+          "compressionThreshold?": "number"
+        }
+      },
+      "ReferenceDistribution": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "model": "string",
+          "version?": "string",
+          "sampleCount": "number",
+          "mean": "EmbeddingVector",
+          "variance": "EmbeddingVector",
+          "covariance?": "number[][]",
+          "createdAt": "number",
+          "validUntil?": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "RetrievalAccuracyDetails": {
+        "kind": "interface",
+        "members": {
+          "precisionAtK": "Record<number, number>",
+          "recallAtK": "Record<number, number>",
+          "mrr": "number",
+          "ndcg": "number"
+        }
+      },
+      "retry": {
+        "kind": "function",
+        "signature": "<T>(fn: () => Promise<T>, options?: { maxRetries?: number; initialDelay?: number; maxDelay?: number; backoffMultiplier?: number; retryCondition?: (error: Error) => boolean; }) => Promise<T>"
+      },
+      "RetryConfig": {
+        "kind": "interface",
+        "members": {
+          "maxRetries?": "number",
+          "initialDelay?": "number",
+          "maxDelay?": "number",
+          "backoffMultiplier?": "number",
+          "jitter?": "boolean",
+          "retryOnCodes?": "number[]",
+          "retryCondition?": "(error: Error) => boolean"
+        }
+      },
+      "RollbackOptions": {
+        "kind": "interface",
+        "members": {
+          "toStep?": "string",
+          "useBackup?": "boolean",
+          "backupPath?": "string",
+          "force?": "boolean"
+        }
+      },
+      "SearchOptions": {
+        "kind": "interface",
+        "members": {
+          "topK?": "number",
+          "minScore?": "number",
+          "filter?": "Record<string, unknown>",
+          "includeVectors?": "boolean",
+          "includeMetadata?": "boolean",
+          "namespace?": "string"
+        }
+      },
+      "SearchResult": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "text": "string",
+          "score": "number",
+          "metadata": "ChunkMetadata",
+          "distance?": "number"
+        }
+      },
+      "SemanticChunker": {
+        "kind": "class",
+        "members": {
+          "strategyType": "ChunkingStrategyType",
+          "chunk": "(text: string, options?: SemanticChunkingOptions) => Promise<Chunk[]>",
+          "chunkWithResult": "(text: string, options?: ChunkingOptions) => Promise<ChunkingResult>"
+        },
+        "constructors": ["() => SemanticChunker"],
+        "statics": {}
+      },
+      "SemanticChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "similarityThreshold?": "number",
+          "embeddingFn?": "(texts: string[]) => Promise<number[][]>",
+          "breakpointPercentileThreshold?": "number",
+          "bufferSize?": "number",
+          "chunkSize?": "number",
+          "chunkOverlap?": "number",
+          "minChunkSize?": "number",
+          "maxChunkSize?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "SentenceChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "combineSentences?": "boolean",
+          "sentenceBoundary?": "RegExp",
+          "minSentences?": "number",
+          "chunkSize?": "number",
+          "chunkOverlap?": "number",
+          "minChunkSize?": "number",
+          "maxChunkSize?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "SimilarityMetric": {
+        "kind": "type",
+        "signature": "\"cosine\" | \"euclidean\" | \"dot_product\""
+      },
+      "sleep": {
+        "kind": "function",
+        "signature": "(ms: number) => Promise<void>"
+      },
+      "splitByChars": {
+        "kind": "function",
+        "signature": "(text: string, maxChars: number, overlap?: number) => string[]"
+      },
+      "splitBySeparator": {
+        "kind": "function",
+        "signature": "(text: string, separator: string | RegExp) => string[]"
+      },
+      "splitLargeChunks": {
+        "kind": "function",
+        "signature": "(chunks: Chunk[], maxTokens: number, tokenCounter: TokenCounterFn) => Chunk[]"
+      },
+      "SQLiteCache": {
+        "kind": "class",
+        "members": {
+          "backendType": "CacheBackendType",
+          "init": "() => Promise<void>",
+          "get": "(key: string) => Promise<CachedEmbedding | undefined>",
+          "set": "(key: string, entry: CachedEmbedding) => Promise<void>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "close": "() => Promise<void>",
+          "vacuum": "() => Promise<void>",
+          "removeExpired": "() => Promise<number>",
+          "generateKey": "(text: string, model: string) => string",
+          "lookup": "(key: string) => Promise<CacheLookupResult>",
+          "lookupBatch": "(keys: string[]) => Promise<BatchCacheLookupResult>",
+          "store": "(key: string, result: EmbeddingResult, model: string, ttl?: number) => Promise<void>",
+          "storeBatch": "(entries: Array<{ key: string; result: EmbeddingResult; model: string; }>, ttl?: number) => Promise<void>",
+          "getStats": "() => CacheStats",
+          "resetStats": "() => void",
+          "cleanup": "(options?: CacheCleanupOptions) => Promise<CacheCleanupResult>",
+          "export": "() => Promise<CacheExportFormat>",
+          "import": "(data: CacheExportFormat, options?: CacheImportOptions) => Promise<{ imported: number; skipped: number; }>"
+        },
+        "constructors": ["(options?: SQLiteCacheOptions) => SQLiteCache"],
+        "statics": {}
+      },
+      "SQLiteCacheOptions": {
+        "kind": "interface",
+        "members": {
+          "dbPath?": "string",
+          "inMemory?": "boolean",
+          "walMode?": "boolean",
+          "busyTimeout?": "number",
+          "autoVacuum?": "boolean",
+          "vacuumInterval?": "number",
+          "defaultTTL?": "number",
+          "maxEntries?": "number",
+          "maxSizeBytes?": "number",
+          "keyPrefix?": "string",
+          "compression?": "boolean",
+          "compressionThreshold?": "number"
+        }
+      },
+      "stdDev": {
+        "kind": "function",
+        "signature": "(values: number[]) => number"
+      },
+      "StoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "VectorStoreType",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "StoredVector": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "namespace?": "string",
+          "dimensions": "number",
+          "hasText": "boolean",
+          "metadataKeys": "string[]",
+          "createdAt?": "number",
+          "updatedAt?": "number"
+        }
+      },
+      "StoreFactoryOptions": {
+        "kind": "interface",
+        "members": {
+          "defaultType?": "VectorStoreType",
+          "stores?": "Record<VectorStoreType, StoreConfig>"
+        }
+      },
+      "StoreHealth": {
+        "kind": "interface",
+        "members": {
+          "healthy": "boolean",
+          "latencyMs": "number",
+          "error?": "string",
+          "lastCheck": "number"
+        }
+      },
+      "StoreQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "includeVectors?": "boolean",
+          "includeText?": "boolean",
+          "scoreThreshold?": "number",
+          "topK?": "number",
+          "minScore?": "number",
+          "filter?": "Record<string, unknown>",
+          "includeMetadata?": "boolean",
+          "namespace?": "string"
+        }
+      },
+      "StoreQueryResult": {
+        "kind": "interface",
+        "members": {
+          "matches": "SearchResult[]",
+          "namespace?": "string",
+          "durationMs": "number"
+        }
+      },
+      "StoreStats": {
+        "kind": "interface",
+        "members": {
+          "type": "VectorStoreType",
+          "vectorCount": "number",
+          "namespaceCount": "number",
+          "indexSizeBytes?": "number",
+          "dimensions": "number",
+          "metric": "DistanceMetric",
+          "lastUpdated?": "number"
+        }
+      },
+      "StreamItem": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "data": "T",
+          "timestamp": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "StreamPipelineOptions": {
+        "kind": "interface",
+        "members": {
+          "bufferSize?": "number",
+          "flushInterval?": "number",
+          "highWaterMark?": "number",
+          "backpressureStrategy?": "\"pause\" | \"drop\" | \"buffer\"",
+          "maxBufferSize?": "number",
+          "metadata?": "Record<string, unknown>",
+          "user?": "string",
+          "model?": "string",
+          "skipCache?": "boolean",
+          "forceCache?": "boolean",
+          "timeout?": "number"
+        }
+      },
+      "StreamResult": {
+        "kind": "interface",
+        "members": {
+          "streamId": "string",
+          "itemsProcessed": "number",
+          "itemsFailed": "number",
+          "durationMs": "number",
+          "throughput": "number"
+        }
+      },
+      "TextSplitterFn": {
+        "kind": "type",
+        "signature": "(text: string, separator: string) => string[]"
+      },
+      "TierConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "type": "CacheBackendType",
+          "options": "CacheOptions",
+          "priority": "number"
+        }
+      },
+      "TieredCache": {
+        "kind": "class",
+        "members": {
+          "backendType": "CacheBackendType",
+          "init": "() => Promise<void>",
+          "get": "(key: string) => Promise<CachedEmbedding | undefined>",
+          "set": "(key: string, entry: CachedEmbedding) => Promise<void>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "close": "() => Promise<void>",
+          "lookup": "(key: string) => Promise<CacheLookupResult>",
+          "getTierStats": "() => Record<string, CacheStats>",
+          "getTier": "(name: string) => BaseCache | undefined",
+          "getTierNames": "() => string[]",
+          "getStats": "() => CacheStats",
+          "generateKey": "(text: string, model: string) => string",
+          "lookupBatch": "(keys: string[]) => Promise<BatchCacheLookupResult>",
+          "store": "(key: string, result: EmbeddingResult, model: string, ttl?: number) => Promise<void>",
+          "storeBatch": "(entries: Array<{ key: string; result: EmbeddingResult; model: string; }>, ttl?: number) => Promise<void>",
+          "resetStats": "() => void",
+          "cleanup": "(options?: CacheCleanupOptions) => Promise<CacheCleanupResult>",
+          "export": "() => Promise<CacheExportFormat>",
+          "import": "(data: CacheExportFormat, options?: CacheImportOptions) => Promise<{ imported: number; skipped: number; }>"
+        },
+        "constructors": ["(options: TieredCacheOptions) => TieredCache"],
+        "statics": {}
+      },
+      "TieredCacheOptions": {
+        "kind": "interface",
+        "members": {
+          "tiers": "TierConfig[]",
+          "writeThrough?": "boolean",
+          "promoteOnHit?": "boolean",
+          "defaultTTL?": "number",
+          "maxEntries?": "number",
+          "maxSizeBytes?": "number",
+          "keyPrefix?": "string",
+          "compression?": "boolean",
+          "compressionThreshold?": "number"
+        }
+      },
+      "TokenCounterFn": {
+        "kind": "type",
+        "signature": "(text: string) => number"
+      },
+      "TokenUsage": {
+        "kind": "interface",
+        "members": {
+          "promptTokens": "number",
+          "totalTokens": "number"
+        }
+      },
+      "UpsertOptions": {
+        "kind": "interface",
+        "members": {
+          "namespace?": "string",
+          "batchSize?": "number",
+          "onProgress?": "(progress: { completed: number; total: number; }) => void"
+        }
+      },
+      "UpsertResult": {
+        "kind": "interface",
+        "members": {
+          "upsertedIds": "string[]",
+          "upsertedCount": "number",
+          "errors": "{ id: string; error: string; }[]",
+          "durationMs": "number"
+        }
+      },
+      "variance": {
+        "kind": "function",
+        "signature": "(values: number[]) => number"
+      },
+      "VectorRecord": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "vector": "EmbeddingVector",
+          "text?": "string",
+          "metadata?": "ChunkMetadata"
+        }
+      },
+      "VectorStoreType": {
+        "kind": "type",
+        "signature": "\"memory\" | \"custom\" | \"pinecone\" | \"weaviate\" | \"chroma\" | \"qdrant\" | \"milvus\" | \"pgvector\""
+      },
+      "VersionChangeEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"created\" | \"activated\" | \"deprecated\" | \"deleted\"",
+          "versionId": "string",
+          "previousVersion?": "string",
+          "timestamp": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "VersionComparisonResult": {
+        "kind": "interface",
+        "members": {
+          "source": "EmbeddingVersion",
+          "target": "EmbeddingVersion",
+          "compatible": "boolean",
+          "dimensionChange": "number",
+          "providerChanged": "boolean",
+          "migrationRequired": "boolean",
+          "migrationComplexity": "\"low\" | \"medium\" | \"high\"",
+          "estimatedMigrationTimeMinutes?": "number",
+          "notes": "string[]"
+        }
+      },
+      "VersionRegistry": {
+        "kind": "class",
+        "members": {
+          "register": "(version: Omit<EmbeddingVersion, \"id\" | \"createdAt\">) => EmbeddingVersion",
+          "get": "(id: string) => EmbeddingVersion | undefined",
+          "getActive": "() => EmbeddingVersion | undefined",
+          "activate": "(id: string) => void",
+          "deprecate": "(id: string, reason: string, replacement?: string) => void",
+          "delete": "(id: string) => boolean",
+          "list": "() => EmbeddingVersion[]",
+          "findByProvider": "(provider: EmbeddingProviderType) => EmbeddingVersion[]",
+          "findByModel": "(model: string) => EmbeddingVersion[]",
+          "compare": "(sourceId: string, targetId: string) => VersionComparisonResult",
+          "getUpgradePath": "(fromId: string, toId: string) => VersionUpgradePath",
+          "trackUsage": "(id: string, documents?: number, chunks?: number) => void",
+          "getUsageStats": "(id: string) => VersionRegistryEntry | undefined",
+          "export": "() => { versions: VersionRegistryEntry[]; activeVersion: string | null; }",
+          "import": "(data: { versions: VersionRegistryEntry[]; activeVersion: string | null; }) => void",
+          "eventNames": "() => (keyof VersionRegistryEvents)[]",
+          "listeners": "<T extends keyof VersionRegistryEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<VersionRegistryEvents>[Extract<T, keyof VersionRegistryEvents>]) => void)[]",
+          "listenerCount": "(event: keyof VersionRegistryEvents) => number",
+          "emit": "<T extends keyof VersionRegistryEvents>(event: T, ...args: EventEmitter.ArgumentMap<VersionRegistryEvents>[Extract<T, keyof VersionRegistryEvents>]) => boolean",
+          "on": "<T extends keyof VersionRegistryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<VersionRegistryEvents>[Extract<T, keyof VersionRegistryEvents>]) => void, context?: any) => VersionRegistry",
+          "addListener": "<T extends keyof VersionRegistryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<VersionRegistryEvents>[Extract<T, keyof VersionRegistryEvents>]) => void, context?: any) => VersionRegistry",
+          "once": "<T extends keyof VersionRegistryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<VersionRegistryEvents>[Extract<T, keyof VersionRegistryEvents>]) => void, context?: any) => VersionRegistry",
+          "removeListener": "<T extends keyof VersionRegistryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<VersionRegistryEvents>[Extract<T, keyof VersionRegistryEvents>]) => void, context?: any, once?: boolean) => VersionRegistry",
+          "off": "<T extends keyof VersionRegistryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<VersionRegistryEvents>[Extract<T, keyof VersionRegistryEvents>]) => void, context?: any, once?: boolean) => VersionRegistry",
+          "removeAllListeners": "(event?: keyof VersionRegistryEvents) => VersionRegistry"
+        },
+        "constructors": [
+          "(options?: VersionRegistryOptions) => VersionRegistry"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "VersionRegistryEntry": {
+        "kind": "interface",
+        "members": {
+          "version": "EmbeddingVersion",
+          "documentCount": "number",
+          "chunkCount": "number",
+          "firstUsed": "number",
+          "lastUsed": "number"
+        }
+      },
+      "VersionRegistryOptions": {
+        "kind": "interface",
+        "members": {
+          "storagePath?": "string",
+          "autoRegister?": "boolean",
+          "trackUsage?": "boolean",
+          "maxVersions?": "number"
+        }
+      },
+      "VersionUpgradePath": {
+        "kind": "interface",
+        "members": {
+          "from": "string",
+          "to": "string",
+          "steps": "string[]",
+          "direct": "boolean",
+          "complexity": "\"low\" | \"medium\" | \"high\"",
+          "breakingChanges": "string[]"
+        }
+      },
+      "VoyageProvider": {
+        "kind": "class",
+        "members": {
+          "info": "EmbeddingModelInfo",
+          "setInputType": "(inputType: VoyageProviderConfig[\"inputType\"]) => VoyageProvider",
+          "countTokens": "(text: string) => number",
+          "embed": "(text: string, options?: EmbeddingOptions) => Promise<EmbeddingResult>",
+          "embedBatch": "(texts: string[], options?: BatchEmbeddingOptions) => Promise<BatchEmbeddingResult>",
+          "getMetrics": "() => ProviderMetrics",
+          "getHealth": "() => ProviderHealth",
+          "checkHealth": "() => Promise<ProviderHealth>",
+          "resetMetrics": "() => void",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "name": "string",
+          "provider": "string",
+          "exceedsMaxTokens": "(text: string) => boolean",
+          "truncateToMaxTokens": "(text: string) => string"
+        },
+        "constructors": ["(config: VoyageProviderConfig) => VoyageProvider"],
+        "statics": {
+          "cosineSimilarity": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "euclideanDistance": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "dotProduct": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "normalize": "(vector: EmbeddingVector) => EmbeddingVector",
+          "average": "(vectors: EmbeddingVector[]) => EmbeddingVector",
+          "weightedAverage": "(vectors: EmbeddingVector[], weights: number[]) => EmbeddingVector"
+        }
+      },
+      "VoyageProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"voyage\"",
+          "model?": "string",
+          "inputType?": "\"document\" | \"query\"",
+          "truncation?": "boolean",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "WeaviateStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"weaviate\"",
+          "url": "string",
+          "apiKey?": "string",
+          "className": "string",
+          "schema?": "WeaviateSchema",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "withConcurrency": {
+        "kind": "function",
+        "signature": "<T, R>(items: T[], fn: (item: T, index: number) => Promise<R>, concurrency: number) => Promise<R[]>"
+      }
+    },
+    "./chunking": {
+      "BaseChunker": {
+        "kind": "class",
+        "members": {
+          "strategyType": "ChunkingStrategyType",
+          "chunk": "(text: string, options?: ChunkingOptions) => Promise<Chunk[]>",
+          "chunkWithResult": "(text: string, options?: ChunkingOptions) => Promise<ChunkingResult>"
+        },
+        "constructors": ["() => BaseChunker"],
+        "statics": {}
+      },
+      "chunk": {
+        "kind": "function",
+        "signature": "(text: string, strategy?: ChunkingStrategyType, options?: ChunkingOptions) => Promise<Chunk[]>"
+      },
+      "Chunk": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "text": "string",
+          "index": "number",
+          "startPosition": "number",
+          "endPosition": "number",
+          "tokenCount": "number",
+          "charCount": "number",
+          "overlapPrev": "number",
+          "overlapNext": "number",
+          "metadata": "ChunkingMetadata"
+        }
+      },
+      "ChunkingMetadata": {
+        "kind": "interface",
+        "members": {
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "page?": "number",
+          "section?": "string",
+          "language?": "string",
+          "boundaryType?": "string"
+        }
+      },
+      "ChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "chunkSize?": "number",
+          "chunkOverlap?": "number",
+          "minChunkSize?": "number",
+          "maxChunkSize?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "ChunkingResult": {
+        "kind": "interface",
+        "members": {
+          "chunks": "Chunk[]",
+          "totalChunks": "number",
+          "totalTokens": "number",
+          "avgChunkSize": "number",
+          "processingTimeMs": "number",
+          "strategy": "ChunkingStrategyType",
+          "originalLength": "number"
+        }
+      },
+      "ChunkingStats": {
+        "kind": "interface",
+        "members": {
+          "documentsProcessed": "number",
+          "chunksCreated": "number",
+          "tokensProcessed": "number",
+          "avgChunksPerDocument": "number",
+          "avgTokensPerChunk": "number",
+          "strategyDistribution": "Record<ChunkingStrategyType, number>"
+        }
+      },
+      "ChunkingStrategyConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "ChunkingStrategyType",
+          "options": "ChunkingOptions",
+          "description?": "string"
+        }
+      },
+      "ChunkingStrategyType": {
+        "kind": "type",
+        "signature": "\"fixed\" | \"semantic\" | \"recursive\" | \"markdown\" | \"code\" | \"sentence\" | \"paragraph\" | \"custom\""
+      },
+      "CodeChunker": {
+        "kind": "class",
+        "members": {
+          "strategyType": "ChunkingStrategyType",
+          "chunk": "(text: string, options?: CodeChunkingOptions) => Promise<Chunk[]>",
+          "chunkWithResult": "(text: string, options?: ChunkingOptions) => Promise<ChunkingResult>"
+        },
+        "constructors": ["() => CodeChunker"],
+        "statics": {}
+      },
+      "CodeChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "language?": "string",
+          "autoDetectLanguage?": "boolean",
+          "splitBy?": "\"function\" | \"class\" | \"module\" | \"auto\"",
+          "includeComments?": "boolean",
+          "includeImports?": "boolean",
+          "includeTypeDefinitions?": "boolean",
+          "chunkSize?": "number",
+          "chunkOverlap?": "number",
+          "minChunkSize?": "number",
+          "maxChunkSize?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "createChunker": {
+        "kind": "function",
+        "signature": "(strategy: ChunkingStrategyType) => BaseChunker"
+      },
+      "createCodeChunker": {
+        "kind": "function",
+        "signature": "() => CodeChunker"
+      },
+      "createFixedChunker": {
+        "kind": "function",
+        "signature": "() => FixedChunker"
+      },
+      "createMarkdownChunker": {
+        "kind": "function",
+        "signature": "() => MarkdownChunker"
+      },
+      "createRecursiveChunker": {
+        "kind": "function",
+        "signature": "() => RecursiveChunker"
+      },
+      "createSemanticChunker": {
+        "kind": "function",
+        "signature": "() => SemanticChunker"
+      },
+      "CustomChunkingFn": {
+        "kind": "type",
+        "signature": "(text: string, options: ChunkingOptions) => Promise<Chunk[]> | Chunk[]"
+      },
+      "defaultTokenCounter": {
+        "kind": "value",
+        "signature": "TokenCounterFn"
+      },
+      "FixedChunker": {
+        "kind": "class",
+        "members": {
+          "strategyType": "ChunkingStrategyType",
+          "chunk": "(text: string, options?: FixedChunkingOptions) => Promise<Chunk[]>",
+          "chunkWithResult": "(text: string, options?: ChunkingOptions) => Promise<ChunkingResult>"
+        },
+        "constructors": ["() => FixedChunker"],
+        "statics": {}
+      },
+      "FixedChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "splitByChars?": "boolean",
+          "separator?": "string",
+          "keepSeparator?": "boolean",
+          "chunkSize?": "number",
+          "chunkOverlap?": "number",
+          "minChunkSize?": "number",
+          "maxChunkSize?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "MarkdownChunker": {
+        "kind": "class",
+        "members": {
+          "strategyType": "ChunkingStrategyType",
+          "chunk": "(text: string, options?: MarkdownChunkingOptions) => Promise<Chunk[]>",
+          "chunkWithResult": "(text: string, options?: ChunkingOptions) => Promise<ChunkingResult>"
+        },
+        "constructors": ["() => MarkdownChunker"],
+        "statics": {}
+      },
+      "MarkdownChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "preserveHeaders?": "boolean",
+          "includeHeaderHierarchy?": "boolean",
+          "headingLevels?": "number[]",
+          "splitCodeBlocks?": "boolean",
+          "preserveLinks?": "boolean",
+          "chunkSize?": "number",
+          "chunkOverlap?": "number",
+          "minChunkSize?": "number",
+          "maxChunkSize?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "mergeSmallChunks": {
+        "kind": "function",
+        "signature": "(chunks: Chunk[], minTokens: number, tokenCounter: TokenCounterFn) => Chunk[]"
+      },
+      "RecursiveChunker": {
+        "kind": "class",
+        "members": {
+          "strategyType": "ChunkingStrategyType",
+          "chunk": "(text: string, options?: RecursiveChunkingOptions) => Promise<Chunk[]>",
+          "chunkWithResult": "(text: string, options?: ChunkingOptions) => Promise<ChunkingResult>"
+        },
+        "constructors": ["() => RecursiveChunker"],
+        "statics": {}
+      },
+      "RecursiveChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "separators?": "string[]",
+          "keepSeparator?": "boolean",
+          "mergeSmallChunks?": "boolean",
+          "chunkSize?": "number",
+          "chunkOverlap?": "number",
+          "minChunkSize?": "number",
+          "maxChunkSize?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "SemanticChunker": {
+        "kind": "class",
+        "members": {
+          "strategyType": "ChunkingStrategyType",
+          "chunk": "(text: string, options?: SemanticChunkingOptions) => Promise<Chunk[]>",
+          "chunkWithResult": "(text: string, options?: ChunkingOptions) => Promise<ChunkingResult>"
+        },
+        "constructors": ["() => SemanticChunker"],
+        "statics": {}
+      },
+      "SemanticChunkingOptions": {
+        "kind": "interface",
+        "members": {
+          "similarityThreshold?": "number",
+          "embeddingFn?": "(texts: string[]) => Promise<number[][]>",
+          "breakpointPercentileThreshold?": "number",
+          "bufferSize?": "number",
+          "chunkSize?": "number",
+          "chunkOverlap?": "number",
+          "minChunkSize?": "number",
+          "maxChunkSize?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "documentId?": "string",
+          "source?": "string",
+          "type?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "splitLargeChunks": {
+        "kind": "function",
+        "signature": "(chunks: Chunk[], maxTokens: number, tokenCounter: TokenCounterFn) => Chunk[]"
+      },
+      "TextSplitterFn": {
+        "kind": "type",
+        "signature": "(text: string, separator: string) => string[]"
+      },
+      "TokenCounterFn": {
+        "kind": "type",
+        "signature": "(text: string) => number"
+      }
+    },
+    "./caching": {
+      "BaseCache": {
+        "kind": "class",
+        "members": {
+          "backendType": "CacheBackendType",
+          "generateKey": "(text: string, model: string) => string",
+          "get": "(key: string) => Promise<CachedEmbedding | undefined>",
+          "set": "(key: string, entry: CachedEmbedding) => Promise<void>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "close": "() => Promise<void>",
+          "lookup": "(key: string) => Promise<CacheLookupResult>",
+          "lookupBatch": "(keys: string[]) => Promise<BatchCacheLookupResult>",
+          "store": "(key: string, result: EmbeddingResult, model: string, ttl?: number) => Promise<void>",
+          "storeBatch": "(entries: Array<{ key: string; result: EmbeddingResult; model: string; }>, ttl?: number) => Promise<void>",
+          "getStats": "() => CacheStats",
+          "resetStats": "() => void",
+          "cleanup": "(options?: CacheCleanupOptions) => Promise<CacheCleanupResult>",
+          "export": "() => Promise<CacheExportFormat>",
+          "import": "(data: CacheExportFormat, options?: CacheImportOptions) => Promise<{ imported: number; skipped: number; }>"
+        },
+        "constructors": ["(options?: CacheOptions) => BaseCache"],
+        "statics": {}
+      },
+      "BatchCacheLookupResult": {
+        "kind": "interface",
+        "members": {
+          "hits": "Map<string, CachedEmbedding>",
+          "misses": "string[]",
+          "hitRate": "number",
+          "latencyMs": "number"
+        }
+      },
+      "CacheBackendType": {
+        "kind": "type",
+        "signature": "\"memory\" | \"redis\" | \"sqlite\" | \"file\" | \"tiered\""
+      },
+      "CacheCleanupOptions": {
+        "kind": "interface",
+        "members": {
+          "removeExpired?": "boolean",
+          "olderThan?": "number",
+          "notAccessedSince?": "number",
+          "model?": "string",
+          "version?": "string",
+          "dryRun?": "boolean"
+        }
+      },
+      "CacheCleanupResult": {
+        "kind": "interface",
+        "members": {
+          "removed": "number",
+          "freedBytes": "number",
+          "durationMs": "number",
+          "dryRun": "boolean"
+        }
+      },
+      "CachedEmbedding": {
+        "kind": "interface",
+        "members": {
+          "key": "string",
+          "vector": "EmbeddingVector",
+          "text": "string",
+          "model": "string",
+          "dimensions": "number",
+          "tokenCount": "number",
+          "createdAt": "number",
+          "accessedAt": "number",
+          "accessCount": "number",
+          "ttl": "number",
+          "version?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "CacheEntryInfo": {
+        "kind": "interface",
+        "members": {
+          "key": "string",
+          "model": "string",
+          "dimensions": "number",
+          "tokenCount": "number",
+          "createdAt": "number",
+          "accessedAt": "number",
+          "accessCount": "number",
+          "sizeBytes": "number"
+        }
+      },
+      "CacheEvictionPolicy": {
+        "kind": "type",
+        "signature": "\"lru\" | \"lfu\" | \"fifo\" | \"ttl\" | \"random\""
+      },
+      "CacheExportFormat": {
+        "kind": "interface",
+        "members": {
+          "version": "string",
+          "exportedAt": "number",
+          "totalEntries": "number",
+          "entries": "CachedEmbedding[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "CacheImportOptions": {
+        "kind": "interface",
+        "members": {
+          "skipExisting?": "boolean",
+          "updateExisting?": "boolean",
+          "validate?": "boolean",
+          "onProgress?": "(progress: { imported: number; total: number; }) => void"
+        }
+      },
+      "CacheKeyOptions": {
+        "kind": "interface",
+        "members": {
+          "includeModel?": "boolean",
+          "includeVersion?": "boolean",
+          "prefix?": "string",
+          "hashAlgorithm?": "\"md5\" | \"sha1\" | \"sha256\" | \"xxhash\""
+        }
+      },
+      "CacheLookupResult": {
+        "kind": "interface",
+        "members": {
+          "hit": "boolean",
+          "entry?": "CachedEmbedding",
+          "tier?": "string",
+          "latencyMs": "number"
+        }
+      },
+      "CacheOptions": {
+        "kind": "interface",
+        "members": {
+          "defaultTTL?": "number",
+          "maxEntries?": "number",
+          "maxSizeBytes?": "number",
+          "keyPrefix?": "string",
+          "compression?": "boolean",
+          "compressionThreshold?": "number"
+        }
+      },
+      "CacheStats": {
+        "kind": "interface",
+        "members": {
+          "entries": "number",
+          "sizeBytes": "number",
+          "hits": "number",
+          "misses": "number",
+          "hitRate": "number",
+          "gets": "number",
+          "sets": "number",
+          "deletes": "number",
+          "evictions": "number",
+          "avgGetLatencyMs": "number",
+          "avgSetLatencyMs": "number",
+          "memoryUsageBytes?": "number",
+          "tierStats?": "Record<string, CacheStats>"
+        }
+      },
+      "CacheWarmupOptions": {
+        "kind": "interface",
+        "members": {
+          "texts": "string[]",
+          "concurrency?": "number",
+          "onProgress?": "(progress: { completed: number; total: number; }) => void"
+        }
+      },
+      "createCache": {
+        "kind": "function",
+        "signature": "(type: CacheBackendType, options?: CacheOptions) => BaseCache"
+      },
+      "createMemoryCache": {
+        "kind": "function",
+        "signature": "(options?: MemoryCacheOptions) => MemoryCache"
+      },
+      "createRedisCache": {
+        "kind": "function",
+        "signature": "(options: RedisCacheOptions) => RedisCache"
+      },
+      "createSQLiteCache": {
+        "kind": "function",
+        "signature": "(options?: SQLiteCacheOptions) => SQLiteCache"
+      },
+      "createStandardTieredCache": {
+        "kind": "function",
+        "signature": "(options?: { memoryMaxEntries?: number; persistentPath?: string; useRedis?: boolean; redisUrl?: string; }) => TieredCache"
+      },
+      "createTieredCache": {
+        "kind": "function",
+        "signature": "(options: TieredCacheOptions) => TieredCache"
+      },
+      "MemoryCache": {
+        "kind": "class",
+        "members": {
+          "backendType": "CacheBackendType",
+          "get": "(key: string) => Promise<CachedEmbedding | undefined>",
+          "set": "(key: string, entry: CachedEmbedding) => Promise<void>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "close": "() => Promise<void>",
+          "getMemoryInfo": "() => { entries: number; calculatedSize: number; maxSize: number; }",
+          "prune": "() => void",
+          "generateKey": "(text: string, model: string) => string",
+          "lookup": "(key: string) => Promise<CacheLookupResult>",
+          "lookupBatch": "(keys: string[]) => Promise<BatchCacheLookupResult>",
+          "store": "(key: string, result: EmbeddingResult, model: string, ttl?: number) => Promise<void>",
+          "storeBatch": "(entries: Array<{ key: string; result: EmbeddingResult; model: string; }>, ttl?: number) => Promise<void>",
+          "getStats": "() => CacheStats",
+          "resetStats": "() => void",
+          "cleanup": "(options?: CacheCleanupOptions) => Promise<CacheCleanupResult>",
+          "export": "() => Promise<CacheExportFormat>",
+          "import": "(data: CacheExportFormat, options?: CacheImportOptions) => Promise<{ imported: number; skipped: number; }>"
+        },
+        "constructors": ["(options?: MemoryCacheOptions) => MemoryCache"],
+        "statics": {}
+      },
+      "MemoryCacheOptions": {
+        "kind": "interface",
+        "members": {
+          "maxAge?": "number",
+          "updateAgeOnGet?": "boolean",
+          "staleWhileRevalidate?": "number",
+          "defaultTTL?": "number",
+          "maxEntries?": "number",
+          "maxSizeBytes?": "number",
+          "keyPrefix?": "string",
+          "compression?": "boolean",
+          "compressionThreshold?": "number"
+        }
+      },
+      "RedisCache": {
+        "kind": "class",
+        "members": {
+          "backendType": "CacheBackendType",
+          "connect": "() => Promise<void>",
+          "get": "(key: string) => Promise<CachedEmbedding | undefined>",
+          "set": "(key: string, entry: CachedEmbedding) => Promise<void>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "close": "() => Promise<void>",
+          "isConnected": "() => boolean",
+          "generateKey": "(text: string, model: string) => string",
+          "lookup": "(key: string) => Promise<CacheLookupResult>",
+          "lookupBatch": "(keys: string[]) => Promise<BatchCacheLookupResult>",
+          "store": "(key: string, result: EmbeddingResult, model: string, ttl?: number) => Promise<void>",
+          "storeBatch": "(entries: Array<{ key: string; result: EmbeddingResult; model: string; }>, ttl?: number) => Promise<void>",
+          "getStats": "() => CacheStats",
+          "resetStats": "() => void",
+          "cleanup": "(options?: CacheCleanupOptions) => Promise<CacheCleanupResult>",
+          "export": "() => Promise<CacheExportFormat>",
+          "import": "(data: CacheExportFormat, options?: CacheImportOptions) => Promise<{ imported: number; skipped: number; }>"
+        },
+        "constructors": ["(options: RedisCacheOptions) => RedisCache"],
+        "statics": {}
+      },
+      "RedisCacheOptions": {
+        "kind": "interface",
+        "members": {
+          "host?": "string",
+          "port?": "number",
+          "password?": "string",
+          "db?": "number",
+          "url?": "string",
+          "connectTimeout?": "number",
+          "commandTimeout?": "number",
+          "cluster?": "boolean",
+          "clusterNodes?": "{ host: string; port: number; }[]",
+          "sentinel?": "{ master: string; sentinels: Array<{ host: string; port: number; }>; }",
+          "defaultTTL?": "number",
+          "maxEntries?": "number",
+          "maxSizeBytes?": "number",
+          "keyPrefix?": "string",
+          "compression?": "boolean",
+          "compressionThreshold?": "number"
+        }
+      },
+      "SQLiteCache": {
+        "kind": "class",
+        "members": {
+          "backendType": "CacheBackendType",
+          "init": "() => Promise<void>",
+          "get": "(key: string) => Promise<CachedEmbedding | undefined>",
+          "set": "(key: string, entry: CachedEmbedding) => Promise<void>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "close": "() => Promise<void>",
+          "vacuum": "() => Promise<void>",
+          "removeExpired": "() => Promise<number>",
+          "generateKey": "(text: string, model: string) => string",
+          "lookup": "(key: string) => Promise<CacheLookupResult>",
+          "lookupBatch": "(keys: string[]) => Promise<BatchCacheLookupResult>",
+          "store": "(key: string, result: EmbeddingResult, model: string, ttl?: number) => Promise<void>",
+          "storeBatch": "(entries: Array<{ key: string; result: EmbeddingResult; model: string; }>, ttl?: number) => Promise<void>",
+          "getStats": "() => CacheStats",
+          "resetStats": "() => void",
+          "cleanup": "(options?: CacheCleanupOptions) => Promise<CacheCleanupResult>",
+          "export": "() => Promise<CacheExportFormat>",
+          "import": "(data: CacheExportFormat, options?: CacheImportOptions) => Promise<{ imported: number; skipped: number; }>"
+        },
+        "constructors": ["(options?: SQLiteCacheOptions) => SQLiteCache"],
+        "statics": {}
+      },
+      "SQLiteCacheOptions": {
+        "kind": "interface",
+        "members": {
+          "dbPath?": "string",
+          "inMemory?": "boolean",
+          "walMode?": "boolean",
+          "busyTimeout?": "number",
+          "autoVacuum?": "boolean",
+          "vacuumInterval?": "number",
+          "defaultTTL?": "number",
+          "maxEntries?": "number",
+          "maxSizeBytes?": "number",
+          "keyPrefix?": "string",
+          "compression?": "boolean",
+          "compressionThreshold?": "number"
+        }
+      },
+      "TierConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "type": "CacheBackendType",
+          "options": "CacheOptions",
+          "priority": "number"
+        }
+      },
+      "TieredCache": {
+        "kind": "class",
+        "members": {
+          "backendType": "CacheBackendType",
+          "init": "() => Promise<void>",
+          "get": "(key: string) => Promise<CachedEmbedding | undefined>",
+          "set": "(key: string, entry: CachedEmbedding) => Promise<void>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "close": "() => Promise<void>",
+          "lookup": "(key: string) => Promise<CacheLookupResult>",
+          "getTierStats": "() => Record<string, CacheStats>",
+          "getTier": "(name: string) => BaseCache | undefined",
+          "getTierNames": "() => string[]",
+          "getStats": "() => CacheStats",
+          "generateKey": "(text: string, model: string) => string",
+          "lookupBatch": "(keys: string[]) => Promise<BatchCacheLookupResult>",
+          "store": "(key: string, result: EmbeddingResult, model: string, ttl?: number) => Promise<void>",
+          "storeBatch": "(entries: Array<{ key: string; result: EmbeddingResult; model: string; }>, ttl?: number) => Promise<void>",
+          "resetStats": "() => void",
+          "cleanup": "(options?: CacheCleanupOptions) => Promise<CacheCleanupResult>",
+          "export": "() => Promise<CacheExportFormat>",
+          "import": "(data: CacheExportFormat, options?: CacheImportOptions) => Promise<{ imported: number; skipped: number; }>"
+        },
+        "constructors": ["(options: TieredCacheOptions) => TieredCache"],
+        "statics": {}
+      },
+      "TieredCacheOptions": {
+        "kind": "interface",
+        "members": {
+          "tiers": "TierConfig[]",
+          "writeThrough?": "boolean",
+          "promoteOnHit?": "boolean",
+          "defaultTTL?": "number",
+          "maxEntries?": "number",
+          "maxSizeBytes?": "number",
+          "keyPrefix?": "string",
+          "compression?": "boolean",
+          "compressionThreshold?": "number"
+        }
+      }
+    },
+    "./stores": {
+      "BaseStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "VectorStoreType",
+          "upsert": "(records: VectorRecord[], options?: UpsertOptions) => Promise<UpsertResult>",
+          "query": "(vector: EmbeddingVector, options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "delete": "(ids: string[], options?: DeleteOptions) => Promise<DeleteResult>",
+          "deleteAll": "(options?: DeleteOptions) => Promise<DeleteResult>",
+          "getStats": "() => Promise<StoreStats>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "namespace": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric"
+        },
+        "constructors": ["(config: StoreConfig) => BaseStore"],
+        "statics": {}
+      },
+      "ChromaStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "VectorStoreType",
+          "init": "() => Promise<void>",
+          "upsert": "(records: VectorRecord[], _options?: UpsertOptions) => Promise<UpsertResult>",
+          "query": "(vector: EmbeddingVector, options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "delete": "(ids: string[], _options?: DeleteOptions) => Promise<DeleteResult>",
+          "deleteAll": "(_options?: DeleteOptions) => Promise<DeleteResult>",
+          "getStats": "() => Promise<StoreStats>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "namespace": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric"
+        },
+        "constructors": ["(config: ChromaStoreConfig) => ChromaStore"],
+        "statics": {}
+      },
+      "ChromaStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"chroma\"",
+          "url?": "string",
+          "collectionName": "string",
+          "auth?": "{ token?: string; credentials?: string; }",
+          "tenant?": "string",
+          "database?": "string",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "CollectionInfo": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "vectorCount": "number",
+          "dimensions": "number",
+          "metric": "DistanceMetric",
+          "createdAt?": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "createChromaStore": {
+        "kind": "function",
+        "signature": "(config: ChromaStoreConfig) => ChromaStore"
+      },
+      "createMemoryStore": {
+        "kind": "function",
+        "signature": "(config?: MemoryStoreConfig) => MemoryStore"
+      },
+      "createMilvusStore": {
+        "kind": "function",
+        "signature": "(config: MilvusStoreOptions) => MilvusStore"
+      },
+      "createPgVectorStore": {
+        "kind": "function",
+        "signature": "(config: PgVectorStoreOptions) => PgVectorStore"
+      },
+      "createPineconeStore": {
+        "kind": "function",
+        "signature": "(config: PineconeStoreConfig) => PineconeStore"
+      },
+      "createQdrantStore": {
+        "kind": "function",
+        "signature": "(config: QdrantStoreConfig) => QdrantStore"
+      },
+      "createStore": {
+        "kind": "function",
+        "signature": "(type: VectorStoreType, config: StoreConfig) => BaseStore"
+      },
+      "createWeaviateStore": {
+        "kind": "function",
+        "signature": "(config: WeaviateStoreOptions) => WeaviateStore"
+      },
+      "DeleteOptions": {
+        "kind": "interface",
+        "members": {
+          "namespace?": "string",
+          "deleteAll?": "boolean",
+          "filter?": "Record<string, unknown>"
+        }
+      },
+      "DeleteResult": {
+        "kind": "interface",
+        "members": {
+          "deletedCount": "number",
+          "countExact": "boolean",
+          "requestedCount?": "number",
+          "durationMs": "number"
+        }
+      },
+      "DistanceMetric": {
+        "kind": "type",
+        "signature": "\"cosine\" | \"euclidean\" | \"dot_product\" | \"manhattan\""
+      },
+      "IndexInfo": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric",
+          "vectorCount": "number",
+          "indexType?": "string",
+          "createdAt?": "number",
+          "status": "\"ready\" | \"initializing\" | \"scaling\" | \"error\""
+        }
+      },
+      "MemoryStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "VectorStoreType",
+          "upsert": "(records: VectorRecord[], options?: UpsertOptions) => Promise<UpsertResult>",
+          "query": "(vector: EmbeddingVector, options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "delete": "(ids: string[], options?: DeleteOptions) => Promise<DeleteResult>",
+          "deleteAll": "(options?: DeleteOptions) => Promise<DeleteResult>",
+          "getStats": "() => Promise<StoreStats>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "persist": "() => Promise<void>",
+          "load": "() => Promise<void>",
+          "getAll": "() => VectorRecord[]",
+          "getById": "(id: string) => VectorRecord | undefined",
+          "namespace": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric"
+        },
+        "constructors": ["(config?: MemoryStoreConfig) => MemoryStore"],
+        "statics": {}
+      },
+      "MemoryStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"memory\"",
+          "maxVectors?": "number",
+          "persistPath?": "string",
+          "persistInterval?": "number",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "MilvusBackend": {
+        "kind": "interface",
+        "members": {
+          "ensureCollection": "(collection: string, dimensions: number, metric: string) => Promise<void>",
+          "upsert": "(collection: string, rows: Array<{ id: string; vector: number[]; text: string; metadata: Record<string, unknown>; }>) => Promise<void>",
+          "search": "(collection: string, vector: number[], limit: number, filter?: string) => Promise<Array<{ id: string; score: number; text: string; metadata: Record<string, unknown>; }>>",
+          "deleteByIds": "(collection: string, ids: string[]) => Promise<number>",
+          "deleteAll": "(collection: string) => Promise<number>",
+          "count": "(collection: string) => Promise<number>",
+          "ping": "() => Promise<void>"
+        }
+      },
+      "MilvusSdkBackend": {
+        "kind": "class",
+        "members": {
+          "ensureCollection": "(collection: string, dimensions: number, metric: string) => Promise<void>",
+          "upsert": "(collection: string, rows: Array<{ id: string; vector: number[]; text: string; metadata: Record<string, unknown>; }>) => Promise<void>",
+          "search": "(collection: string, vector: number[], limit: number, filter?: string) => Promise<Array<{ id: string; score: number; text: string; metadata: Record<string, unknown>; }>>",
+          "deleteByIds": "(collection: string, ids: string[]) => Promise<number>",
+          "deleteAll": "(collection: string) => Promise<number>",
+          "count": "(collection: string) => Promise<number>",
+          "ping": "() => Promise<void>"
+        },
+        "constructors": ["(client: MilvusSdkClient) => MilvusSdkBackend"],
+        "statics": {}
+      },
+      "MilvusStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "VectorStoreType",
+          "init": "() => Promise<void>",
+          "upsert": "(records: VectorRecord[], options?: UpsertOptions) => Promise<UpsertResult>",
+          "query": "(vector: EmbeddingVector, options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "delete": "(ids: string[], _options?: DeleteOptions) => Promise<DeleteResult>",
+          "deleteAll": "(_options?: DeleteOptions) => Promise<DeleteResult>",
+          "getStats": "() => Promise<StoreStats>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "namespace": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric"
+        },
+        "constructors": ["(config: MilvusStoreOptions) => MilvusStore"],
+        "statics": {}
+      },
+      "MilvusStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"milvus\"",
+          "url": "string",
+          "username?": "string",
+          "password?": "string",
+          "collectionName": "string",
+          "indexType?": "\"IVF_FLAT\" | \"IVF_SQ8\" | \"IVF_PQ\" | \"HNSW\" | \"ANNOY\"",
+          "indexParams?": "Record<string, unknown>",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "MilvusStoreOptions": {
+        "kind": "interface",
+        "members": {
+          "backend?": "MilvusBackend",
+          "type": "\"milvus\"",
+          "url": "string",
+          "username?": "string",
+          "password?": "string",
+          "collectionName": "string",
+          "indexType?": "\"IVF_FLAT\" | \"IVF_SQ8\" | \"IVF_PQ\" | \"HNSW\" | \"ANNOY\"",
+          "indexParams?": "Record<string, unknown>",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "PgPoolLike": {
+        "kind": "interface",
+        "members": {
+          "query": "(text: string, params?: unknown[]) => Promise<{ rows: Array<Record<string, unknown>>; rowCount: number | null; }>",
+          "end": "() => Promise<void>"
+        }
+      },
+      "PgVectorStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "VectorStoreType",
+          "init": "() => Promise<void>",
+          "upsert": "(records: VectorRecord[], options?: UpsertOptions) => Promise<UpsertResult>",
+          "query": "(vector: EmbeddingVector, options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "delete": "(ids: string[], _options?: DeleteOptions) => Promise<DeleteResult>",
+          "deleteAll": "(_options?: DeleteOptions) => Promise<DeleteResult>",
+          "getStats": "() => Promise<StoreStats>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "namespace": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric"
+        },
+        "constructors": ["(config: PgVectorStoreOptions) => PgVectorStore"],
+        "statics": {}
+      },
+      "PgVectorStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"pgvector\"",
+          "connectionString?": "string",
+          "host?": "string",
+          "port?": "number",
+          "database?": "string",
+          "user?": "string",
+          "password?": "string",
+          "tableName": "string",
+          "vectorColumn?": "string",
+          "contentColumn?": "string",
+          "metadataColumn?": "string",
+          "indexType?": "\"ivfflat\" | \"hnsw\"",
+          "indexParams?": "{ lists?: number; m?: number; efConstruction?: number; }",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "PgVectorStoreOptions": {
+        "kind": "interface",
+        "members": {
+          "pool?": "PgPoolLike",
+          "type": "\"pgvector\"",
+          "connectionString?": "string",
+          "host?": "string",
+          "port?": "number",
+          "database?": "string",
+          "user?": "string",
+          "password?": "string",
+          "tableName": "string",
+          "vectorColumn?": "string",
+          "contentColumn?": "string",
+          "metadataColumn?": "string",
+          "indexType?": "\"ivfflat\" | \"hnsw\"",
+          "indexParams?": "{ lists?: number; m?: number; efConstruction?: number; }",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "PineconeStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "VectorStoreType",
+          "init": "() => Promise<void>",
+          "upsert": "(records: VectorRecord[], options?: UpsertOptions) => Promise<UpsertResult>",
+          "query": "(vector: EmbeddingVector, options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "delete": "(ids: string[], options?: DeleteOptions) => Promise<DeleteResult>",
+          "deleteAll": "(options?: DeleteOptions) => Promise<DeleteResult>",
+          "getStats": "() => Promise<StoreStats>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "namespace": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric"
+        },
+        "constructors": ["(config: PineconeStoreConfig) => PineconeStore"],
+        "statics": {}
+      },
+      "PineconeStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"pinecone\"",
+          "apiKey": "string",
+          "environment?": "string",
+          "indexName": "string",
+          "podType?": "string",
+          "replicas?": "number",
+          "metric?": "DistanceMetric",
+          "namespace?": "string",
+          "dimensions?": "number"
+        }
+      },
+      "QdrantStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "VectorStoreType",
+          "init": "() => Promise<void>",
+          "upsert": "(records: VectorRecord[], options?: UpsertOptions) => Promise<UpsertResult>",
+          "query": "(vector: EmbeddingVector, options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "delete": "(ids: string[], _options?: DeleteOptions) => Promise<DeleteResult>",
+          "deleteAll": "(_options?: DeleteOptions) => Promise<DeleteResult>",
+          "getStats": "() => Promise<StoreStats>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "namespace": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric"
+        },
+        "constructors": ["(config: QdrantStoreConfig) => QdrantStore"],
+        "statics": {}
+      },
+      "QdrantStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"qdrant\"",
+          "url": "string",
+          "apiKey?": "string",
+          "collectionName": "string",
+          "vectorConfig?": "QdrantVectorConfig",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "StoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "VectorStoreType",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "StoredVector": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "namespace?": "string",
+          "dimensions": "number",
+          "hasText": "boolean",
+          "metadataKeys": "string[]",
+          "createdAt?": "number",
+          "updatedAt?": "number"
+        }
+      },
+      "StoreFactoryOptions": {
+        "kind": "interface",
+        "members": {
+          "defaultType?": "VectorStoreType",
+          "stores?": "Record<VectorStoreType, StoreConfig>"
+        }
+      },
+      "StoreHealth": {
+        "kind": "interface",
+        "members": {
+          "healthy": "boolean",
+          "latencyMs": "number",
+          "error?": "string",
+          "lastCheck": "number"
+        }
+      },
+      "StoreQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "includeVectors?": "boolean",
+          "includeText?": "boolean",
+          "scoreThreshold?": "number",
+          "topK?": "number",
+          "minScore?": "number",
+          "filter?": "Record<string, unknown>",
+          "includeMetadata?": "boolean",
+          "namespace?": "string"
+        }
+      },
+      "StoreQueryResult": {
+        "kind": "interface",
+        "members": {
+          "matches": "SearchResult[]",
+          "namespace?": "string",
+          "durationMs": "number"
+        }
+      },
+      "StoreStats": {
+        "kind": "interface",
+        "members": {
+          "type": "VectorStoreType",
+          "vectorCount": "number",
+          "namespaceCount": "number",
+          "indexSizeBytes?": "number",
+          "dimensions": "number",
+          "metric": "DistanceMetric",
+          "lastUpdated?": "number"
+        }
+      },
+      "UpsertOptions": {
+        "kind": "interface",
+        "members": {
+          "namespace?": "string",
+          "batchSize?": "number",
+          "onProgress?": "(progress: { completed: number; total: number; }) => void"
+        }
+      },
+      "UpsertResult": {
+        "kind": "interface",
+        "members": {
+          "upsertedIds": "string[]",
+          "upsertedCount": "number",
+          "errors": "{ id: string; error: string; }[]",
+          "durationMs": "number"
+        }
+      },
+      "VectorRecord": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "vector": "EmbeddingVector",
+          "text?": "string",
+          "metadata?": "ChunkMetadata"
+        }
+      },
+      "VectorStoreType": {
+        "kind": "type",
+        "signature": "\"pinecone\" | \"weaviate\" | \"chroma\" | \"qdrant\" | \"milvus\" | \"pgvector\" | \"memory\" | \"custom\""
+      },
+      "WeaviateBackend": {
+        "kind": "interface",
+        "members": {
+          "ensureClass": "(className: string, dimensions?: number) => Promise<void>",
+          "upsert": "(className: string, objects: Array<{ id: string; vector: number[]; properties: Record<string, unknown>; }>) => Promise<void>",
+          "nearVector": "(className: string, vector: number[], limit: number, filter?: Record<string, unknown>) => Promise<Array<{ id: string; score: number; properties: Record<string, unknown>; }>>",
+          "deleteByIds": "(className: string, ids: string[]) => Promise<number>",
+          "deleteAll": "(className: string) => Promise<number>",
+          "count": "(className: string) => Promise<number>",
+          "ping": "() => Promise<void>"
+        }
+      },
+      "WeaviateSdkBackend": {
+        "kind": "class",
+        "members": {
+          "ensureClass": "(className: string, _dimensions?: number) => Promise<void>",
+          "upsert": "(className: string, objects: Array<{ id: string; vector: number[]; properties: Record<string, unknown>; }>) => Promise<void>",
+          "nearVector": "(className: string, vector: number[], limit: number, filter?: Record<string, unknown>) => Promise<Array<{ id: string; score: number; properties: Record<string, unknown>; }>>",
+          "deleteByIds": "(className: string, ids: string[]) => Promise<number>",
+          "deleteAll": "(className: string) => Promise<number>",
+          "count": "(className: string) => Promise<number>",
+          "ping": "() => Promise<void>"
+        },
+        "constructors": ["(client: WeaviateSdkClient) => WeaviateSdkBackend"],
+        "statics": {}
+      },
+      "WeaviateStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "VectorStoreType",
+          "init": "() => Promise<void>",
+          "upsert": "(records: VectorRecord[], options?: UpsertOptions) => Promise<UpsertResult>",
+          "query": "(vector: EmbeddingVector, options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "delete": "(ids: string[], _options?: DeleteOptions) => Promise<DeleteResult>",
+          "deleteAll": "(_options?: DeleteOptions) => Promise<DeleteResult>",
+          "getStats": "() => Promise<StoreStats>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "namespace": "string",
+          "dimensions": "number",
+          "metric": "DistanceMetric"
+        },
+        "constructors": ["(config: WeaviateStoreOptions) => WeaviateStore"],
+        "statics": {}
+      },
+      "WeaviateStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"weaviate\"",
+          "url": "string",
+          "apiKey?": "string",
+          "className": "string",
+          "schema?": "WeaviateSchema",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      },
+      "WeaviateStoreOptions": {
+        "kind": "interface",
+        "members": {
+          "backend?": "WeaviateBackend",
+          "type": "\"weaviate\"",
+          "url": "string",
+          "apiKey?": "string",
+          "className": "string",
+          "schema?": "WeaviateSchema",
+          "namespace?": "string",
+          "dimensions?": "number",
+          "metric?": "DistanceMetric"
+        }
+      }
+    },
+    "./providers": {
+      "BaseProvider": {
+        "kind": "class",
+        "members": {
+          "embed": "(text: string, options?: EmbeddingOptions) => Promise<EmbeddingResult>",
+          "embedBatch": "(texts: string[], options?: BatchEmbeddingOptions) => Promise<BatchEmbeddingResult>",
+          "getMetrics": "() => ProviderMetrics",
+          "getHealth": "() => ProviderHealth",
+          "checkHealth": "() => Promise<ProviderHealth>",
+          "resetMetrics": "() => void",
+          "info": "EmbeddingModelInfo",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "name": "string",
+          "provider": "string",
+          "countTokens": "(text: string) => number",
+          "exceedsMaxTokens": "(text: string) => boolean",
+          "truncateToMaxTokens": "(text: string) => string"
+        },
+        "constructors": ["(config: ProviderConfig) => BaseProvider"],
+        "statics": {
+          "cosineSimilarity": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "euclideanDistance": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "dotProduct": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "normalize": "(vector: EmbeddingVector) => EmbeddingVector",
+          "average": "(vectors: EmbeddingVector[]) => EmbeddingVector",
+          "weightedAverage": "(vectors: EmbeddingVector[], weights: number[]) => EmbeddingVector"
+        }
+      },
+      "CohereProvider": {
+        "kind": "class",
+        "members": {
+          "info": "EmbeddingModelInfo",
+          "setInputType": "(inputType: CohereProviderConfig[\"inputType\"]) => CohereProvider",
+          "countTokens": "(text: string) => number",
+          "embed": "(text: string, options?: EmbeddingOptions) => Promise<EmbeddingResult>",
+          "embedBatch": "(texts: string[], options?: BatchEmbeddingOptions) => Promise<BatchEmbeddingResult>",
+          "getMetrics": "() => ProviderMetrics",
+          "getHealth": "() => ProviderHealth",
+          "checkHealth": "() => Promise<ProviderHealth>",
+          "resetMetrics": "() => void",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "name": "string",
+          "provider": "string",
+          "exceedsMaxTokens": "(text: string) => boolean",
+          "truncateToMaxTokens": "(text: string) => string"
+        },
+        "constructors": ["(config: CohereProviderConfig) => CohereProvider"],
+        "statics": {
+          "cosineSimilarity": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "euclideanDistance": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "dotProduct": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "normalize": "(vector: EmbeddingVector) => EmbeddingVector",
+          "average": "(vectors: EmbeddingVector[]) => EmbeddingVector",
+          "weightedAverage": "(vectors: EmbeddingVector[], weights: number[]) => EmbeddingVector"
+        }
+      },
+      "CohereProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"cohere\"",
+          "model?": "string",
+          "inputType?": "\"search_document\" | \"search_query\" | \"classification\" | \"clustering\"",
+          "truncate?": "\"NONE\" | \"START\" | \"END\"",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "createCohereProvider": {
+        "kind": "function",
+        "signature": "(config: CohereProviderConfig) => CohereProvider"
+      },
+      "createHuggingFaceProvider": {
+        "kind": "function",
+        "signature": "(config: HuggingFaceProviderConfig) => HuggingFaceProvider"
+      },
+      "createLocalProvider": {
+        "kind": "function",
+        "signature": "(config: LocalProviderOptions) => LocalProvider"
+      },
+      "createMockProvider": {
+        "kind": "function",
+        "signature": "(config: { dimensions: number; name?: string; delay?: number; }) => LocalProvider"
+      },
+      "createOpenAIProvider": {
+        "kind": "function",
+        "signature": "(config: OpenAIProviderConfig) => OpenAIProvider"
+      },
+      "createRandomProvider": {
+        "kind": "function",
+        "signature": "(config: { dimensions: number; name?: string; }) => LocalProvider"
+      },
+      "createVoyageProvider": {
+        "kind": "function",
+        "signature": "(config: VoyageProviderConfig) => VoyageProvider"
+      },
+      "EmbeddingProviderType": {
+        "kind": "type",
+        "signature": "\"cohere\" | \"openai\" | \"voyage\" | \"local\" | \"huggingface\" | \"anthropic\" | \"google\" | \"custom\""
+      },
+      "HuggingFaceProvider": {
+        "kind": "class",
+        "members": {
+          "info": "EmbeddingModelInfo",
+          "countTokens": "(text: string) => number",
+          "embed": "(text: string, options?: EmbeddingOptions) => Promise<EmbeddingResult>",
+          "embedBatch": "(texts: string[], options?: BatchEmbeddingOptions) => Promise<BatchEmbeddingResult>",
+          "getMetrics": "() => ProviderMetrics",
+          "getHealth": "() => ProviderHealth",
+          "checkHealth": "() => Promise<ProviderHealth>",
+          "resetMetrics": "() => void",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "name": "string",
+          "provider": "string",
+          "exceedsMaxTokens": "(text: string) => boolean",
+          "truncateToMaxTokens": "(text: string) => string"
+        },
+        "constructors": [
+          "(config: HuggingFaceProviderConfig) => HuggingFaceProvider"
+        ],
+        "statics": {
+          "cosineSimilarity": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "euclideanDistance": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "dotProduct": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "normalize": "(vector: EmbeddingVector) => EmbeddingVector",
+          "average": "(vectors: EmbeddingVector[]) => EmbeddingVector",
+          "weightedAverage": "(vectors: EmbeddingVector[], weights: number[]) => EmbeddingVector"
+        }
+      },
+      "HuggingFaceProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"huggingface\"",
+          "model?": "string",
+          "useInferenceApi?": "boolean",
+          "waitForModel?": "boolean",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "LocalEmbeddingFn": {
+        "kind": "type",
+        "signature": "(texts: string[], options?: Record<string, unknown>) => Promise<number[][]>"
+      },
+      "LocalProvider": {
+        "kind": "class",
+        "members": {
+          "info": "EmbeddingModelInfo",
+          "setEmbedFunction": "(fn: LocalEmbeddingFn) => LocalProvider",
+          "countTokens": "(text: string) => number",
+          "embed": "(text: string, options?: EmbeddingOptions) => Promise<EmbeddingResult>",
+          "embedBatch": "(texts: string[], options?: BatchEmbeddingOptions) => Promise<BatchEmbeddingResult>",
+          "getMetrics": "() => ProviderMetrics",
+          "getHealth": "() => ProviderHealth",
+          "checkHealth": "() => Promise<ProviderHealth>",
+          "resetMetrics": "() => void",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "name": "string",
+          "provider": "string",
+          "exceedsMaxTokens": "(text: string) => boolean",
+          "truncateToMaxTokens": "(text: string) => string"
+        },
+        "constructors": ["(config: LocalProviderOptions) => LocalProvider"],
+        "statics": {
+          "cosineSimilarity": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "euclideanDistance": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "dotProduct": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "normalize": "(vector: EmbeddingVector) => EmbeddingVector",
+          "average": "(vectors: EmbeddingVector[]) => EmbeddingVector",
+          "weightedAverage": "(vectors: EmbeddingVector[], weights: number[]) => EmbeddingVector"
+        }
+      },
+      "LocalProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"local\"",
+          "modelPath?": "string",
+          "modelType?": "\"onnx\" | \"transformers\" | \"sentence-transformers\"",
+          "device?": "\"cpu\" | \"cuda\" | \"mps\"",
+          "batchSize?": "number",
+          "normalize?": "boolean",
+          "pooling?": "\"mean\" | \"cls\" | \"max\"",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "model?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "LocalProviderOptions": {
+        "kind": "interface",
+        "members": {
+          "embedFn?": "LocalEmbeddingFn",
+          "dimensions": "number",
+          "name?": "string",
+          "maxTokens?": "number",
+          "maxBatchSize?": "number",
+          "type": "\"local\"",
+          "modelPath?": "string",
+          "modelType?": "\"onnx\" | \"transformers\" | \"sentence-transformers\"",
+          "device?": "\"cpu\" | \"cuda\" | \"mps\"",
+          "batchSize?": "number",
+          "normalize?": "boolean",
+          "pooling?": "\"mean\" | \"cls\" | \"max\"",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "model?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "OpenAIProvider": {
+        "kind": "class",
+        "members": {
+          "info": "EmbeddingModelInfo",
+          "countTokens": "(text: string) => number",
+          "embed": "(text: string, options?: EmbeddingOptions) => Promise<EmbeddingResult>",
+          "embedBatch": "(texts: string[], options?: BatchEmbeddingOptions) => Promise<BatchEmbeddingResult>",
+          "getMetrics": "() => ProviderMetrics",
+          "getHealth": "() => ProviderHealth",
+          "checkHealth": "() => Promise<ProviderHealth>",
+          "resetMetrics": "() => void",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "name": "string",
+          "provider": "string",
+          "exceedsMaxTokens": "(text: string) => boolean",
+          "truncateToMaxTokens": "(text: string) => string"
+        },
+        "constructors": ["(config: OpenAIProviderConfig) => OpenAIProvider"],
+        "statics": {
+          "cosineSimilarity": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "euclideanDistance": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "dotProduct": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "normalize": "(vector: EmbeddingVector) => EmbeddingVector",
+          "average": "(vectors: EmbeddingVector[]) => EmbeddingVector",
+          "weightedAverage": "(vectors: EmbeddingVector[], weights: number[]) => EmbeddingVector"
+        }
+      },
+      "OpenAIProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"openai\"",
+          "organization?": "string",
+          "apiVersion?": "string",
+          "model?": "string",
+          "encodingFormat?": "\"float\" | \"base64\"",
+          "dimensions?": "number",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "ProviderCapabilities": {
+        "kind": "interface",
+        "members": {
+          "batch": "boolean",
+          "maxBatchSize": "number",
+          "streaming": "boolean",
+          "customDimensions": "boolean",
+          "inputTypes": "string[]",
+          "models": "string[]"
+        }
+      },
+      "ProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "EmbeddingProviderType",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "model?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "ProviderHealth": {
+        "kind": "interface",
+        "members": {
+          "healthy": "boolean",
+          "latencyMs": "number",
+          "lastCheck": "number",
+          "error?": "string",
+          "rateLimit?": "RateLimitInfo"
+        }
+      },
+      "ProviderMetrics": {
+        "kind": "interface",
+        "members": {
+          "provider": "EmbeddingProviderType",
+          "totalRequests": "number",
+          "successfulRequests": "number",
+          "failedRequests": "number",
+          "totalTokens": "number",
+          "avgLatencyMs": "number",
+          "p50LatencyMs": "number",
+          "p95LatencyMs": "number",
+          "p99LatencyMs": "number",
+          "errorRate": "number",
+          "rateLimitHits": "number",
+          "estimatedCostUSD": "number"
+        }
+      },
+      "VoyageProvider": {
+        "kind": "class",
+        "members": {
+          "info": "EmbeddingModelInfo",
+          "setInputType": "(inputType: VoyageProviderConfig[\"inputType\"]) => VoyageProvider",
+          "countTokens": "(text: string) => number",
+          "embed": "(text: string, options?: EmbeddingOptions) => Promise<EmbeddingResult>",
+          "embedBatch": "(texts: string[], options?: BatchEmbeddingOptions) => Promise<BatchEmbeddingResult>",
+          "getMetrics": "() => ProviderMetrics",
+          "getHealth": "() => ProviderHealth",
+          "checkHealth": "() => Promise<ProviderHealth>",
+          "resetMetrics": "() => void",
+          "dimensions": "number",
+          "maxTokens": "number",
+          "maxBatchSize": "number",
+          "name": "string",
+          "provider": "string",
+          "exceedsMaxTokens": "(text: string) => boolean",
+          "truncateToMaxTokens": "(text: string) => string"
+        },
+        "constructors": ["(config: VoyageProviderConfig) => VoyageProvider"],
+        "statics": {
+          "cosineSimilarity": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "euclideanDistance": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "dotProduct": "(a: EmbeddingVector, b: EmbeddingVector) => number",
+          "normalize": "(vector: EmbeddingVector) => EmbeddingVector",
+          "average": "(vectors: EmbeddingVector[]) => EmbeddingVector",
+          "weightedAverage": "(vectors: EmbeddingVector[], weights: number[]) => EmbeddingVector"
+        }
+      },
+      "VoyageProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"voyage\"",
+          "model?": "string",
+          "inputType?": "\"document\" | \"query\"",
+          "truncation?": "boolean",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "timeout?": "number",
+          "maxRetries?": "number",
+          "retryDelay?": "number",
+          "headers?": "Record<string, string>",
+          "options?": "Record<string, unknown>"
+        }
+      }
+    }
+  }
+}

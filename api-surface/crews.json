@@ -1,0 +1,2793 @@
+{
+  "package": "@lov3kaizen/agentsea-crews",
+  "entries": {
+    ".": {
+      "AgentCapabilities": {
+        "kind": "class",
+        "members": {},
+        "constructors": ["() => AgentCapabilities"],
+        "statics": {
+          "match": "(required: Capability[], available: Capability[]) => CapabilityMatch",
+          "score": "(capability: Capability, task: TaskConfig) => number",
+          "calculateAgentScore": "(agent: CapableAgent, task: TaskConfig) => number",
+          "rank": "(agents: CapableAgent[], task: TaskConfig) => RankedAgent[]",
+          "findBestMatch": "(agents: CapableAgent[], task: TaskConfig) => RankedAgent | undefined",
+          "findCapableAgents": "(agents: CapableAgent[], task: TaskConfig) => RankedAgent[]",
+          "canAnyHandle": "(agents: CapableAgent[], task: TaskConfig) => boolean",
+          "calculateOverlap": "(agent1: CapableAgent, agent2: CapableAgent) => number",
+          "getAllCapabilities": "(agents: CapableAgent[]) => Capability[]",
+          "getUniqueCapabilities": "(agents: CapableAgent[]) => Map<string, Capability[]>"
+        }
+      },
+      "AgentErrorEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"agent:error\"",
+          "agentName": "string",
+          "taskId?": "string",
+          "error": "string",
+          "recoverable": "boolean",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "AgentExecutionResult": {
+        "kind": "interface",
+        "members": {
+          "output": "string",
+          "tokensUsed": "number",
+          "latencyMs": "number",
+          "iterations": "number",
+          "toolCalls?": "{ tool: string; input: unknown; result: unknown; }[]"
+        }
+      },
+      "AgentInspection": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "role": "string",
+          "status": "\"idle\" | \"busy\" | \"paused\"",
+          "currentTask?": "string",
+          "lastThought?": "string",
+          "lastToolCall?": "{ tool: string; input: unknown; output?: unknown; }",
+          "memory": "Map<string, unknown>"
+        }
+      },
+      "AgentMetrics": {
+        "kind": "interface",
+        "members": {
+          "tasksAssigned": "number",
+          "tasksCompleted": "number",
+          "tasksFailed": "number",
+          "tokensUsed": "number",
+          "averageLatencyMs": "number"
+        }
+      },
+      "AgentRegistry": {
+        "kind": "class",
+        "members": {
+          "register": "(agent: T, metadata?: Record<string, unknown>) => void",
+          "registerMany": "(agents: T[]) => void",
+          "unregister": "(name: string) => boolean",
+          "has": "(name: string) => boolean",
+          "get": "(name: string) => T | undefined",
+          "getEntry": "(name: string) => RegisteredAgent<T> | undefined",
+          "getAll": "() => T[]",
+          "getAllEntries": "() => RegisteredAgent<T>[]",
+          "getNames": "() => string[]",
+          "size": "number",
+          "getStatus": "(name: string) => AgentStatus | undefined",
+          "setStatus": "(name: string, status: AgentStatus) => void",
+          "markBusy": "(name: string, taskId: string) => void",
+          "markAvailable": "(name: string) => void",
+          "recordTaskCompletion": "(name: string, success: boolean) => void",
+          "findByCapability": "(capabilityName: string) => T[]",
+          "findByRole": "(roleName: string) => T[]",
+          "findBestMatch": "(task: TaskConfig) => T | undefined",
+          "rankForTask": "(task: TaskConfig) => RankedAgent[]",
+          "findCapableAgents": "(task: TaskConfig) => T[]",
+          "getAvailable": "() => T[]",
+          "getBusy": "() => T[]",
+          "getByStatus": "(status: AgentStatus) => T[]",
+          "getAvailableCount": "() => number",
+          "hasAvailable": "() => boolean",
+          "getStats": "() => RegistryStats",
+          "getAgentStats": "(name: string) => AgentStats | undefined",
+          "forEach": "(callback: (agent: T, name: string) => void) => void",
+          "clear": "() => void",
+          "resetAllStatuses": "() => void",
+          "__@iterator": "() => Iterator<T>"
+        },
+        "constructors": [
+          "<T extends CapableAgent = CapableAgent>(config?: AgentRegistryConfig) => AgentRegistry<T>"
+        ],
+        "statics": {}
+      },
+      "AgentRegistryConfig": {
+        "kind": "interface",
+        "members": {
+          "allowDuplicates?": "boolean",
+          "trackStats?": "boolean"
+        }
+      },
+      "AgentResponse": {
+        "kind": "interface",
+        "members": {
+          "agentName": "string",
+          "content": "string",
+          "confidence": "number",
+          "reasoning?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "AgentResponseEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"agent:response\"",
+          "agentName": "string",
+          "taskId": "string",
+          "response": "string",
+          "tokensUsed": "number",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "AgentStatus": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "role": "string",
+          "status": "\"idle\" | \"busy\" | \"error\"",
+          "currentTask?": "string",
+          "tasksCompleted": "number",
+          "tasksFailed": "number",
+          "tokensUsed": "number",
+          "lastActivity?": "Date"
+        }
+      },
+      "AgentThinkingEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"agent:thinking\"",
+          "agentName": "string",
+          "taskId": "string",
+          "thought": "string",
+          "iteration": "number",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "AgentToolResultEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"agent:tool_result\"",
+          "agentName": "string",
+          "taskId": "string",
+          "toolName": "string",
+          "result": "unknown",
+          "durationMs": "number",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "AgentToolUseEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"agent:tool_use\"",
+          "agentName": "string",
+          "taskId": "string",
+          "toolName": "string",
+          "toolInput": "unknown",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "AuctionStartedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"auction:started\"",
+          "taskId": "string",
+          "description": "string",
+          "participants": "string[]",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "AuctionStrategy": {
+        "kind": "class",
+        "members": {
+          "name": "\"auction\"",
+          "selectAgent": "(task: TaskConfig, agents: CrewAgent[], context: ExecutionContext) => Promise<DelegationResult>",
+          "runMultiRoundAuction": "(task: TaskConfig, agents: CrewAgent[], rounds?: number) => Promise<TaskBid[]>",
+          "assignTasks": "(tasks: TaskConfig[], agents: CrewAgent[], context: ExecutionContext) => Promise<Map<string, string>>",
+          "reset": "() => void"
+        },
+        "constructors": ["(config?: AuctionConfig) => AuctionStrategy"],
+        "statics": {}
+      },
+      "BaseDelegationStrategy": {
+        "kind": "class",
+        "members": {
+          "name": "DelegationStrategyType",
+          "selectAgent": "(task: TaskConfig, agents: CrewAgent[], context: ExecutionContext) => Promise<DelegationResult>",
+          "assignTasks": "(tasks: TaskConfig[], agents: CrewAgent[], context: ExecutionContext) => Promise<Map<string, string>>",
+          "reset": "() => void"
+        },
+        "constructors": ["() => BaseDelegationStrategy"],
+        "statics": {}
+      },
+      "BaseEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "string",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "BatchResult": {
+        "kind": "interface",
+        "members": {
+          "results": "ParallelTaskResult[]",
+          "totalTimeMs": "number",
+          "successCount": "number",
+          "failureCount": "number",
+          "allSuccessful": "boolean"
+        }
+      },
+      "BestMatchStrategy": {
+        "kind": "class",
+        "members": {
+          "name": "\"best-match\"",
+          "selectAgent": "(task: TaskConfig, agents: CrewAgent[], _context: ExecutionContext) => Promise<DelegationResult>",
+          "findCapableAgents": "(task: TaskConfig, agents: CrewAgent[]) => CrewAgent[]",
+          "assignTasks": "(tasks: TaskConfig[], agents: CrewAgent[], context: ExecutionContext) => Promise<Map<string, string>>",
+          "reset": "() => void"
+        },
+        "constructors": ["(config?: BestMatchConfig) => BestMatchStrategy"],
+        "statics": {}
+      },
+      "BranchBuilder": {
+        "kind": "class",
+        "members": {
+          "then": "(builder: (b: WorkflowBuilder) => WorkflowBuilder) => BranchBuilder",
+          "otherwise": "(builder: (b: WorkflowBuilder) => WorkflowBuilder) => BranchBuilder",
+          "endBranch": "() => WorkflowBuilder"
+        },
+        "constructors": [
+          "(parent: WorkflowBuilder, condition: ConditionFn) => BranchBuilder"
+        ],
+        "statics": {}
+      },
+      "Breakpoint": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "BreakpointType",
+          "condition?": "(event: CrewEvent, context: DebugContext) => boolean",
+          "enabled": "boolean",
+          "hitCount": "number"
+        }
+      },
+      "BreakpointType": {
+        "kind": "type",
+        "signature": "\"agent:thinking\" | \"task:assigned\" | \"task:started\" | \"task:completed\" | \"task:failed\" | \"delegation:decision\" | \"custom\""
+      },
+      "Capability": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "proficiency": "ProficiencyLevel",
+          "tools?": "string[]",
+          "keywords?": "string[]"
+        }
+      },
+      "CapabilityMatch": {
+        "kind": "interface",
+        "members": {
+          "matched": "Capability[]",
+          "missing": "Capability[]",
+          "score": "number",
+          "canExecute": "boolean"
+        }
+      },
+      "CapableAgent": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "capabilities": "Capability[]",
+          "isBusy?": "boolean",
+          "executeTask?": "(task: TaskConfig) => Promise<TaskResult>",
+          "getStats?": "() => { name: string; role?: string; tasksCompleted: number; tasksFailed: number; totalTokensUsed: number; successRate?: number; isBusy?: boolean; currentTask?: string; }"
+        }
+      },
+      "CheckpointConfig": {
+        "kind": "interface",
+        "members": {
+          "enabled": "boolean",
+          "afterEveryStep?": "boolean",
+          "atSteps?": "string[]",
+          "storage?": "\"memory\" | \"file\" | \"redis\"",
+          "ttlMs?": "number",
+          "interval?": "number | \"after-step\""
+        }
+      },
+      "CheckpointManager": {
+        "kind": "class",
+        "members": {
+          "save": "(workflowId: string, state: WorkflowState) => Promise<WorkflowCheckpoint>",
+          "load": "(checkpointId: string) => Promise<WorkflowCheckpoint | null>",
+          "loadLatest": "(workflowId: string) => Promise<WorkflowCheckpoint | null>",
+          "delete": "(checkpointId: string) => Promise<void>",
+          "deleteAll": "(workflowId: string) => Promise<void>",
+          "list": "(workflowId: string) => Promise<WorkflowCheckpoint[]>",
+          "enableAutoCheckpoint": "(workflowId: string, getState: () => WorkflowState) => void",
+          "disableAutoCheckpoint": "() => void",
+          "onStepComplete": "(workflowId: string, state: WorkflowState) => Promise<void>",
+          "restore": "(checkpointId: string) => Promise<WorkflowState | null>",
+          "export": "(workflowId: string) => Promise<string>",
+          "import": "(data: string) => Promise<number>",
+          "getStatistics": "(workflowId: string) => Promise<CheckpointStatistics>"
+        },
+        "constructors": [
+          "(config?: CheckpointManagerConfig) => CheckpointManager"
+        ],
+        "statics": {}
+      },
+      "CheckpointManagerConfig": {
+        "kind": "interface",
+        "members": {
+          "storage?": "CheckpointStorage",
+          "autoCheckpointInterval?": "number | \"after-step\"",
+          "maxCheckpoints?": "number",
+          "compress?": "boolean"
+        }
+      },
+      "CheckpointStatistics": {
+        "kind": "interface",
+        "members": {
+          "checkpointCount": "number",
+          "estimatedSizeBytes": "number",
+          "oldestCheckpoint": "Date",
+          "newestCheckpoint": "Date"
+        }
+      },
+      "CheckpointStorage": {
+        "kind": "interface",
+        "members": {
+          "save": "(checkpoint: WorkflowCheckpoint) => Promise<string>",
+          "load": "(checkpointId: string) => Promise<WorkflowCheckpoint | null>",
+          "list": "(workflowId: string) => Promise<string[]>",
+          "delete": "(checkpointId: string) => Promise<void>",
+          "deleteAll": "(workflowId: string) => Promise<void>"
+        }
+      },
+      "CodeReviewCrewOptions": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "model?": "string",
+          "provider?": "string",
+          "languages?": "string[]",
+          "includeSecurity?": "boolean",
+          "includePerformance?": "boolean",
+          "strictness?": "\"relaxed\" | \"standard\" | \"strict\"",
+          "tools?": "string[]"
+        }
+      },
+      "CodeReviewTasks": {
+        "kind": "value",
+        "signature": "{ review(code: string, language?: string, context?: string): TaskConfig; securityReview(code: string, language?: string): TaskConfig; performanceReview(code: string, language?: string): TaskConfig; pullRequestReview(diff: string, prDescription?: string): TaskConfig; architectureReview(description: string, codebase?: string): TaskConfig; }"
+      },
+      "CollaborationChannel": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "participants": "string[]",
+          "messages": "CollaborationMessage[]",
+          "created": "Date"
+        }
+      },
+      "CollaborationConfig": {
+        "kind": "interface",
+        "members": {
+          "persistMessages?": "boolean",
+          "maxMessagesPerChannel?": "number",
+          "helpRequestTimeoutMs?": "number",
+          "autoExtractKnowledge?": "boolean"
+        }
+      },
+      "CollaborationManager": {
+        "kind": "class",
+        "members": {
+          "registerAgent": "(agent: CrewAgent) => void",
+          "unregisterAgent": "(agentName: string) => void",
+          "createChannel": "(name: string, participants: string[]) => CollaborationChannel",
+          "sendMessage": "(from: string, to: string, content: string, context: ExecutionContext, options?: { type?: CollaborationMessageType; replyTo?: string; metadata?: Record<string, unknown>; }) => Promise<CollaborationMessage>",
+          "broadcast": "(from: string, content: string, context: ExecutionContext) => Promise<CollaborationMessage>",
+          "requestHelp": "(requester: string, task: TaskConfig, question: string, context: ExecutionContext, priority?: \"low\" | \"normal\" | \"high\" | \"urgent\") => Promise<HelpResponse[]>",
+          "shareKnowledge": "(contributor: string, type: Knowledge[\"type\"], content: string, tags: string[], context: ExecutionContext, confidence?: number) => Knowledge",
+          "searchKnowledge": "(query: string, limit?: number) => Knowledge[]",
+          "getKnowledgeByType": "(type: Knowledge[\"type\"]) => Knowledge[]",
+          "getKnowledgeByContributor": "(contributor: string) => Knowledge[]",
+          "getConversation": "(agent1: string, agent2: string) => CollaborationMessage[]",
+          "getAgentChannels": "(agentName: string) => CollaborationChannel[]",
+          "clear": "() => void",
+          "getStatistics": "() => { totalMessages: number; totalChannels: number; totalKnowledge: number; messagesByAgent: Record<string, number>; knowledgeByType: Record<string, number>; }"
+        },
+        "constructors": [
+          "(config?: CollaborationConfig) => CollaborationManager"
+        ],
+        "statics": {}
+      },
+      "CollaborationMessage": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "CollaborationMessageType",
+          "from": "string",
+          "to": "string",
+          "content": "string",
+          "metadata?": "Record<string, unknown>",
+          "replyTo?": "string",
+          "timestamp": "Date"
+        }
+      },
+      "CollaborationMessageEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"collaboration:message\"",
+          "fromAgent": "string",
+          "toAgent": "string",
+          "message": "string",
+          "messageType": "\"request\" | \"response\" | \"question\" | \"info\"",
+          "taskId?": "string",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "CollaborationMessageType": {
+        "kind": "type",
+        "signature": "\"request\" | \"response\" | \"broadcast\" | \"acknowledgment\" | \"knowledge\" | \"question\" | \"answer\""
+      },
+      "ConditionalStepConfig": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "type?": "string",
+          "condition": "ConditionFn",
+          "ifTrue?": "WorkflowStepConfig",
+          "ifFalse?": "WorkflowStepConfig",
+          "thenSteps?": "WorkflowStepConfig[]",
+          "elseSteps?": "WorkflowStepConfig[]"
+        }
+      },
+      "ConditionFn": {
+        "kind": "type",
+        "signature": "(context: WorkflowContext) => boolean | Promise<boolean>"
+      },
+      "Conflict": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "ConflictType",
+          "description": "string",
+          "participants": "string[]",
+          "responses": "AgentResponse[]",
+          "task?": "TaskConfig",
+          "severity": "\"low\" | \"high\" | \"medium\" | \"critical\"",
+          "detected": "Date"
+        }
+      },
+      "ConflictDetectedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"conflict:detected\"",
+          "conflictId": "string",
+          "conflictType": "\"disagreement\" | \"resource\" | \"priority\" | \"contradiction\"",
+          "agents": "string[]",
+          "taskId?": "string",
+          "description": "string",
+          "severity": "\"low\" | \"high\" | \"medium\"",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "ConflictEscalatedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"conflict:escalated\"",
+          "conflictId": "string",
+          "reason": "string",
+          "escalatedTo": "string",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "ConflictResolvedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"conflict:resolved\"",
+          "conflictId": "string",
+          "resolution": "string",
+          "resolvedBy": "\"voting\" | \"manager\" | \"merge\" | \"escalation\"",
+          "accepted": "boolean",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "ConflictResolver": {
+        "kind": "class",
+        "members": {
+          "detectConflict": "(responses: AgentResponse[], task: TaskConfig, context: ExecutionContext) => Conflict | null",
+          "resolve": "(conflict: Conflict, context: ExecutionContext, strategy?: ResolutionStrategy) => Promise<Resolution>",
+          "getHistory": "(conflictId?: string) => Resolution[]",
+          "getStatistics": "() => { totalConflicts: number; byStrategy: Record<string, number>; successRate: number; escalationRate: number; }",
+          "clear": "() => void"
+        },
+        "constructors": [
+          "(config?: ConflictResolverConfig) => ConflictResolver"
+        ],
+        "statics": {}
+      },
+      "ConflictResolverConfig": {
+        "kind": "interface",
+        "members": {
+          "defaultStrategy?": "ResolutionStrategy",
+          "autoResolveThreshold?": "number",
+          "autoDetect?": "boolean",
+          "escalateOnRepeated?": "number",
+          "trackHistory?": "boolean"
+        }
+      },
+      "ConflictType": {
+        "kind": "type",
+        "signature": "\"disagreement\" | \"resource\" | \"priority\" | \"dependency\" | \"output\" | \"assertion\""
+      },
+      "ConsensusReachedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"consensus:reached\"",
+          "taskId": "string",
+          "decision": "string",
+          "votes": "Record<string, string>",
+          "unanimous": "boolean",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "ConsensusRequestedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"consensus:requested\"",
+          "taskId": "string",
+          "topic": "string",
+          "options": "string[]",
+          "requiredVotes": "number",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "ConsensusStrategy": {
+        "kind": "class",
+        "members": {
+          "name": "\"consensus\"",
+          "selectAgent": "(task: TaskConfig, agents: CrewAgent[], context: ExecutionContext) => Promise<DelegationResult>",
+          "runWithDeliberation": "(task: TaskConfig, agents: CrewAgent[], context: ExecutionContext) => Promise<{ result: DelegationResult; deliberation: VotingRound[]; consensus: boolean; }>",
+          "assignTasks": "(tasks: TaskConfig[], agents: CrewAgent[], context: ExecutionContext) => Promise<Map<string, string>>",
+          "reset": "() => void"
+        },
+        "constructors": ["(config?: ConsensusConfig) => ConsensusStrategy"],
+        "statics": {}
+      },
+      "ConsensusVoteEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"consensus:vote\"",
+          "taskId": "string",
+          "voter": "string",
+          "vote": "string",
+          "reason?": "string",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "ContextCheckpoint": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "timestamp": "Date",
+          "crewId": "string",
+          "crewName": "string",
+          "state": "Map<string, unknown>",
+          "completedTasks": "Map<string, TaskResult>",
+          "agentStates": "Map<string, unknown>",
+          "variables": "Record<string, unknown>"
+        }
+      },
+      "ConversationHistory": {
+        "kind": "class",
+        "members": {
+          "addMessage": "(agentName: string, message: Omit<ConversationMessage, \"id\" | \"timestamp\">) => MultiAgentMessage",
+          "addUserMessage": "(content: string, agentName?: string) => MultiAgentMessage",
+          "addAssistantMessage": "(agentName: string, content: string, metadata?: ConversationMessage[\"metadata\"]) => MultiAgentMessage",
+          "addSystemMessage": "(agentName: string, content: string) => MultiAgentMessage",
+          "addToolMessage": "(agentName: string, toolName: string, input: unknown, output: unknown) => MultiAgentMessage",
+          "getAgentHistory": "(agentName: string, options?: { limit?: number; since?: Date; role?: MessageRole; }) => ConversationMessage[]",
+          "getFullHistory": "(options?: { limit?: number; since?: Date; agents?: string[]; }) => MultiAgentMessage[]",
+          "getConversation": "(agent1: string, agent2: string, limit?: number) => MultiAgentMessage[]",
+          "getRecent": "(count?: number) => MultiAgentMessage[]",
+          "searchHistory": "(query: string, options?: { limit?: number; agent?: string; caseSensitive?: boolean; }) => MultiAgentMessage[]",
+          "createThread": "(title?: string, participants?: string[]) => ConversationThread",
+          "switchThread": "(threadId: string) => boolean",
+          "getCurrentThread": "() => ConversationThread | undefined",
+          "getThread": "(threadId: string) => ConversationThread | undefined",
+          "getThreads": "() => ConversationThread[]",
+          "deleteThread": "(threadId: string) => boolean",
+          "buildAgentContext": "(agentName: string, maxMessages?: number) => ConversationMessage[]",
+          "buildLLMContext": "(agentName: string, options?: { maxMessages?: number; includeSystem?: boolean; includeTools?: boolean; }) => Array<{ role: string; content: string; }>",
+          "summarize": "(messages: ConversationMessage[]) => string",
+          "getParticipants": "() => string[]",
+          "getMessageCount": "(agentName?: string) => number",
+          "clear": "() => void",
+          "clearAgent": "(agentName: string) => void",
+          "export": "() => { messages: MultiAgentMessage[]; threads: ConversationThread[]; }",
+          "import": "(data: { messages: MultiAgentMessage[]; threads?: ConversationThread[]; }) => void",
+          "getStatistics": "() => { totalMessages: number; messagesByAgent: Record<string, number>; messagesByRole: Record<string, number>; totalThreads: number; averageMessagesPerAgent: number; }"
+        },
+        "constructors": [
+          "(config?: ConversationHistoryConfig) => ConversationHistory"
+        ],
+        "statics": {}
+      },
+      "ConversationHistoryConfig": {
+        "kind": "interface",
+        "members": {
+          "maxMessagesPerAgent?": "number",
+          "maxTotalMessages?": "number",
+          "enableThreads?": "boolean",
+          "autoSummarize?": "boolean"
+        }
+      },
+      "ConversationMessage": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "role": "MessageRole",
+          "content": "string",
+          "agentName?": "string",
+          "timestamp": "Date",
+          "metadata?": "{ toolCall?: { name: string; input: unknown; output?: unknown; }; tokens?: number; model?: string; taskId?: string; }"
+        }
+      },
+      "ConversationThread": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "title?": "string",
+          "participants": "string[]",
+          "messages": "MultiAgentMessage[]",
+          "created": "Date",
+          "lastActivity": "Date"
+        }
+      },
+      "CoreLLMProvider": {
+        "kind": "interface",
+        "members": {
+          "generateResponse": "(messages: Array<{ role: string; content: string; }>, config: { model: string; systemPrompt?: string; temperature?: number; maxTokens?: number; }) => Promise<{ content: string; usage: { inputTokens: number; outputTokens: number; }; }>"
+        }
+      },
+      "createAgentRegistry": {
+        "kind": "function",
+        "signature": "<T extends CapableAgent = CapableAgent>(config?: AgentRegistryConfig) => AgentRegistry<T>"
+      },
+      "createAuctionStrategy": {
+        "kind": "function",
+        "signature": "(config?: AuctionConfig) => AuctionStrategy"
+      },
+      "createBestMatchStrategy": {
+        "kind": "function",
+        "signature": "(config?: BestMatchConfig) => BestMatchStrategy"
+      },
+      "createCheckpointManager": {
+        "kind": "function",
+        "signature": "(config?: CheckpointManagerConfig) => CheckpointManager"
+      },
+      "createCodeReviewCrew": {
+        "kind": "function",
+        "signature": "(options?: CodeReviewCrewOptions) => Crew"
+      },
+      "createCodeReviewCrewConfig": {
+        "kind": "function",
+        "signature": "(options?: CodeReviewCrewOptions) => CrewConfig"
+      },
+      "createCollaborationManager": {
+        "kind": "function",
+        "signature": "(config?: CollaborationConfig) => CollaborationManager"
+      },
+      "createConflictResolver": {
+        "kind": "function",
+        "signature": "(config?: ConflictResolverConfig) => ConflictResolver"
+      },
+      "createConsensusStrategy": {
+        "kind": "function",
+        "signature": "(config?: ConsensusConfig) => ConsensusStrategy"
+      },
+      "createConversationHistory": {
+        "kind": "function",
+        "signature": "(config?: ConversationHistoryConfig) => ConversationHistory"
+      },
+      "createCoreExecutor": {
+        "kind": "function",
+        "signature": "(config: CrewAgentConfig, options?: { provider?: CoreLLMProvider; }) => (input: string, systemPrompt: string) => Promise<AgentExecutionResult>"
+      },
+      "createCrew": {
+        "kind": "function",
+        "signature": "(config: CrewConfig) => Crew"
+      },
+      "createCrewAgent": {
+        "kind": "function",
+        "signature": "(options: CrewAgentOptions) => CrewAgent"
+      },
+      "createCustomerSupportCrew": {
+        "kind": "function",
+        "signature": "(options?: CustomerSupportCrewOptions) => Crew"
+      },
+      "createCustomerSupportCrewConfig": {
+        "kind": "function",
+        "signature": "(options?: CustomerSupportCrewOptions) => CrewConfig"
+      },
+      "createDAGExecutor": {
+        "kind": "function",
+        "signature": "(dag: DAG, handlers: Map<string, StepHandler>, config?: DAGExecutorConfig) => DAGExecutor"
+      },
+      "createDAGFromSteps": {
+        "kind": "function",
+        "signature": "(steps: WorkflowStepConfig[], _handlers: Map<string, StepHandler>) => DAG"
+      },
+      "createDashboard": {
+        "kind": "function",
+        "signature": "(crew: Crew, config?: DashboardConfig) => CrewDashboard"
+      },
+      "createDebugMode": {
+        "kind": "function",
+        "signature": "(crew: Crew, config?: DebugModeConfig) => DebugMode"
+      },
+      "createDelegationCoordinator": {
+        "kind": "function",
+        "signature": "(config?: DelegationCoordinatorConfig) => DelegationCoordinator"
+      },
+      "createExecutionContext": {
+        "kind": "function",
+        "signature": "(config: ExecutionContextConfig) => ExecutionContext"
+      },
+      "createHierarchicalStrategy": {
+        "kind": "function",
+        "signature": "(config?: HierarchicalConfig) => HierarchicalStrategy"
+      },
+      "createKnowledgeBase": {
+        "kind": "function",
+        "signature": "(config?: KnowledgeBaseConfig) => KnowledgeBase"
+      },
+      "createParallelExecutor": {
+        "kind": "function",
+        "signature": "(options?: ParallelExecutionOptions) => ParallelExecutor"
+      },
+      "createResearchCrew": {
+        "kind": "function",
+        "signature": "(options?: ResearchCrewOptions) => Crew"
+      },
+      "createResearchCrewConfig": {
+        "kind": "function",
+        "signature": "(options?: ResearchCrewOptions) => CrewConfig"
+      },
+      "createRole": {
+        "kind": "function",
+        "signature": "(config: RoleConfig) => Role"
+      },
+      "createRoundRobinStrategy": {
+        "kind": "function",
+        "signature": "(config?: RoundRobinConfig) => RoundRobinStrategy"
+      },
+      "createSharedMemory": {
+        "kind": "function",
+        "signature": "(config?: SharedMemoryConfig) => SharedMemory"
+      },
+      "createStrategy": {
+        "kind": "function",
+        "signature": "(type: DelegationStrategyType, config?: Record<string, unknown>) => DelegationStrategy"
+      },
+      "createTask": {
+        "kind": "function",
+        "signature": "(config: TaskConfig) => Task"
+      },
+      "createTaskQueue": {
+        "kind": "function",
+        "signature": "(config?: TaskQueueConfig) => TaskQueue"
+      },
+      "createWritingCrew": {
+        "kind": "function",
+        "signature": "(options?: WritingCrewOptions) => Crew"
+      },
+      "createWritingCrewConfig": {
+        "kind": "function",
+        "signature": "(options?: WritingCrewOptions) => CrewConfig"
+      },
+      "Crew": {
+        "kind": "class",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description?": "string",
+          "addAgent": "(agent: CrewAgent) => void",
+          "removeAgent": "(name: string) => void",
+          "getAgent": "(name: string) => CrewAgent | undefined",
+          "getAgents": "() => CrewAgent[]",
+          "addTask": "(taskConfig: TaskConfig) => Task",
+          "addTasks": "(tasks: TaskConfig[]) => Task[]",
+          "getTask": "(taskId: string) => Task | undefined",
+          "getTasks": "() => Task[]",
+          "kickoff": "(options?: CrewExecutionOptions) => Promise<CrewResult>",
+          "kickoffStream": "(options?: CrewExecutionOptions) => AsyncGenerator<CrewEvent>",
+          "pause": "() => void",
+          "resume": "() => void",
+          "abort": "() => void",
+          "getStatus": "() => CrewStatusDetails",
+          "getMetrics": "() => CrewMetrics",
+          "getProgress": "() => CrewProgress",
+          "getTimeline": "() => TimelineEntry[]",
+          "createCheckpoint": "() => CrewCheckpoint",
+          "restoreCheckpoint": "(checkpoint: CrewCheckpoint) => void",
+          "reset": "() => void",
+          "getConfig": "() => CrewConfig"
+        },
+        "constructors": ["(config: CrewConfig) => Crew"],
+        "statics": {}
+      },
+      "CrewAbortedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"crew:aborted\"",
+          "reason": "string",
+          "completedTasks": "number",
+          "pendingTasks": "number",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "CrewAgent": {
+        "kind": "class",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "role": "Role",
+          "capabilities": "Capability[]",
+          "model": "string",
+          "provider": "string",
+          "tools": "string[]",
+          "temperature": "number",
+          "maxTokens?": "number",
+          "maxIterations": "number",
+          "parallelCapable": "boolean",
+          "execute": "(input: string) => Promise<AgentExecutionResult>",
+          "executeTask": "(task: TaskConfig) => Promise<TaskResult>",
+          "hasCapability": "(name: string) => boolean",
+          "getProficiencyScore": "(name: string) => number",
+          "matchesCapabilities": "(required: Capability[]) => CapabilityMatch",
+          "calculateTaskScore": "(task: TaskConfig) => number",
+          "bidOnTask": "(task: TaskConfig) => Promise<TaskBid>",
+          "createHelpRequest": "(taskId: string, request: string) => HelpRequest",
+          "respondToHelpRequest": "(request: HelpRequest) => Promise<HelpResponse>",
+          "provideHelp": "(task: TaskConfig, question: string, _context: ExecutionContext) => Promise<{ helpful: boolean; response: string; suggestions?: string[]; }>",
+          "isBusy": "boolean",
+          "getCurrentTask": "() => string | undefined",
+          "getStats": "() => CrewAgentStats",
+          "toConfig": "() => CrewAgentConfig"
+        },
+        "constructors": ["(options: CrewAgentOptions) => CrewAgent"],
+        "statics": {
+          "fromConfig": "(config: CrewAgentConfig) => CrewAgent"
+        }
+      },
+      "CrewAgentConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "role": "RoleConfig",
+          "model": "string",
+          "provider": "string",
+          "tools?": "string[]",
+          "temperature?": "number",
+          "maxTokens?": "number",
+          "maxIterations?": "number",
+          "parallelCapable?": "boolean"
+        }
+      },
+      "CrewAgentOptions": {
+        "kind": "interface",
+        "members": {
+          "config": "CrewAgentConfig",
+          "execute?": "(input: string, systemPrompt: string) => Promise<AgentExecutionResult>",
+          "mock?": "boolean",
+          "provider?": "CoreLLMProvider"
+        }
+      },
+      "CrewAgentStats": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "role": "string",
+          "tasksCompleted": "number",
+          "tasksFailed": "number",
+          "totalTokensUsed": "number",
+          "successRate": "number",
+          "isBusy": "boolean",
+          "currentTask?": "string"
+        }
+      },
+      "CrewCheckpoint": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "crewId?": "string",
+          "crewName?": "string",
+          "timestamp": "Date",
+          "status?": "CrewStatus",
+          "state?": "CrewStatus",
+          "context?": "Record<string, unknown>",
+          "taskStates?": "TaskState[]",
+          "taskQueue?": "TaskConfig[]",
+          "results?": "Record<string, TaskResult>",
+          "timeline?": "TimelineEntry[]",
+          "iteration?": "number",
+          "agentStates?": "Record<string, unknown>",
+          "sharedMemory?": "Record<string, unknown>",
+          "contextState?": "Record<string, unknown>",
+          "metrics?": "Partial<CrewMetrics>"
+        }
+      },
+      "CrewCompletedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"crew:completed\"",
+          "success": "boolean",
+          "results": "TaskResult[]",
+          "metrics": "CrewMetrics",
+          "finalOutput?": "string",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "CrewConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description?": "string",
+          "agents": "CrewAgentConfig[]",
+          "manager?": "ManagerConfig",
+          "delegationStrategy": "DelegationStrategyType",
+          "memory?": "CrewMemoryConfig",
+          "verbose?": "boolean",
+          "maxIterations?": "number",
+          "shareKnowledge?": "boolean",
+          "enableCollaboration?": "boolean",
+          "enableConflictResolution?": "boolean",
+          "timeoutMs?": "number",
+          "maxConcurrentTasks?": "number",
+          "globalContext?": "Record<string, unknown>",
+          "mock?": "boolean",
+          "execute?": "(input: string, systemPrompt: string) => Promise<{ output: string; tokensUsed: number; latencyMs: number; iterations: number; toolCalls?: Array<{ tool: string; input: unknown; result: unknown; }>; }>",
+          "provider?": "CoreLLMProvider"
+        }
+      },
+      "CrewDashboard": {
+        "kind": "class",
+        "members": {
+          "start": "() => void",
+          "stop": "() => void",
+          "subscribe": "(callback: (update: DashboardUpdate) => void) => () => void",
+          "recordEvent": "(event: CrewEvent) => void",
+          "getCrewStatus": "() => CrewStatusDetails",
+          "getAgentStatuses": "() => Map<string, AgentStatus>",
+          "getMetrics": "() => CrewMetrics",
+          "getTimeline": "() => TimelineEntry[]",
+          "getEvents": "(filter?: { type?: string; agent?: string; since?: Date; limit?: number; }) => CrewEvent[]",
+          "getProgress": "() => { percentage: number; completedTasks: number; totalTasks: number; currentTask?: string; elapsedTime: number; estimatedRemaining?: number; }",
+          "getTaskBreakdown": "() => { pending: number; inProgress: number; completed: number; failed: number; total: number; }",
+          "getAgentBreakdown": "() => { total: number; busy: number; idle: number; performance: Array<{ name: string; completed: number; failed: number; successRate: number; }>; }",
+          "getSnapshot": "() => DashboardSnapshot",
+          "eventNames": "() => (\"error\" | \"update\" | \"statusChange\" | \"agentUpdate\")[]",
+          "listeners": "<T extends \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\">(event: T) => ((...args: EventEmitter.ArgumentMap<{ update: (update: DashboardUpdate) => void; statusChange: (status: CrewStatusDetails) => void; agentUpdate: (agent: AgentStatus) => void; error: (error: Error) => void; }>[Extract<T, \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\">]) => void)[]",
+          "listenerCount": "(event: \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\") => number",
+          "emit": "<T extends \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\">(event: T, ...args: EventEmitter.ArgumentMap<{ update: (update: DashboardUpdate) => void; statusChange: (status: CrewStatusDetails) => void; agentUpdate: (agent: AgentStatus) => void; error: (error: Error) => void; }>[Extract<T, \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\">]) => boolean",
+          "on": "<T extends \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\">(event: T, fn: (...args: EventEmitter.ArgumentMap<{ update: (update: DashboardUpdate) => void; statusChange: (status: CrewStatusDetails) => void; agentUpdate: (agent: AgentStatus) => void; error: (error: Error) => void; }>[Extract<T, \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\">]) => void, context?: any) => CrewDashboard",
+          "addListener": "<T extends \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\">(event: T, fn: (...args: EventEmitter.ArgumentMap<{ update: (update: DashboardUpdate) => void; statusChange: (status: CrewStatusDetails) => void; agentUpdate: (agent: AgentStatus) => void; error: (error: Error) => void; }>[Extract<T, \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\">]) => void, context?: any) => CrewDashboard",
+          "once": "<T extends \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\">(event: T, fn: (...args: EventEmitter.ArgumentMap<{ update: (update: DashboardUpdate) => void; statusChange: (status: CrewStatusDetails) => void; agentUpdate: (agent: AgentStatus) => void; error: (error: Error) => void; }>[Extract<T, \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\">]) => void, context?: any) => CrewDashboard",
+          "removeListener": "<T extends \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\">(event: T, fn?: (...args: EventEmitter.ArgumentMap<{ update: (update: DashboardUpdate) => void; statusChange: (status: CrewStatusDetails) => void; agentUpdate: (agent: AgentStatus) => void; error: (error: Error) => void; }>[Extract<T, \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\">]) => void, context?: any, once?: boolean) => CrewDashboard",
+          "off": "<T extends \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\">(event: T, fn?: (...args: EventEmitter.ArgumentMap<{ update: (update: DashboardUpdate) => void; statusChange: (status: CrewStatusDetails) => void; agentUpdate: (agent: AgentStatus) => void; error: (error: Error) => void; }>[Extract<T, \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\">]) => void, context?: any, once?: boolean) => CrewDashboard",
+          "removeAllListeners": "(event?: \"error\" | \"update\" | \"statusChange\" | \"agentUpdate\") => CrewDashboard"
+        },
+        "constructors": [
+          "(crew: Crew, config?: DashboardConfig) => CrewDashboard"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "CrewErrorEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"crew:error\"",
+          "error": "string",
+          "fatal": "boolean",
+          "taskId?": "string",
+          "agentName?": "string",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "CrewEvent": {
+        "kind": "type",
+        "signature": "AgentErrorEvent | AgentResponseEvent | AgentThinkingEvent | AgentToolResultEvent | AgentToolUseEvent | AuctionStartedEvent | CrewStartedEvent | CrewCompletedEvent | CrewErrorEvent | CrewPausedEvent | CrewResumedEvent | CrewAbortedEvent | TaskQueuedEvent | TaskAssignedEvent | TaskStartedEvent | TaskProgressEvent | TaskCompletedEvent | TaskFailedEvent | TaskRetriedEvent | DelegationDecisionEvent | DelegationFailedEvent | DelegationRejectedEvent | CollaborationMessageEvent | HelpRequestedEvent | HelpProvidedEvent | HelpRequestEvent | HelpResponseEvent | KnowledgeSharedEvent | KnowledgeContributedEvent | ConflictDetectedEvent | ConflictResolvedEvent | ConflictEscalatedEvent | ConsensusRequestedEvent | ConsensusReachedEvent | ConsensusVoteEvent | WorkflowStepStartedEvent | WorkflowStepCompletedEvent | WorkflowCheckpointEvent | MetricsUpdateEvent | DebugBreakpointEvent"
+      },
+      "CrewEventHandler": {
+        "kind": "type",
+        "signature": "(event: T) => void | Promise<void>"
+      },
+      "CrewExecutionOptions": {
+        "kind": "interface",
+        "members": {
+          "input?": "string",
+          "context?": "Record<string, unknown>",
+          "delegationStrategy?": "DelegationStrategyType",
+          "timeoutMs?": "number",
+          "maxConcurrentTasks?": "number",
+          "verbose?": "boolean"
+        }
+      },
+      "CrewMemoryConfig": {
+        "kind": "interface",
+        "members": {
+          "shared?": "boolean",
+          "type": "\"buffer\" | \"summary\" | \"vector\" | \"hybrid\"",
+          "maxMessages?": "number",
+          "persistent?": "boolean",
+          "enableKnowledgeBase?": "boolean"
+        }
+      },
+      "CrewMetrics": {
+        "kind": "interface",
+        "members": {
+          "totalTasks": "number",
+          "completedTasks": "number",
+          "failedTasks": "number",
+          "totalTokens": "number",
+          "totalExecutionTimeMs": "number",
+          "averageTaskTimeMs": "number",
+          "totalIterations": "number",
+          "totalCost?": "number",
+          "agentMetrics": "Record<string, AgentMetrics>",
+          "delegationStats?": "{ totalDelegations: number; byStrategy: Record<DelegationStrategyType, number>; averageConfidence: number; }",
+          "startedAt?": "Date",
+          "completedAt?": "Date"
+        }
+      },
+      "CrewPausedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"crew:paused\"",
+          "reason?": "string",
+          "pendingTasks": "number",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "CrewProgress": {
+        "kind": "interface",
+        "members": {
+          "percentComplete?": "number",
+          "percentage?": "number",
+          "phase?": "\"initializing\" | \"delegating\" | \"executing\" | \"reviewing\" | \"completing\"",
+          "tasksCompleted": "number",
+          "totalTasks": "number",
+          "activeAgents?": "string[]",
+          "currentTask?": "string",
+          "estimatedRemainingMs?": "number"
+        }
+      },
+      "CrewResult": {
+        "kind": "interface",
+        "members": {
+          "success": "boolean",
+          "taskResults": "TaskResult[]",
+          "finalOutput?": "string",
+          "metrics": "CrewMetrics",
+          "errors?": "{ taskId?: string; agentName?: string; error: string; timestamp: Date; }[]",
+          "timeline?": "TimelineEntry[]",
+          "events?": "CrewEvent[]"
+        }
+      },
+      "CrewResumedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"crew:resumed\"",
+          "fromCheckpoint?": "string",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "CrewStartedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"crew:started\"",
+          "taskCount": "number",
+          "agentCount": "number",
+          "strategy": "DelegationStrategyType",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "CrewStatus": {
+        "kind": "type",
+        "signature": "\"idle\" | \"paused\" | \"running\" | \"completed\" | \"failed\" | \"aborted\""
+      },
+      "CrewStatusDetails": {
+        "kind": "interface",
+        "members": {
+          "state": "CrewStatus",
+          "currentIteration": "number",
+          "maxIterations": "number",
+          "startTime?": "Date",
+          "endTime?": "Date",
+          "tasksPending": "number",
+          "tasksInProgress": "number",
+          "tasksCompleted": "number",
+          "tasksFailed": "number",
+          "agentsBusy": "number",
+          "agentsAvailable": "number"
+        }
+      },
+      "CustomerSupportCrewOptions": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "model?": "string",
+          "provider?": "string",
+          "productName?": "string",
+          "companyName?": "string",
+          "supportStyle?": "\"formal\" | \"friendly\" | \"technical\"",
+          "includeSpecialist?": "boolean",
+          "includeEscalation?": "boolean",
+          "tools?": "string[]"
+        }
+      },
+      "CustomerSupportTasks": {
+        "kind": "value",
+        "signature": "{ handleTicket(customerMessage: string, priority?: \"low\" | \"normal\" | \"high\" | \"urgent\", customerTier?: string): TaskConfig; resolveTechnicalIssue(issueDescription: string, errorLogs?: string, environment?: string): TaskConfig; handleEscalation(caseHistory: string, customerSentiment?: \"frustrated\" | \"angry\" | \"neutral\", businessImpact?: string): TaskConfig; respondToFeedback(feedback: string, sentiment: \"positive\" | \"neutral\" | \"negative\"): TaskConfig; createKnowledgeBaseArticle(topic: string, resolution: string): TaskConfig; }"
+      },
+      "DAG": {
+        "kind": "interface",
+        "members": {
+          "id?": "string",
+          "nodes": "DAGNode[]",
+          "entryNode?": "string",
+          "exitNodes?": "string[]",
+          "isValid?": "boolean",
+          "edges?": "{ from: string; to: string; }[]"
+        }
+      },
+      "DAGEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"step:started\" | \"step:completed\" | \"step:failed\" | \"step:skipped\" | \"dag:completed\" | \"dag:start\" | \"dag:aborted\" | \"dag:error\" | \"dag:complete\" | \"node:start\" | \"node:complete\" | \"node:error\" | \"node:retry\" | \"node:skipped\"",
+          "dagId?": "string",
+          "stepId?": "string",
+          "nodeId?": "string",
+          "nodeName?": "string",
+          "timestamp": "Date",
+          "result?": "StepResult",
+          "error?": "string",
+          "attempt?": "number",
+          "reason?": "string",
+          "success?": "boolean"
+        }
+      },
+      "DAGExecutor": {
+        "kind": "class",
+        "members": {
+          "execute": "(context: ExecutionContext) => Promise<DAGResult>",
+          "executeStream": "(context: ExecutionContext) => AsyncGenerator<DAGEvent>",
+          "abort": "() => void",
+          "validate": "() => ValidationResult",
+          "getState": "() => Map<string, NodeState>",
+          "getStatistics": "() => { totalNodes: number; completed: number; failed: number; skipped: number; pending: number; running: number; }"
+        },
+        "constructors": [
+          "(dag: DAG, handlers: Map<string, StepHandler>, config?: DAGExecutorConfig) => DAGExecutor"
+        ],
+        "statics": {}
+      },
+      "DAGExecutorConfig": {
+        "kind": "interface",
+        "members": {
+          "maxParallel?": "number",
+          "defaultTimeout?": "number",
+          "retryOnFailure?": "boolean",
+          "maxRetries?": "number",
+          "enableCaching?": "boolean"
+        }
+      },
+      "DAGNode": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name?": "string",
+          "step?": "WorkflowStep",
+          "stepConfig?": "WorkflowStepConfig",
+          "dependencies?": "string[]",
+          "incomingEdges?": "string[]",
+          "outgoingEdges?": "string[]",
+          "state?": "\"running\" | \"completed\" | \"failed\" | \"pending\" | \"ready\" | \"skipped\"",
+          "result?": "StepResult"
+        }
+      },
+      "DAGResult": {
+        "kind": "interface",
+        "members": {
+          "success": "boolean",
+          "stepResults?": "Map<string, StepResult>",
+          "results?": "Map<string, StepResult>",
+          "events?": "DAGEvent[]",
+          "output?": "unknown",
+          "executionOrder?": "string[]",
+          "totalDurationMs?": "number",
+          "executionTimeMs?": "number",
+          "errors?": "{ stepId: string; error: string; }[]",
+          "failedNodes?": "string[]"
+        }
+      },
+      "DashboardConfig": {
+        "kind": "interface",
+        "members": {
+          "updateInterval?": "number",
+          "trackEvents?": "boolean",
+          "maxEvents?": "number"
+        }
+      },
+      "DashboardSnapshot": {
+        "kind": "interface",
+        "members": {
+          "timestamp": "Date",
+          "status": "CrewStatusDetails",
+          "metrics": "CrewMetrics",
+          "agents": "Record<string, AgentStatus>",
+          "progress": "{ percentage: number; completedTasks: number; totalTasks: number; currentTask?: string; elapsedTime: number; estimatedRemaining?: number; }",
+          "taskBreakdown": "{ pending: number; inProgress: number; completed: number; failed: number; total: number; }",
+          "agentBreakdown": "{ total: number; busy: number; idle: number; performance: Array<{ name: string; completed: number; failed: number; successRate: number; }>; }",
+          "recentEvents": "CrewEvent[]"
+        }
+      },
+      "DashboardUpdate": {
+        "kind": "interface",
+        "members": {
+          "type": "\"status_change\" | \"agent_update\" | \"task_update\" | \"metrics_update\" | \"event\"",
+          "timestamp": "Date",
+          "data": "unknown"
+        }
+      },
+      "DebugBreakpointEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"debug:breakpoint\"",
+          "breakpointType": "\"error\" | \"step\" | \"task\" | \"agent\"",
+          "agentName?": "string",
+          "taskId?": "string",
+          "stepName?": "string",
+          "state": "Record<string, unknown>",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "DebugContext": {
+        "kind": "interface",
+        "members": {
+          "currentEvent?": "CrewEvent",
+          "agents": "Map<string, AgentInspection>",
+          "tasks": "TaskConfig[]",
+          "variables": "Map<string, unknown>",
+          "callStack": "string[]"
+        }
+      },
+      "DebugMode": {
+        "kind": "class",
+        "members": {
+          "enable": "() => void",
+          "disable": "() => void",
+          "isEnabled": "() => boolean",
+          "setBreakpoint": "(type: BreakpointType, condition?: (event: CrewEvent, context: DebugContext) => boolean) => string",
+          "removeBreakpoint": "(id: string) => boolean",
+          "enableBreakpoint": "(id: string) => boolean",
+          "disableBreakpoint": "(id: string) => boolean",
+          "getBreakpoints": "() => Breakpoint[]",
+          "clearBreakpoints": "() => void",
+          "step": "() => Promise<StepResult>",
+          "continue": "() => Promise<void>",
+          "pause": "() => void",
+          "resume": "() => void",
+          "isPaused": "() => boolean",
+          "inspect": "(agentName: string) => AgentInspection | undefined",
+          "inspectAll": "() => Map<string, AgentInspection>",
+          "getContext": "() => DebugContext",
+          "getCallStack": "() => string[]",
+          "evaluate": "(expression: string) => unknown",
+          "watch": "(expression: string) => { expression: string; value: unknown; }",
+          "handleEvent": "(event: CrewEvent) => void",
+          "getSummary": "() => { enabled: boolean; paused: boolean; stepMode: boolean; breakpointCount: number; queuedEvents: number; callStackDepth: number; }",
+          "eventNames": "() => (\"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\")[]",
+          "listeners": "<T extends \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\">(event: T) => ((...args: EventEmitter.ArgumentMap<{ breakpointHit: (breakpoint: Breakpoint, event: CrewEvent) => void; step: (result: StepResult) => void; error: (error: Error) => void; paused: () => void; resumed: () => void; }>[Extract<T, \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\">]) => void)[]",
+          "listenerCount": "(event: \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\") => number",
+          "emit": "<T extends \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\">(event: T, ...args: EventEmitter.ArgumentMap<{ breakpointHit: (breakpoint: Breakpoint, event: CrewEvent) => void; step: (result: StepResult) => void; error: (error: Error) => void; paused: () => void; resumed: () => void; }>[Extract<T, \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\">]) => boolean",
+          "on": "<T extends \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\">(event: T, fn: (...args: EventEmitter.ArgumentMap<{ breakpointHit: (breakpoint: Breakpoint, event: CrewEvent) => void; step: (result: StepResult) => void; error: (error: Error) => void; paused: () => void; resumed: () => void; }>[Extract<T, \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\">]) => void, context?: any) => DebugMode",
+          "addListener": "<T extends \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\">(event: T, fn: (...args: EventEmitter.ArgumentMap<{ breakpointHit: (breakpoint: Breakpoint, event: CrewEvent) => void; step: (result: StepResult) => void; error: (error: Error) => void; paused: () => void; resumed: () => void; }>[Extract<T, \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\">]) => void, context?: any) => DebugMode",
+          "once": "<T extends \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\">(event: T, fn: (...args: EventEmitter.ArgumentMap<{ breakpointHit: (breakpoint: Breakpoint, event: CrewEvent) => void; step: (result: StepResult) => void; error: (error: Error) => void; paused: () => void; resumed: () => void; }>[Extract<T, \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\">]) => void, context?: any) => DebugMode",
+          "removeListener": "<T extends \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\">(event: T, fn?: (...args: EventEmitter.ArgumentMap<{ breakpointHit: (breakpoint: Breakpoint, event: CrewEvent) => void; step: (result: StepResult) => void; error: (error: Error) => void; paused: () => void; resumed: () => void; }>[Extract<T, \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\">]) => void, context?: any, once?: boolean) => DebugMode",
+          "off": "<T extends \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\">(event: T, fn?: (...args: EventEmitter.ArgumentMap<{ breakpointHit: (breakpoint: Breakpoint, event: CrewEvent) => void; step: (result: StepResult) => void; error: (error: Error) => void; paused: () => void; resumed: () => void; }>[Extract<T, \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\">]) => void, context?: any, once?: boolean) => DebugMode",
+          "removeAllListeners": "(event?: \"paused\" | \"error\" | \"step\" | \"breakpointHit\" | \"resumed\") => DebugMode"
+        },
+        "constructors": ["(crew: Crew, config?: DebugModeConfig) => DebugMode"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "DebugModeConfig": {
+        "kind": "interface",
+        "members": {
+          "pauseOnError?": "boolean",
+          "verbose?": "boolean",
+          "maxCallStackDepth?": "number"
+        }
+      },
+      "DelegationCoordinator": {
+        "kind": "class",
+        "members": {
+          "registerStrategy": "(type: DelegationStrategyType, strategy: DelegationStrategy) => void",
+          "getStrategy": "(type: DelegationStrategyType) => DelegationStrategy | undefined",
+          "delegate": "(task: TaskConfig, agents: CrewAgent[], context: ExecutionContext, strategyType?: DelegationStrategyType) => Promise<DelegationResult>",
+          "delegateBatch": "(tasks: TaskConfig[], agents: CrewAgent[], context: ExecutionContext, strategyType?: DelegationStrategyType) => Promise<Map<string, DelegationResult>>",
+          "findBestAgent": "(task: TaskConfig, agents: CrewAgent[], context: ExecutionContext) => Promise<CrewAgent | undefined>",
+          "getRecommendations": "(task: TaskConfig, agents: CrewAgent[], context: ExecutionContext, limit?: number) => Promise<Array<{ agent: CrewAgent; score: number; reason: string; }>>",
+          "getHistory": "(taskId?: string) => DelegationHistoryEntry[]",
+          "getStatistics": "() => { totalDelegations: number; byStrategy: Record<string, number>; averageConfidence: number; averageAttempts: number; }",
+          "clearHistory": "() => void",
+          "reset": "() => void"
+        },
+        "constructors": [
+          "(config?: DelegationCoordinatorConfig) => DelegationCoordinator"
+        ],
+        "statics": {}
+      },
+      "DelegationCoordinatorConfig": {
+        "kind": "interface",
+        "members": {
+          "defaultStrategy?": "DelegationStrategyType",
+          "strategyConfigs?": "Partial<Record<DelegationStrategyType, Record<string, unknown>>>",
+          "enableFallback?": "boolean",
+          "fallbackOrder?": "DelegationStrategyType[]",
+          "maxAttempts?": "number",
+          "trackHistory?": "boolean"
+        }
+      },
+      "DelegationDecisionEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"delegation:decision\"",
+          "taskId": "string",
+          "fromAgent?": "string",
+          "toAgent": "string",
+          "strategy": "DelegationStrategyType",
+          "reason": "string",
+          "confidence": "number",
+          "alternatives?": "string[]",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "DelegationError": {
+        "kind": "class",
+        "members": {
+          "failure": "DelegationFailure",
+          "name": "string",
+          "message": "string",
+          "stack?": "string",
+          "cause?": "unknown"
+        },
+        "constructors": [
+          "(failureOrReason: DelegationFailure | string, agents?: CrewAgent[], lastError?: string) => DelegationError"
+        ],
+        "statics": {}
+      },
+      "DelegationFailedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"delegation:failed\"",
+          "taskId": "string",
+          "reason": "string",
+          "attemptedAgents": "string[]",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "DelegationFailure": {
+        "kind": "interface",
+        "members": {
+          "reason": "string",
+          "consideredAgents": "string[]",
+          "suggestions?": "string[]"
+        }
+      },
+      "DelegationHistoryEntry": {
+        "kind": "interface",
+        "members": {
+          "taskId": "string",
+          "strategy": "DelegationStrategyType",
+          "result": "DelegationResult",
+          "timestamp": "Date",
+          "attempt": "number"
+        }
+      },
+      "DelegationRejectedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"delegation:rejected\"",
+          "taskId": "string",
+          "agentName": "string",
+          "reason": "string",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "DelegationResult": {
+        "kind": "interface",
+        "members": {
+          "selectedAgent": "string",
+          "reason": "string",
+          "confidence": "number",
+          "alternativeAgents?": "string[]",
+          "decisionTimeMs?": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "DelegationStats": {
+        "kind": "interface",
+        "members": {
+          "totalDelegations": "number",
+          "successfulDelegations": "number",
+          "reDelegations": "number",
+          "avgDecisionTimeMs": "number",
+          "byStrategy": "Record<DelegationStrategyType, number>"
+        }
+      },
+      "DelegationStrategy": {
+        "kind": "interface",
+        "members": {
+          "name": "DelegationStrategyType",
+          "selectAgent": "(task: TaskConfig, agents: CrewAgent[], context: ExecutionContext) => Promise<DelegationResult>",
+          "assignTasks?": "(tasks: TaskConfig[], agents: CrewAgent[], context: ExecutionContext) => Promise<Map<string, string>>",
+          "reset?": "() => void"
+        }
+      },
+      "DelegationStrategyType": {
+        "kind": "type",
+        "signature": "\"auction\" | \"round-robin\" | \"best-match\" | \"hierarchical\" | \"consensus\""
+      },
+      "EventFilterOptions": {
+        "kind": "interface",
+        "members": {
+          "types?": "string[]",
+          "agents?": "string[]",
+          "tasks?": "string[]",
+          "minSeverity?": "\"low\" | \"high\" | \"medium\""
+        }
+      },
+      "EventSubscription": {
+        "kind": "interface",
+        "members": {
+          "unsubscribe": "() => void"
+        }
+      },
+      "ExecutionContext": {
+        "kind": "class",
+        "members": {
+          "crewId": "string",
+          "crewName": "string",
+          "set": "(key: string, value: unknown) => void",
+          "get": "<T>(key: string) => T | undefined",
+          "has": "(key: string) => boolean",
+          "delete": "(key: string) => boolean",
+          "keys": "() => string[]",
+          "entries": "() => Array<[string, unknown]>",
+          "clearState": "() => void",
+          "setVariable": "(name: string, value: unknown) => void",
+          "getVariable": "<T>(name: string) => T | undefined",
+          "getVariables": "() => Record<string, unknown>",
+          "markTaskCompleted": "(taskId: string, result: TaskResult) => void",
+          "isTaskCompleted": "(taskId: string) => boolean",
+          "getTaskResult": "(taskId: string) => TaskResult | undefined",
+          "getCompletedTasks": "() => Map<string, TaskResult>",
+          "getCompletedTaskIds": "() => Set<string>",
+          "getCompletedTaskCount": "() => number",
+          "setAgentState": "(agentName: string, state: unknown) => void",
+          "getAgentState": "<T>(agentName: string) => T | undefined",
+          "getAgentStates": "() => Map<string, unknown>",
+          "emit": "(event: { type: string; } & Record<string, unknown>) => void",
+          "on": "<T extends CrewEvent>(type: T[\"type\"] | \"*\", handler: CrewEventHandler<T>) => EventSubscription",
+          "once": "<T extends CrewEvent>(type: T[\"type\"], handler: CrewEventHandler<T>) => EventSubscription",
+          "off": "(type: string) => void",
+          "getEventBuffer": "() => CrewEvent[]",
+          "clearEventBuffer": "() => void",
+          "signal": "AbortSignal",
+          "isAborted": "boolean",
+          "abort": "(reason?: string) => void",
+          "getStatus": "() => CrewStatus",
+          "setStatus": "(status: CrewStatus) => void",
+          "getDuration": "() => number | undefined",
+          "createCheckpoint": "() => ContextCheckpoint",
+          "restoreCheckpoint": "(checkpoint: ContextCheckpoint) => void",
+          "exportState": "() => Record<string, unknown>",
+          "importState": "(data: Record<string, unknown>) => void",
+          "reset": "() => void"
+        },
+        "constructors": [
+          "(config: ExecutionContextConfig) => ExecutionContext"
+        ],
+        "statics": {}
+      },
+      "ExecutionContextConfig": {
+        "kind": "interface",
+        "members": {
+          "crewName": "string",
+          "crewId?": "string",
+          "globalContext?": "Record<string, unknown>",
+          "bufferEvents?": "boolean",
+          "maxBufferSize?": "number"
+        }
+      },
+      "HelpProvidedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"collaboration:help_provided\"",
+          "fromAgent": "string",
+          "toAgent": "string",
+          "taskId": "string",
+          "response": "string",
+          "helpful": "boolean",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "HelpRequest": {
+        "kind": "interface",
+        "members": {
+          "requestId": "string",
+          "fromAgent": "string",
+          "taskId": "string",
+          "request": "string",
+          "context?": "Record<string, unknown>"
+        }
+      },
+      "HelpRequestedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"collaboration:help_requested\"",
+          "fromAgent": "string",
+          "taskId": "string",
+          "request": "string",
+          "targetAgents?": "string[]",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "HelpRequestEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"collaboration:help_request\"",
+          "from": "string",
+          "taskId": "string",
+          "request": "string",
+          "targetAgents?": "string[]",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "HelpResponse": {
+        "kind": "interface",
+        "members": {
+          "requestId": "string",
+          "fromAgent": "string",
+          "response": "string",
+          "helpful": "boolean"
+        }
+      },
+      "HelpResponseEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"collaboration:help_response\"",
+          "from": "string",
+          "to": "string",
+          "taskId": "string",
+          "response": "string",
+          "helpful": "boolean",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "HierarchicalStrategy": {
+        "kind": "class",
+        "members": {
+          "name": "\"hierarchical\"",
+          "setHierarchy": "(hierarchy: AgentHierarchy) => void",
+          "addManager": "(managerName: string, workers?: string[]) => void",
+          "addWorker": "(managerName: string, workerName: string) => void",
+          "selectAgent": "(task: TaskConfig, agents: CrewAgent[], _context: ExecutionContext) => Promise<DelegationResult>",
+          "reset": "() => void",
+          "getHierarchy": "() => AgentHierarchy",
+          "assignTasks": "(tasks: TaskConfig[], agents: CrewAgent[], context: ExecutionContext) => Promise<Map<string, string>>"
+        },
+        "constructors": [
+          "(config?: HierarchicalConfig) => HierarchicalStrategy"
+        ],
+        "statics": {}
+      },
+      "InMemoryCheckpointStorage": {
+        "kind": "class",
+        "members": {
+          "save": "(checkpoint: WorkflowCheckpoint) => Promise<string>",
+          "load": "(checkpointId: string) => Promise<WorkflowCheckpoint | null>",
+          "list": "(workflowId: string) => Promise<string[]>",
+          "delete": "(checkpointId: string) => Promise<void>",
+          "deleteAll": "(workflowId: string) => Promise<void>",
+          "clear": "() => void"
+        },
+        "constructors": ["() => InMemoryCheckpointStorage"],
+        "statics": {}
+      },
+      "Knowledge": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "contributor": "string",
+          "type": "\"fact\" | \"insight\" | \"procedure\" | \"example\" | \"warning\"",
+          "content": "string",
+          "tags": "string[]",
+          "confidence": "number",
+          "timestamp": "Date"
+        }
+      },
+      "KnowledgeBase": {
+        "kind": "class",
+        "members": {
+          "add": "(item: Omit<KnowledgeItem, \"id\" | \"created\" | \"updated\" | \"accessCount\">) => KnowledgeItem",
+          "get": "(id: string) => KnowledgeItem | undefined",
+          "update": "(id: string, updates: Partial<Omit<KnowledgeItem, \"id\" | \"created\" | \"accessCount\">>) => KnowledgeItem",
+          "delete": "(id: string) => boolean",
+          "search": "(query: string, options?: KnowledgeQueryOptions) => KnowledgeItem[]",
+          "getByTag": "(tag: string, limit?: number) => KnowledgeItem[]",
+          "getByType": "(type: KnowledgeType, limit?: number) => KnowledgeItem[]",
+          "getByContributor": "(contributor: string, limit?: number) => KnowledgeItem[]",
+          "getRelated": "(id: string, limit?: number) => KnowledgeItem[]",
+          "contributeKnowledge": "(agentName: string, type: KnowledgeType, title: string, content: string, tags?: string[], confidence?: number) => KnowledgeItem",
+          "addFact": "(title: string, content: string, tags?: string[], source?: string) => KnowledgeItem",
+          "addProcedure": "(title: string, steps: string[], tags?: string[]) => KnowledgeItem",
+          "addInsight": "(title: string, content: string, contributor: string, tags?: string[]) => KnowledgeItem",
+          "addWarning": "(title: string, content: string, tags?: string[]) => KnowledgeItem",
+          "getTags": "() => string[]",
+          "getTypes": "() => KnowledgeType[]",
+          "getContributors": "() => string[]",
+          "getAll": "() => KnowledgeItem[]",
+          "getCount": "() => number",
+          "clear": "() => void",
+          "export": "() => KnowledgeItem[]",
+          "import": "(items: KnowledgeItem[]) => number",
+          "getStatistics": "() => { totalItems: number; itemsByType: Record<string, number>; itemsByContributor: Record<string, number>; totalTags: number; averageConfidence: number; mostUsedTags: Array<{ tag: string; count: number; }>; }"
+        },
+        "constructors": ["(config?: KnowledgeBaseConfig) => KnowledgeBase"],
+        "statics": {}
+      },
+      "KnowledgeBaseConfig": {
+        "kind": "interface",
+        "members": {
+          "maxItems?": "number",
+          "autoIndex?": "boolean",
+          "minConfidence?": "number",
+          "deduplicate?": "boolean"
+        }
+      },
+      "KnowledgeContributedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"collaboration:knowledge_contributed\"",
+          "contributor": "string",
+          "topic": "string",
+          "content": "string",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "KnowledgeItem": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "KnowledgeType",
+          "title": "string",
+          "content": "string",
+          "tags": "string[]",
+          "source?": "string",
+          "contributor?": "string",
+          "confidence": "number",
+          "references?": "string[]",
+          "created": "Date",
+          "updated": "Date",
+          "accessCount": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "KnowledgeQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "type?": "KnowledgeType",
+          "tags?": "string[]",
+          "contributor?": "string",
+          "minConfidence?": "number",
+          "limit?": "number",
+          "sortBy?": "\"confidence\" | \"relevance\" | \"recency\" | \"access\""
+        }
+      },
+      "KnowledgeSharedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"collaboration:knowledge_shared\"",
+          "fromAgent": "string",
+          "topic": "string",
+          "content": "string",
+          "confidence": "number",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "KnowledgeType": {
+        "kind": "type",
+        "signature": "\"fact\" | \"insight\" | \"procedure\" | \"example\" | \"warning\" | \"concept\" | \"rule\" | \"definition\""
+      },
+      "LoopBuilder": {
+        "kind": "class",
+        "members": {
+          "do": "(builder: (b: WorkflowBuilder) => WorkflowBuilder) => LoopBuilder",
+          "maxIterations": "(max: number) => LoopBuilder",
+          "endLoop": "() => WorkflowBuilder"
+        },
+        "constructors": [
+          "(parent: WorkflowBuilder, condition: ConditionFn) => LoopBuilder"
+        ],
+        "statics": {}
+      },
+      "LoopStepConfig": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "type?": "string",
+          "condition": "ConditionFn",
+          "body?": "WorkflowStepConfig",
+          "bodySteps?": "WorkflowStepConfig[]",
+          "maxIterations?": "number"
+        }
+      },
+      "ManagerConfig": {
+        "kind": "interface",
+        "members": {
+          "role": "RoleConfig",
+          "model": "string",
+          "provider": "string",
+          "allowDelegation?": "boolean",
+          "reviewsOutput?": "boolean",
+          "maxDelegations?": "number"
+        }
+      },
+      "MemoryChangeEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"set\" | \"delete\" | \"clear\"",
+          "key?": "string",
+          "value?": "unknown",
+          "previousValue?": "unknown",
+          "agent?": "string",
+          "timestamp": "Date"
+        }
+      },
+      "MemoryNamespace": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "data": "Map<string, unknown>",
+          "created": "Date",
+          "lastAccessed": "Date"
+        }
+      },
+      "MessageRole": {
+        "kind": "type",
+        "signature": "\"user\" | \"assistant\" | \"system\" | \"tool\""
+      },
+      "MetricsUpdateEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"metrics:update\"",
+          "metrics": "Partial<CrewMetrics>",
+          "interval": "\"task\" | \"tick\" | \"minute\"",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "MultiAgentMessage": {
+        "kind": "interface",
+        "members": {
+          "agentName": "string",
+          "replyTo?": "string",
+          "threadId?": "string",
+          "id": "string",
+          "role": "MessageRole",
+          "content": "string",
+          "timestamp": "Date",
+          "metadata?": "{ toolCall?: { name: string; input: unknown; output?: unknown; }; tokens?: number; model?: string; taskId?: string; }"
+        }
+      },
+      "ParallelExecutionOptions": {
+        "kind": "interface",
+        "members": {
+          "maxConcurrency?": "number",
+          "taskTimeout?": "number",
+          "failFast?": "boolean",
+          "continueOnError?": "boolean"
+        }
+      },
+      "ParallelExecutor": {
+        "kind": "class",
+        "members": {
+          "executeBatch": "(tasks: TaskConfig[], executor: (task: TaskConfig) => Promise<TaskResult>, _context?: ExecutionContext) => Promise<BatchResult>",
+          "executeWithAgents": "(tasks: TaskConfig[], agents: CrewAgent[], context: ExecutionContext) => Promise<BatchResult>",
+          "map": "<T, R>(items: T[], mapper: (item: T, index: number) => Promise<R>) => Promise<Array<{ item: T; result?: R; error?: string; }>>",
+          "executeBatches": "<T, R>(items: T[], batchSize: number, processor: (batch: T[]) => Promise<R[]>) => Promise<R[]>"
+        },
+        "constructors": [
+          "(options?: ParallelExecutionOptions) => ParallelExecutor"
+        ],
+        "statics": {}
+      },
+      "ParallelStepConfig": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "type?": "string",
+          "steps": "WorkflowStepConfig[]",
+          "waitFor": "\"all\" | \"any\" | \"first-success\"",
+          "maxConcurrent?": "number"
+        }
+      },
+      "ParallelTaskResult": {
+        "kind": "interface",
+        "members": {
+          "taskId": "string",
+          "status": "\"failed\" | \"success\" | \"timeout\"",
+          "result?": "TaskResult",
+          "error?": "string",
+          "executionTimeMs": "number"
+        }
+      },
+      "PRIORITY_WEIGHTS": {
+        "kind": "value",
+        "signature": "Record<TaskPriority, number>"
+      },
+      "PROFICIENCY_WEIGHTS": {
+        "kind": "value",
+        "signature": "Record<ProficiencyLevel, number>"
+      },
+      "ProficiencyLevel": {
+        "kind": "type",
+        "signature": "\"novice\" | \"intermediate\" | \"expert\" | \"master\""
+      },
+      "RankedAgent": {
+        "kind": "interface",
+        "members": {
+          "agentName": "string",
+          "score": "number",
+          "matchedCapabilities": "Capability[]",
+          "missingCapabilities": "Capability[]"
+        }
+      },
+      "RegisteredAgent": {
+        "kind": "interface",
+        "members": {
+          "agent": "T",
+          "status": "AgentStatus",
+          "currentTask?": "string",
+          "registeredAt": "Date",
+          "lastActiveAt?": "Date",
+          "tasksCompleted": "number",
+          "tasksFailed": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "ResearchCrewOptions": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "model?": "string",
+          "provider?": "string",
+          "includeWriter?": "boolean",
+          "depth?": "\"standard\" | \"shallow\" | \"deep\"",
+          "tools?": "string[]"
+        }
+      },
+      "ResearchTasks": {
+        "kind": "value",
+        "signature": "{ research(topic: string, depth?: \"shallow\" | \"standard\" | \"deep\"): TaskConfig; analyze(data: string, focusAreas?: string[]): TaskConfig; writeReport(topic: string, format?: \"summary\" | \"detailed\" | \"executive\"): TaskConfig; }"
+      },
+      "Resolution": {
+        "kind": "interface",
+        "members": {
+          "conflictId": "string",
+          "strategy": "ResolutionStrategy",
+          "winner?": "AgentResponse",
+          "merged?": "string",
+          "explanation": "string",
+          "successful": "boolean",
+          "escalated": "boolean",
+          "resolved": "Date"
+        }
+      },
+      "ResolutionStrategy": {
+        "kind": "type",
+        "signature": "\"consensus\" | \"voting\" | \"merge\" | \"authority\" | \"human\" | \"newest\" | \"highest-confidence\""
+      },
+      "RetryConfig": {
+        "kind": "interface",
+        "members": {
+          "maxAttempts": "number",
+          "delayMs?": "number",
+          "backoffMultiplier?": "number",
+          "maxDelayMs?": "number",
+          "retryOn?": "string[]"
+        }
+      },
+      "Role": {
+        "kind": "class",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "capabilities": "Capability[]",
+          "systemPrompt": "string",
+          "goals": "string[]",
+          "constraints": "string[]",
+          "backstory": "string",
+          "canDelegate": "boolean",
+          "canReceiveDelegation": "boolean",
+          "maxConcurrentTasks": "number",
+          "generateSystemPrompt": "() => string",
+          "hasCapability": "(name: string) => boolean",
+          "getCapability": "(name: string) => Capability | undefined",
+          "getProficiency": "(name: string) => ProficiencyLevel | undefined",
+          "getProficiencyScore": "(name: string) => number",
+          "getRequiredTools": "() => string[]",
+          "getKeywords": "() => string[]",
+          "matchCapabilities": "(required: Capability[]) => CapabilityMatch",
+          "calculateRelevanceScore": "(taskDescription: string) => number",
+          "toJSON": "() => RoleConfig"
+        },
+        "constructors": ["(config: RoleConfig) => Role"],
+        "statics": {
+          "fromJSON": "(json: RoleConfig) => Role",
+          "simple": "(name: string, description: string, systemPrompt: string, capabilities?: string[]) => Role"
+        }
+      },
+      "RoleConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "capabilities": "Capability[]",
+          "systemPrompt": "string",
+          "goals?": "string[]",
+          "constraints?": "string[]",
+          "backstory?": "string",
+          "canDelegate?": "boolean",
+          "canReceiveDelegation?": "boolean",
+          "maxConcurrentTasks?": "number"
+        }
+      },
+      "RoundRobinStrategy": {
+        "kind": "class",
+        "members": {
+          "name": "\"round-robin\"",
+          "selectAgent": "(task: TaskConfig, agents: CrewAgent[], _context: ExecutionContext) => Promise<DelegationResult>",
+          "assignTasks": "(tasks: TaskConfig[], agents: CrewAgent[], _context: ExecutionContext) => Promise<Map<string, string>>",
+          "reset": "() => void",
+          "getCurrentPosition": "() => number",
+          "setPosition": "(position: number) => void"
+        },
+        "constructors": ["(config?: RoundRobinConfig) => RoundRobinStrategy"],
+        "statics": {}
+      },
+      "SharedMemory": {
+        "kind": "class",
+        "members": {
+          "setShared": "(key: string, value: unknown, agent?: string) => void",
+          "getShared": "<T>(key: string) => T | undefined",
+          "deleteShared": "(key: string, agent?: string) => boolean",
+          "hasShared": "(key: string) => boolean",
+          "getSharedKeys": "() => string[]",
+          "setForAgent": "(agentName: string, key: string, value: unknown) => void",
+          "getForAgent": "<T>(agentName: string, key: string) => T | undefined",
+          "deleteForAgent": "(agentName: string, key: string) => boolean",
+          "getAgentKeys": "(agentName: string) => string[]",
+          "clearAgent": "(agentName: string) => void",
+          "broadcast": "(key: string, value: unknown, fromAgent?: string) => void",
+          "createNamespace": "(name: string) => MemoryNamespace",
+          "deleteNamespace": "(name: string) => boolean",
+          "clearNamespace": "(name: string, agent?: string) => void",
+          "getNamespaces": "() => string[]",
+          "set": "(namespace: string, key: string, value: unknown, agent?: string) => void",
+          "get": "<T>(namespace: string, key: string) => T | undefined",
+          "delete": "(namespace: string, key: string, agent?: string) => boolean",
+          "has": "(namespace: string, key: string) => boolean",
+          "getKeys": "(namespace: string) => string[]",
+          "getHistory": "(filter?: { agent?: string; key?: string; type?: \"set\" | \"delete\" | \"clear\"; since?: Date; }) => MemoryChangeEvent[]",
+          "clearHistory": "() => void",
+          "export": "() => Record<string, Record<string, unknown>>",
+          "import": "(data: Record<string, Record<string, unknown>>) => void",
+          "clear": "() => void",
+          "getStatistics": "() => { totalNamespaces: number; totalEntries: number; entriesByNamespace: Record<string, number>; historyEntries: number; }",
+          "eventNames": "() => (\"change\" | \"namespaceCreated\" | \"namespaceDeleted\")[]",
+          "listeners": "<T extends \"change\" | \"namespaceCreated\" | \"namespaceDeleted\">(event: T) => ((...args: EventEmitter.ArgumentMap<{ change: (event: MemoryChangeEvent) => void; namespaceCreated: (name: string) => void; namespaceDeleted: (name: string) => void; }>[Extract<T, \"change\" | \"namespaceCreated\" | \"namespaceDeleted\">]) => void)[]",
+          "listenerCount": "(event: \"change\" | \"namespaceCreated\" | \"namespaceDeleted\") => number",
+          "emit": "<T extends \"change\" | \"namespaceCreated\" | \"namespaceDeleted\">(event: T, ...args: EventEmitter.ArgumentMap<{ change: (event: MemoryChangeEvent) => void; namespaceCreated: (name: string) => void; namespaceDeleted: (name: string) => void; }>[Extract<T, \"change\" | \"namespaceCreated\" | \"namespaceDeleted\">]) => boolean",
+          "on": "<T extends \"change\" | \"namespaceCreated\" | \"namespaceDeleted\">(event: T, fn: (...args: EventEmitter.ArgumentMap<{ change: (event: MemoryChangeEvent) => void; namespaceCreated: (name: string) => void; namespaceDeleted: (name: string) => void; }>[Extract<T, \"change\" | \"namespaceCreated\" | \"namespaceDeleted\">]) => void, context?: any) => SharedMemory",
+          "addListener": "<T extends \"change\" | \"namespaceCreated\" | \"namespaceDeleted\">(event: T, fn: (...args: EventEmitter.ArgumentMap<{ change: (event: MemoryChangeEvent) => void; namespaceCreated: (name: string) => void; namespaceDeleted: (name: string) => void; }>[Extract<T, \"change\" | \"namespaceCreated\" | \"namespaceDeleted\">]) => void, context?: any) => SharedMemory",
+          "once": "<T extends \"change\" | \"namespaceCreated\" | \"namespaceDeleted\">(event: T, fn: (...args: EventEmitter.ArgumentMap<{ change: (event: MemoryChangeEvent) => void; namespaceCreated: (name: string) => void; namespaceDeleted: (name: string) => void; }>[Extract<T, \"change\" | \"namespaceCreated\" | \"namespaceDeleted\">]) => void, context?: any) => SharedMemory",
+          "removeListener": "<T extends \"change\" | \"namespaceCreated\" | \"namespaceDeleted\">(event: T, fn?: (...args: EventEmitter.ArgumentMap<{ change: (event: MemoryChangeEvent) => void; namespaceCreated: (name: string) => void; namespaceDeleted: (name: string) => void; }>[Extract<T, \"change\" | \"namespaceCreated\" | \"namespaceDeleted\">]) => void, context?: any, once?: boolean) => SharedMemory",
+          "off": "<T extends \"change\" | \"namespaceCreated\" | \"namespaceDeleted\">(event: T, fn?: (...args: EventEmitter.ArgumentMap<{ change: (event: MemoryChangeEvent) => void; namespaceCreated: (name: string) => void; namespaceDeleted: (name: string) => void; }>[Extract<T, \"change\" | \"namespaceCreated\" | \"namespaceDeleted\">]) => void, context?: any, once?: boolean) => SharedMemory",
+          "removeAllListeners": "(event?: \"change\" | \"namespaceCreated\" | \"namespaceDeleted\") => SharedMemory"
+        },
+        "constructors": ["(config?: SharedMemoryConfig) => SharedMemory"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "SharedMemoryConfig": {
+        "kind": "interface",
+        "members": {
+          "maxEntriesPerNamespace?": "number",
+          "trackHistory?": "boolean",
+          "maxHistoryEntries?": "number",
+          "persist?": "boolean"
+        }
+      },
+      "StepHandler": {
+        "kind": "type",
+        "signature": "(context: WorkflowContext) => Promise<StepResult>"
+      },
+      "StepMode": {
+        "kind": "type",
+        "signature": "\"sequential\" | \"parallel\" | \"conditional\" | \"loop\""
+      },
+      "StepResult": {
+        "kind": "interface",
+        "members": {
+          "event": "CrewEvent",
+          "breakpointHit?": "Breakpoint",
+          "agentStates": "Map<string, AgentInspection>",
+          "continueExecution": "boolean"
+        }
+      },
+      "STRATEGY_TYPES": {
+        "kind": "value",
+        "signature": "DelegationStrategyType[]"
+      },
+      "Task": {
+        "kind": "class",
+        "members": {
+          "id": "string",
+          "description": "string",
+          "expectedOutput": "string",
+          "priority": "TaskPriority",
+          "dependencies": "string[]",
+          "deadline?": "Date",
+          "context": "Record<string, unknown>",
+          "assignTo?": "string",
+          "requiredCapabilities": "string[]",
+          "estimatedTokens?": "number",
+          "maxRetries": "number",
+          "timeoutMs?": "number",
+          "tags": "string[]",
+          "status": "TaskStatus",
+          "assignedAgent": "string",
+          "result": "TaskResult",
+          "metadata": "TaskMetadata",
+          "isCompleted": "boolean",
+          "isFailed": "boolean",
+          "isPending": "boolean",
+          "isBlocked": "boolean",
+          "isInProgress": "boolean",
+          "isAssigned": "boolean",
+          "attempts": "number",
+          "assign": "(agentName: string) => void",
+          "start": "() => void",
+          "complete": "(result: Omit<TaskResult, \"completedAt\" | \"completedBy\">) => void",
+          "fail": "(error: string) => void",
+          "block": "(reason?: string) => void",
+          "unblock": "() => void",
+          "cancel": "(reason?: string) => void",
+          "reset": "() => void",
+          "canStart": "(completedTaskIds?: Set<string>) => boolean",
+          "dependenciesSatisfied": "(completedTaskIds: Set<string>) => boolean",
+          "canRetry": "() => boolean",
+          "isPastDeadline": "() => boolean",
+          "getTimeRemaining": "() => number | null",
+          "getPriorityWeight": "() => number",
+          "compareTo": "(other: Task) => number",
+          "getState": "() => TaskState",
+          "toConfig": "() => TaskConfig",
+          "toJSON": "() => TaskState"
+        },
+        "constructors": ["(config: TaskConfig) => Task"],
+        "statics": {
+          "fromState": "(state: TaskState) => Task"
+        }
+      },
+      "TaskAssignedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"task:assigned\"",
+          "taskId": "string",
+          "agentName": "string",
+          "reason": "string",
+          "strategy": "DelegationStrategyType",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "TaskBid": {
+        "kind": "interface",
+        "members": {
+          "agentName": "string",
+          "taskId": "string",
+          "confidence": "number",
+          "estimatedTime?": "number",
+          "estimatedCost?": "number",
+          "reasoning": "string",
+          "capabilities": "string[]"
+        }
+      },
+      "TaskCompletedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"task:completed\"",
+          "taskId": "string",
+          "agentName": "string",
+          "result": "TaskResult",
+          "durationMs": "number",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "TaskConfig": {
+        "kind": "interface",
+        "members": {
+          "id?": "string",
+          "description": "string",
+          "expectedOutput": "string",
+          "priority?": "TaskPriority",
+          "dependencies?": "string[]",
+          "deadline?": "Date",
+          "context?": "Record<string, unknown>",
+          "assignTo?": "string",
+          "requiredCapabilities?": "string[]",
+          "estimatedTokens?": "number",
+          "maxRetries?": "number",
+          "timeoutMs?": "number",
+          "tags?": "string[]"
+        }
+      },
+      "TaskFailedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"task:failed\"",
+          "taskId": "string",
+          "agentName": "string",
+          "error": "string",
+          "willRetry": "boolean",
+          "attempt": "number",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "TaskMetadata": {
+        "kind": "interface",
+        "members": {
+          "createdAt": "Date",
+          "updatedAt": "Date",
+          "attempts": "number",
+          "assignedAt?": "Date",
+          "startedAt?": "Date",
+          "estimatedDuration?": "number",
+          "actualDuration?": "number",
+          "statusHistory?": "{ status: TaskStatus; timestamp: Date; reason?: string; }[]"
+        }
+      },
+      "TaskPriority": {
+        "kind": "type",
+        "signature": "\"low\" | \"high\" | \"medium\" | \"critical\""
+      },
+      "TaskProgressEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"task:progress\"",
+          "taskId": "string",
+          "agentName": "string",
+          "progress": "number",
+          "message?": "string",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "TaskQueue": {
+        "kind": "class",
+        "members": {
+          "enqueue": "(task: Task) => void",
+          "enqueueMany": "(tasks: Task[]) => void",
+          "dequeue": "() => Task | undefined",
+          "peek": "() => Task | undefined",
+          "get": "(id: string) => Task | undefined",
+          "remove": "(id: string) => Task | undefined",
+          "has": "(id: string) => boolean",
+          "clear": "() => void",
+          "getByStatus": "(status: TaskStatus) => Task[]",
+          "getByPriority": "(priority: TaskPriority) => Task[]",
+          "getReadyTasks": "(completedTaskIds?: Set<string>) => Task[]",
+          "getByAgent": "(agentName: string) => Task[]",
+          "getByTag": "(tag: string) => Task[]",
+          "getPending": "() => Task[]",
+          "getBlocked": "() => Task[]",
+          "getInProgress": "() => Task[]",
+          "getFailed": "() => Task[]",
+          "getRetryable": "() => Task[]",
+          "getOverdue": "() => Task[]",
+          "getNextReady": "(n: number, completedTaskIds?: Set<string>) => Task[]",
+          "size": "number",
+          "isEmpty": "() => boolean",
+          "isFull": "() => boolean",
+          "getAll": "() => Task[]",
+          "getAllIds": "() => string[]",
+          "getStats": "() => TaskQueueStats",
+          "sort": "() => void",
+          "updateBlockedTasks": "(completedTaskIds: Set<string>) => number",
+          "blockDependentTasks": "(failedTaskId: string) => number",
+          "reprioritize": "(taskId: string, _newPriority: TaskPriority) => boolean",
+          "forEach": "(callback: (task: Task, index: number) => void) => void",
+          "filter": "(predicate: (task: Task) => boolean) => Task[]",
+          "find": "(predicate: (task: Task) => boolean) => Task | undefined",
+          "__@iterator": "() => Iterator<Task>"
+        },
+        "constructors": ["(config?: TaskQueueConfig) => TaskQueue"],
+        "statics": {}
+      },
+      "TaskQueueConfig": {
+        "kind": "interface",
+        "members": {
+          "maxSize?": "number",
+          "autoSort?": "boolean",
+          "defaultPriority?": "\"low\" | \"high\" | \"medium\" | \"critical\""
+        }
+      },
+      "TaskQueuedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"task:queued\"",
+          "taskId": "string",
+          "description": "string",
+          "priority": "string",
+          "dependencies": "string[]",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "TaskQueueStats": {
+        "kind": "interface",
+        "members": {
+          "total": "number",
+          "byStatus": "Record<TaskStatus, number>",
+          "byPriority": "Record<TaskPriority, number>",
+          "overdue": "number",
+          "retryable": "number"
+        }
+      },
+      "TaskResult": {
+        "kind": "interface",
+        "members": {
+          "output": "string",
+          "structuredOutput?": "unknown",
+          "quality?": "number",
+          "completedAt": "Date",
+          "iterations": "number",
+          "tokensUsed": "number",
+          "latencyMs?": "number",
+          "cost?": "number",
+          "completedBy": "string",
+          "error?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "TaskRetriedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"task:retried\"",
+          "taskId": "string",
+          "agentName": "string",
+          "attempt": "number",
+          "maxAttempts": "number",
+          "reason": "string",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "TaskStartedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"task:started\"",
+          "taskId": "string",
+          "agentName": "string",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "TaskState": {
+        "kind": "interface",
+        "members": {
+          "config": "TaskConfig",
+          "status": "TaskStatus",
+          "assignedAgent?": "string",
+          "result?": "TaskResult",
+          "metadata": "TaskMetadata"
+        }
+      },
+      "TaskStatus": {
+        "kind": "type",
+        "signature": "\"completed\" | \"failed\" | \"pending\" | \"assigned\" | \"in_progress\" | \"blocked\" | \"cancelled\""
+      },
+      "TimelineEntry": {
+        "kind": "interface",
+        "members": {
+          "timestamp": "Date",
+          "type?": "string",
+          "event?": "string",
+          "agentName?": "string",
+          "entityId?": "string",
+          "taskId?": "string",
+          "description?": "string",
+          "data?": "Record<string, unknown>"
+        }
+      },
+      "ValidationResult": {
+        "kind": "interface",
+        "members": {
+          "valid": "boolean",
+          "errors": "string[]",
+          "warnings": "string[]"
+        }
+      },
+      "workflow": {
+        "kind": "function",
+        "signature": "(name: string) => WorkflowBuilder"
+      },
+      "WorkflowBuilder": {
+        "kind": "class",
+        "members": {
+          "describe": "(description: string) => WorkflowBuilder",
+          "addStep": "(name: string, handler: StepHandler, options?: Partial<WorkflowStepConfig>) => WorkflowBuilder",
+          "parallel": "(...steps: Array<{ name: string; handler: StepHandler; }>) => WorkflowBuilder",
+          "sequential": "(...steps: Array<{ name: string; handler: StepHandler; }>) => WorkflowBuilder",
+          "when": "(condition: ConditionFn) => BranchBuilder",
+          "while": "(condition: ConditionFn) => LoopBuilder",
+          "checkpoint": "(name: string) => WorkflowBuilder",
+          "enableCheckpoints": "(interval?: number | \"after-step\") => WorkflowBuilder",
+          "task": "(name: string, description: string, options?: { agent?: string; requiredCapabilities?: string[]; timeout?: number; }) => WorkflowBuilder",
+          "crew": "(name: string, description: string, options?: { tasks?: Array<{ description: string; expectedOutput: string; }>; timeout?: number; }) => WorkflowBuilder",
+          "addConditional": "(config: ConditionalStepConfig, thenSteps: StepDefinition[], elseSteps: StepDefinition[]) => void",
+          "addLoop": "(config: LoopStepConfig, bodySteps: StepDefinition[]) => void",
+          "getSteps": "() => StepDefinition[]",
+          "build": "() => WorkflowDefinition",
+          "getHandler": "(stepName: string) => StepHandler | undefined",
+          "validate": "() => { valid: boolean; errors: string[]; }"
+        },
+        "constructors": ["(name: string) => WorkflowBuilder"],
+        "statics": {}
+      },
+      "WorkflowCheckpoint": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "workflowId": "string",
+          "workflowName?": "string",
+          "timestamp": "Date",
+          "lastCompletedStep?": "string",
+          "stepIndex?": "number",
+          "stepResults": "Map<string, StepResult> | Record<string, StepResult>",
+          "state?": "Map<string, unknown>",
+          "variables": "Record<string, unknown>",
+          "input?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "WorkflowCheckpointEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"workflow:checkpoint\"",
+          "workflowId": "string",
+          "checkpointId": "string",
+          "stepName": "string",
+          "canResume": "boolean",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "WorkflowContext": {
+        "kind": "interface",
+        "members": {
+          "workflowId?": "string",
+          "currentStep?": "string",
+          "stepName?": "string",
+          "results?": "Map<string, StepResult>",
+          "stepResults?": "Map<string, StepResult>",
+          "state?": "Map<string, unknown>",
+          "variables": "Map<string, unknown> | Record<string, unknown>",
+          "input?": "string",
+          "crew?": "unknown",
+          "signal?": "AbortSignal",
+          "setVariable?": "(key: string, value: unknown) => void",
+          "getVariable?": "(key: string) => unknown",
+          "emit?": "(event: Record<string, unknown>) => void",
+          "isAborted?": "() => boolean"
+        }
+      },
+      "WorkflowDefinition": {
+        "kind": "interface",
+        "members": {
+          "id?": "string",
+          "name": "string",
+          "description?": "string",
+          "version?": "string",
+          "steps": "WorkflowStepConfig[] | WorkflowStep[]",
+          "entryPoint?": "string",
+          "timeoutMs?": "number",
+          "checkpointing?": "CheckpointConfig",
+          "handlers?": "Map<string, StepHandler>"
+        }
+      },
+      "WorkflowState": {
+        "kind": "interface",
+        "members": {
+          "currentStepIndex": "number",
+          "stepResults": "Map<string, StepResult>",
+          "variables": "Map<string, unknown>",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "WorkflowStep": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "type": "StepMode",
+          "config": "ConditionalStepConfig | WorkflowStepConfig | LoopStepConfig | ParallelStepConfig",
+          "dependencies": "string[]",
+          "nextSteps": "string[]"
+        }
+      },
+      "WorkflowStepCompletedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"workflow:step_completed\"",
+          "workflowId": "string",
+          "stepName": "string",
+          "result": "StepResult",
+          "nextSteps": "string[]",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "WorkflowStepConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "type?": "\"step\" | \"task\" | \"parallel\" | \"conditional\" | \"loop\" | \"crew\" | \"checkpoint\"",
+          "description?": "string",
+          "agent?": "string",
+          "agentName?": "string",
+          "task?": "TaskConfig",
+          "taskConfig?": "TaskConfig",
+          "handler?": "StepHandler",
+          "dependsOn?": "string[]",
+          "timeoutMs?": "number",
+          "retry?": "RetryConfig",
+          "checkpoint?": "boolean"
+        }
+      },
+      "WorkflowStepStartedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"workflow:step_started\"",
+          "workflowId": "string",
+          "stepName": "string",
+          "agentName?": "string",
+          "timestamp": "Date",
+          "crewName": "string"
+        }
+      },
+      "WritingCrewOptions": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "model?": "string",
+          "provider?": "string",
+          "contentType?": "\"technical\" | \"blog\" | \"marketing\" | \"creative\" | \"general\"",
+          "audience?": "string",
+          "tools?": "string[]"
+        }
+      },
+      "WritingTasks": {
+        "kind": "value",
+        "signature": "{ draft(topic: string, wordCount?: number, style?: string): TaskConfig; edit(content: string, focusAreas?: string[]): TaskConfig; proofread(content: string): TaskConfig; blogPost(topic: string, keywords?: string[]): TaskConfig; technicalDoc(subject: string, audience?: \"beginner\" | \"intermediate\" | \"advanced\"): TaskConfig; }"
+      }
+    },
+    "./nestjs": {
+      "AssignTo": {
+        "kind": "function",
+        "signature": "(agentName: string) => MethodDecorator"
+      },
+      "createCrewsService": {
+        "kind": "function",
+        "signature": "(options?: CrewsModuleOptions) => CrewsService"
+      },
+      "CrewDef": {
+        "kind": "function",
+        "signature": "(config: Partial<CrewConfig>) => ClassDecorator"
+      },
+      "CREWS_MODULE_OPTIONS": {
+        "kind": "value",
+        "signature": "\"CREWS_MODULE_OPTIONS\""
+      },
+      "CREWS_SERVICE": {
+        "kind": "value",
+        "signature": "\"CREWS_SERVICE\""
+      },
+      "CrewsModule": {
+        "kind": "class",
+        "members": {},
+        "constructors": ["() => CrewsModule"],
+        "statics": {
+          "forRoot": "(options?: CrewsModuleOptions) => DynamicModule",
+          "forRootAsync": "(options: CrewsModuleAsyncOptions) => DynamicModule",
+          "forFeature": "(crews: CrewConfig[]) => DynamicModule"
+        }
+      },
+      "CrewsModuleAsyncOptions": {
+        "kind": "interface",
+        "members": {
+          "imports?": "Type<unknown>[]",
+          "useFactory?": "(...args: unknown[]) => Promise<CrewsModuleOptions> | CrewsModuleOptions",
+          "inject?": "unknown[]",
+          "global?": "boolean"
+        }
+      },
+      "CrewsModuleOptions": {
+        "kind": "interface",
+        "members": {
+          "crews?": "CrewConfig[]",
+          "defaultStrategy?": "DelegationStrategyType",
+          "enableMonitoring?": "boolean",
+          "enableDebug?": "boolean",
+          "global?": "boolean"
+        }
+      },
+      "CrewsService": {
+        "kind": "class",
+        "members": {
+          "onModuleInit": "() => Promise<void>",
+          "onModuleDestroy": "() => Promise<void>",
+          "registerCrew": "(config: CrewConfig) => Promise<Crew>",
+          "unregisterCrew": "(name: string) => boolean",
+          "getCrew": "(name: string) => Crew | undefined",
+          "getCrewNames": "() => string[]",
+          "hasCrew": "(name: string) => boolean",
+          "runCrew": "(name: string, options?: CrewExecutionOptions) => Promise<CrewResult>",
+          "runCrewStream": "(name: string, options?: CrewExecutionOptions) => AsyncGenerator<CrewEvent>",
+          "runCrewWithCallback": "(name: string, onEvent: (event: CrewEvent) => void, options?: CrewExecutionOptions) => Promise<CrewResult>",
+          "pauseCrew": "(name: string) => void",
+          "resumeCrew": "(name: string) => void",
+          "abortCrew": "(name: string) => void",
+          "getDashboard": "(name: string) => CrewDashboard | undefined",
+          "getDebugMode": "(name: string) => DebugMode | undefined",
+          "getCrewStatus": "(name: string) => ReturnType<Crew[\"getStatus\"]> | undefined",
+          "getCrewMetrics": "(name: string) => ReturnType<Crew[\"getMetrics\"]> | undefined",
+          "getAllStatus": "() => Map<string, ReturnType<Crew[\"getStatus\"]>>",
+          "healthCheck": "() => Promise<{ healthy: boolean; crews: Array<{ name: string; status: string; healthy: boolean; }>; }>"
+        },
+        "constructors": ["(options?: CrewsModuleOptions) => CrewsService"],
+        "statics": {}
+      },
+      "DependsOn": {
+        "kind": "function",
+        "signature": "(...taskNames: string[]) => MethodDecorator"
+      },
+      "getCrewMetadata": {
+        "kind": "function",
+        "signature": "(target: Function) => Partial<CrewConfig> | undefined"
+      },
+      "getEventHandlerMetadata": {
+        "kind": "function",
+        "signature": "(target: Function) => Array<{ eventType: string; methodKey: string | symbol; handler: Function; }>"
+      },
+      "getInjectCrewMetadata": {
+        "kind": "function",
+        "signature": "(target: Function) => Array<{ index: number; name?: string; }>"
+      },
+      "getRoleMetadata": {
+        "kind": "function",
+        "signature": "(target: Function) => Array<{ propertyKey: string | symbol; config: RoleConfig; }>"
+      },
+      "getTaskMetadata": {
+        "kind": "function",
+        "signature": "(target: Function) => Array<{ methodKey: string | symbol; config: Partial<TaskConfig>; handler: Function; }>"
+      },
+      "InjectCrew": {
+        "kind": "function",
+        "signature": "(name?: string) => ParameterDecorator"
+      },
+      "ManagedCrew": {
+        "kind": "interface",
+        "members": {
+          "crew": "Crew",
+          "dashboard?": "CrewDashboard",
+          "debugMode?": "DebugMode"
+        }
+      },
+      "OnCrewEvent": {
+        "kind": "function",
+        "signature": "(eventType: string) => MethodDecorator"
+      },
+      "Priority": {
+        "kind": "function",
+        "signature": "(priority: \"critical\" | \"high\" | \"medium\" | \"low\") => MethodDecorator"
+      },
+      "RequireCapability": {
+        "kind": "function",
+        "signature": "(...capabilities: string[]) => PropertyDecorator"
+      },
+      "Retry": {
+        "kind": "function",
+        "signature": "(maxRetries: number) => MethodDecorator"
+      },
+      "RoleDef": {
+        "kind": "function",
+        "signature": "(config: RoleConfig) => PropertyDecorator"
+      },
+      "TaskDef": {
+        "kind": "function",
+        "signature": "(config: Partial<TaskConfig>) => MethodDecorator"
+      },
+      "Timeout": {
+        "kind": "function",
+        "signature": "(ms: number) => MethodDecorator"
+      }
+    },
+    "./templates": {
+      "CodeReviewCrewOptions": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "model?": "string",
+          "provider?": "string",
+          "languages?": "string[]",
+          "includeSecurity?": "boolean",
+          "includePerformance?": "boolean",
+          "strictness?": "\"relaxed\" | \"standard\" | \"strict\"",
+          "tools?": "string[]"
+        }
+      },
+      "CodeReviewTasks": {
+        "kind": "value",
+        "signature": "{ review(code: string, language?: string, context?: string): TaskConfig; securityReview(code: string, language?: string): TaskConfig; performanceReview(code: string, language?: string): TaskConfig; pullRequestReview(diff: string, prDescription?: string): TaskConfig; architectureReview(description: string, codebase?: string): TaskConfig; }"
+      },
+      "createCodeReviewCrew": {
+        "kind": "function",
+        "signature": "(options?: CodeReviewCrewOptions) => Crew"
+      },
+      "createCodeReviewCrewConfig": {
+        "kind": "function",
+        "signature": "(options?: CodeReviewCrewOptions) => CrewConfig"
+      },
+      "createCustomerSupportCrew": {
+        "kind": "function",
+        "signature": "(options?: CustomerSupportCrewOptions) => Crew"
+      },
+      "createCustomerSupportCrewConfig": {
+        "kind": "function",
+        "signature": "(options?: CustomerSupportCrewOptions) => CrewConfig"
+      },
+      "createResearchCrew": {
+        "kind": "function",
+        "signature": "(options?: ResearchCrewOptions) => Crew"
+      },
+      "createResearchCrewConfig": {
+        "kind": "function",
+        "signature": "(options?: ResearchCrewOptions) => CrewConfig"
+      },
+      "createWritingCrew": {
+        "kind": "function",
+        "signature": "(options?: WritingCrewOptions) => Crew"
+      },
+      "createWritingCrewConfig": {
+        "kind": "function",
+        "signature": "(options?: WritingCrewOptions) => CrewConfig"
+      },
+      "CustomerSupportCrewOptions": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "model?": "string",
+          "provider?": "string",
+          "productName?": "string",
+          "companyName?": "string",
+          "supportStyle?": "\"formal\" | \"friendly\" | \"technical\"",
+          "includeSpecialist?": "boolean",
+          "includeEscalation?": "boolean",
+          "tools?": "string[]"
+        }
+      },
+      "CustomerSupportTasks": {
+        "kind": "value",
+        "signature": "{ handleTicket(customerMessage: string, priority?: \"low\" | \"normal\" | \"high\" | \"urgent\", customerTier?: string): TaskConfig; resolveTechnicalIssue(issueDescription: string, errorLogs?: string, environment?: string): TaskConfig; handleEscalation(caseHistory: string, customerSentiment?: \"frustrated\" | \"angry\" | \"neutral\", businessImpact?: string): TaskConfig; respondToFeedback(feedback: string, sentiment: \"positive\" | \"neutral\" | \"negative\"): TaskConfig; createKnowledgeBaseArticle(topic: string, resolution: string): TaskConfig; }"
+      },
+      "ResearchCrewOptions": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "model?": "string",
+          "provider?": "string",
+          "includeWriter?": "boolean",
+          "depth?": "\"standard\" | \"shallow\" | \"deep\"",
+          "tools?": "string[]"
+        }
+      },
+      "ResearchTasks": {
+        "kind": "value",
+        "signature": "{ research(topic: string, depth?: \"shallow\" | \"standard\" | \"deep\"): TaskConfig; analyze(data: string, focusAreas?: string[]): TaskConfig; writeReport(topic: string, format?: \"summary\" | \"detailed\" | \"executive\"): TaskConfig; }"
+      },
+      "WritingCrewOptions": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "model?": "string",
+          "provider?": "string",
+          "contentType?": "\"technical\" | \"blog\" | \"marketing\" | \"creative\" | \"general\"",
+          "audience?": "string",
+          "tools?": "string[]"
+        }
+      },
+      "WritingTasks": {
+        "kind": "value",
+        "signature": "{ draft(topic: string, wordCount?: number, style?: string): TaskConfig; edit(content: string, focusAreas?: string[]): TaskConfig; proofread(content: string): TaskConfig; blogPost(topic: string, keywords?: string[]): TaskConfig; technicalDoc(subject: string, audience?: \"beginner\" | \"intermediate\" | \"advanced\"): TaskConfig; }"
+      }
+    }
+  }
+}

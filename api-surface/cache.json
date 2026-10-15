@@ -1,0 +1,2064 @@
+{
+  "package": "@lov3kaizen/agentsea-cache",
+  "entries": {
+    ".": {
+      "AnalyticsConfig": {
+        "kind": "interface",
+        "members": {
+          "enabled?": "boolean",
+          "sampleRate?": "number",
+          "retentionSeconds?": "number",
+          "flushIntervalMs?": "number",
+          "modelPricing?": "Record<string, ModelPricing>"
+        }
+      },
+      "AnalyticsData": {
+        "kind": "interface",
+        "members": {
+          "totalHits": "number",
+          "totalMisses": "number",
+          "exactHits": "number",
+          "semanticHits": "number",
+          "hitRate": "number",
+          "avgLatencyMs": "number",
+          "p50LatencyMs": "number",
+          "p95LatencyMs": "number",
+          "p99LatencyMs": "number",
+          "totalTokensSaved": "number",
+          "estimatedCostSavingsUSD": "number",
+          "topModels": "{ model: string; hits: number; }[]",
+          "topNamespaces": "{ namespace: string; hits: number; }[]",
+          "hourlyStats": "{ hour: number; hits: number; misses: number; avgLatencyMs: number; }[]"
+        }
+      },
+      "BaseCacheStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "CacheBackendType",
+          "get": "(key: string) => Promise<CacheEntry | undefined>",
+          "set": "(key: string, entry: CacheEntry) => Promise<UpsertResult>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "query": "(vector: number[], options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "namespace": "string",
+          "getMetrics": "() => StoreMetrics",
+          "resetMetrics": "() => void"
+        },
+        "constructors": ["(config: StoreConfig) => BaseCacheStore"],
+        "statics": {}
+      },
+      "BaseMatchStrategy": {
+        "kind": "class",
+        "members": {
+          "name": "MatchStrategyType",
+          "match": "(request: MatchRequest, store: BaseCacheStore, similarity?: SimilarityEngine, options?: MatchOptions) => Promise<CacheLookupResult>"
+        },
+        "constructors": ["() => BaseMatchStrategy"],
+        "statics": {}
+      },
+      "CacheAnalytics": {
+        "kind": "class",
+        "members": {
+          "recordHit": "(entry: CacheEntry, type: \"exact\" | \"semantic\", latencyMs: number) => void",
+          "recordMiss": "(latencyMs: number, reason?: MissEvent[\"reason\"]) => void",
+          "recordSet": "(_entry: CacheEntry) => void",
+          "getSummary": "() => AnalyticsData",
+          "getCostSavingsReport": "(periodLabel?: string) => CostSavingsReport",
+          "getPerformanceMetrics": "() => PerformanceMetrics",
+          "reset": "() => void",
+          "export": "(format?: \"json\" | \"csv\") => string"
+        },
+        "constructors": [
+          "(config?: Partial<AnalyticsConfig>) => CacheAnalytics"
+        ],
+        "statics": {}
+      },
+      "CacheBackendType": {
+        "kind": "type",
+        "signature": "\"memory\" | \"redis\" | \"sqlite\" | \"pinecone\" | \"tiered\""
+      },
+      "CacheEntry": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "key": "string",
+          "embedding?": "number[]",
+          "request": "CacheRequest",
+          "response": "CacheResponse",
+          "metadata": "CacheEntryMetadata"
+        }
+      },
+      "CacheEntryMetadata": {
+        "kind": "interface",
+        "members": {
+          "createdAt": "number",
+          "accessedAt": "number",
+          "accessCount": "number",
+          "ttl": "number",
+          "hitCount": "number",
+          "tier?": "string",
+          "similarity?": "number",
+          "tags?": "string[]",
+          "namespace?": "string",
+          "userId?": "string",
+          "agentId?": "string"
+        }
+      },
+      "CacheKeyOptions": {
+        "kind": "interface",
+        "members": {
+          "includeTemperature?": "boolean",
+          "includeTools?": "boolean",
+          "normalizeWhitespace?": "boolean",
+          "extractUserMessage?": "boolean"
+        }
+      },
+      "CacheLookupResult": {
+        "kind": "interface",
+        "members": {
+          "hit": "boolean",
+          "entry?": "CacheEntry",
+          "similarity?": "number",
+          "tier?": "string",
+          "latencyMs": "number",
+          "source": "\"exact\" | \"semantic\" | \"miss\""
+        }
+      },
+      "CacheMessage": {
+        "kind": "interface",
+        "members": {
+          "role": "\"system\" | \"user\" | \"assistant\" | \"tool\"",
+          "content": "string",
+          "name?": "string",
+          "toolCallId?": "string"
+        }
+      },
+      "CacheRequest": {
+        "kind": "interface",
+        "members": {
+          "model": "string",
+          "messages": "CacheMessage[]",
+          "temperature?": "number",
+          "maxTokens?": "number",
+          "tools?": "unknown[]"
+        }
+      },
+      "CacheResponse": {
+        "kind": "interface",
+        "members": {
+          "content": "string",
+          "model": "string",
+          "usage": "TokenUsage",
+          "finishReason": "string",
+          "toolCalls?": "unknown[]",
+          "streamChunks?": "unknown[]"
+        }
+      },
+      "CacheResponseInput": {
+        "kind": "interface",
+        "members": {
+          "content": "string",
+          "model?": "string",
+          "usage?": "{ promptTokens: number; completionTokens: number; totalTokens: number; }",
+          "finishReason?": "string",
+          "toolCalls?": "unknown[]"
+        }
+      },
+      "CacheStats": {
+        "kind": "interface",
+        "members": {
+          "entries": "number",
+          "sizeBytes": "number",
+          "hits": "number",
+          "misses": "number",
+          "hitRate": "number",
+          "exactHits": "number",
+          "semanticHits": "number",
+          "avgSimilarity": "number",
+          "avgLatencyMs": "number",
+          "costSavingsUSD": "number",
+          "tokensSaved": "number"
+        }
+      },
+      "ChunkBuffer": {
+        "kind": "class",
+        "members": {
+          "add": "(chunk: StreamChunk) => void",
+          "addAll": "(chunks: StreamChunk[]) => void",
+          "flush": "() => StreamChunk[]",
+          "size": "() => number",
+          "bytes": "() => number",
+          "isEmpty": "() => boolean",
+          "peek": "() => readonly StreamChunk[]",
+          "clear": "() => void",
+          "stop": "() => void",
+          "destroy": "() => void"
+        },
+        "constructors": [
+          "(config?: ChunkBufferConfig, onFlush?: (chunks: StreamChunk[]) => void) => ChunkBuffer"
+        ],
+        "statics": {}
+      },
+      "ChunkBufferConfig": {
+        "kind": "interface",
+        "members": {
+          "maxChunks?": "number",
+          "maxBytes?": "number",
+          "flushIntervalMs?": "number",
+          "preserveOrder?": "boolean"
+        }
+      },
+      "cosineSimilarity": {
+        "kind": "function",
+        "signature": "(a: number[], b: number[]) => number"
+      },
+      "CostSavingsReport": {
+        "kind": "interface",
+        "members": {
+          "period": "string",
+          "totalRequests": "number",
+          "cachedRequests": "number",
+          "hitRate": "number",
+          "inputTokensSaved": "number",
+          "outputTokensSaved": "number",
+          "totalTokensSaved": "number",
+          "estimatedCostWithoutCache": "number",
+          "actualCostWithCache": "number",
+          "costSaved": "number",
+          "reductionPercent": "number"
+        }
+      },
+      "createCacheAnalytics": {
+        "kind": "function",
+        "signature": "(config?: Partial<AnalyticsConfig>) => CacheAnalytics"
+      },
+      "createChunkBuffer": {
+        "kind": "function",
+        "signature": "(config?: ChunkBufferConfig, onFlush?: (chunks: StreamChunk[]) => void) => ChunkBuffer"
+      },
+      "createExactMatchStrategy": {
+        "kind": "function",
+        "signature": "(config?: Partial<ExactMatchConfig>) => ExactMatchStrategy"
+      },
+      "createHybridMatchStrategy": {
+        "kind": "function",
+        "signature": "(config?: Partial<HybridMatchConfig>) => HybridMatchStrategy"
+      },
+      "createInvalidationManager": {
+        "kind": "function",
+        "signature": "(store: BaseCacheStore, config?: InvalidationManagerConfig) => InvalidationManager"
+      },
+      "createMemoryCacheStore": {
+        "kind": "function",
+        "signature": "(config?: Partial<MemoryStoreConfig>) => MemoryCacheStore"
+      },
+      "createPineconeCacheStore": {
+        "kind": "function",
+        "signature": "(config: PineconeStoreConfig) => PineconeCacheStore"
+      },
+      "createRedisCacheStore": {
+        "kind": "function",
+        "signature": "(config: RedisStoreConfig) => RedisCacheStore"
+      },
+      "createSemanticCache": {
+        "kind": "function",
+        "signature": "(config: Partial<SemanticCacheConfig>, store: BaseCacheStore, strategy: BaseMatchStrategy, similarity?: SimilarityEngine) => SemanticCache"
+      },
+      "createSemanticMatchStrategy": {
+        "kind": "function",
+        "signature": "(config?: Partial<SemanticMatchConfig>) => SemanticMatchStrategy"
+      },
+      "createSimilarityEngine": {
+        "kind": "function",
+        "signature": "(config: SimilarityEngineConfig) => SimilarityEngine"
+      },
+      "createSQLiteCacheStore": {
+        "kind": "function",
+        "signature": "(config: SQLiteStoreConfig) => SQLiteCacheStore"
+      },
+      "createStreamCache": {
+        "kind": "function",
+        "signature": "(store: BaseCacheStore, config?: StreamCacheConfig, similarity?: SimilarityEngine) => StreamCache"
+      },
+      "createStreamRecorder": {
+        "kind": "function",
+        "signature": "(config?: StreamRecorderConfig) => StreamRecorder"
+      },
+      "createStreamReplayer": {
+        "kind": "function",
+        "signature": "(config?: StreamReplayerConfig) => StreamReplayer"
+      },
+      "createTieredCacheStore": {
+        "kind": "function",
+        "signature": "(config: TieredStoreConfig) => TieredCacheStore"
+      },
+      "distanceToSimilarity": {
+        "kind": "function",
+        "signature": "(distance: number) => number"
+      },
+      "dotProduct": {
+        "kind": "function",
+        "signature": "(a: number[], b: number[]) => number"
+      },
+      "EmbeddingProvider": {
+        "kind": "interface",
+        "members": {
+          "embed": "(text: string) => Promise<number[]>",
+          "embedBatch?": "(texts: string[]) => Promise<number[][]>",
+          "dimensions?": "number"
+        }
+      },
+      "estimateEntrySize": {
+        "kind": "function",
+        "signature": "(entry: { embedding?: number[]; request: { messages: Array<{ content: string; }>; }; response: { content: string; }; }) => number"
+      },
+      "euclideanDistance": {
+        "kind": "function",
+        "signature": "(a: number[], b: number[]) => number"
+      },
+      "ExactMatchConfig": {
+        "kind": "interface",
+        "members": {
+          "normalizeWhitespace?": "boolean",
+          "hashFields?": "(\"model\" | \"messages\" | \"temperature\" | \"systemPrompt\")[]"
+        }
+      },
+      "ExactMatchStrategy": {
+        "kind": "class",
+        "members": {
+          "name": "MatchStrategyType",
+          "match": "(request: MatchRequest, store: BaseCacheStore, _similarity?: SimilarityEngine, options?: MatchOptions) => Promise<CacheLookupResult>"
+        },
+        "constructors": [
+          "(config?: Partial<ExactMatchConfig>) => ExactMatchStrategy"
+        ],
+        "statics": {}
+      },
+      "extractSystemPrompt": {
+        "kind": "function",
+        "signature": "(messages: CacheMessage[]) => string | undefined"
+      },
+      "extractUserMessage": {
+        "kind": "function",
+        "signature": "(messages: CacheMessage[] | Array<{ role: string; content: string; }>) => string"
+      },
+      "generateCacheKey": {
+        "kind": "function",
+        "signature": "(model: string, messages: CacheMessage[], options?: CacheKeyOptions) => string"
+      },
+      "generateConversationFingerprint": {
+        "kind": "function",
+        "signature": "(messages: CacheMessage[]) => string"
+      },
+      "generateId": {
+        "kind": "function",
+        "signature": "(prefix?: string) => string"
+      },
+      "generateSemanticKey": {
+        "kind": "function",
+        "signature": "(model: string, messages: CacheMessage[]) => string"
+      },
+      "HybridMatchConfig": {
+        "kind": "interface",
+        "members": {
+          "exact?": "ExactMatchConfig",
+          "semantic?": "SemanticMatchConfig",
+          "semanticPatterns?": "RegExp[]",
+          "exactOnlyPatterns?": "RegExp[]"
+        }
+      },
+      "HybridMatchStrategy": {
+        "kind": "class",
+        "members": {
+          "name": "MatchStrategyType",
+          "match": "(request: MatchRequest, store: BaseCacheStore, similarity?: SimilarityEngine, options?: MatchOptions) => Promise<CacheLookupResult>"
+        },
+        "constructors": [
+          "(config?: Partial<HybridMatchConfig>) => HybridMatchStrategy"
+        ],
+        "statics": {}
+      },
+      "InvalidationEvent": {
+        "kind": "interface",
+        "members": {
+          "timestamp": "number",
+          "keys": "string[]",
+          "reason": "\"ttl\" | \"lru\" | \"event\" | \"smart\" | \"manual\"",
+          "entriesRemoved": "number",
+          "bytesFreed": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "InvalidationManager": {
+        "kind": "class",
+        "members": {
+          "run": "() => Promise<InvalidationResult>",
+          "runTTLInvalidation": "() => Promise<InvalidationResult>",
+          "runLRUInvalidation": "() => Promise<InvalidationResult>",
+          "runSmartInvalidation": "() => Promise<InvalidationResult>",
+          "invalidateKeys": "(keys: string[]) => Promise<InvalidationResult>",
+          "invalidateByPattern": "(options: { namespace?: string; model?: string; olderThan?: number; }) => Promise<InvalidationResult>",
+          "startAuto": "(intervalMs?: number) => void",
+          "stopAuto": "() => void",
+          "getStats": "() => InvalidationStats",
+          "resetStats": "() => void",
+          "destroy": "() => void",
+          "eventNames": "() => (keyof InvalidationManagerEvents)[]",
+          "listeners": "<T extends keyof InvalidationManagerEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<InvalidationManagerEvents>[Extract<T, keyof InvalidationManagerEvents>]) => void)[]",
+          "listenerCount": "(event: keyof InvalidationManagerEvents) => number",
+          "emit": "<T extends keyof InvalidationManagerEvents>(event: T, ...args: EventEmitter.ArgumentMap<InvalidationManagerEvents>[Extract<T, keyof InvalidationManagerEvents>]) => boolean",
+          "on": "<T extends keyof InvalidationManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<InvalidationManagerEvents>[Extract<T, keyof InvalidationManagerEvents>]) => void, context?: any) => InvalidationManager",
+          "addListener": "<T extends keyof InvalidationManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<InvalidationManagerEvents>[Extract<T, keyof InvalidationManagerEvents>]) => void, context?: any) => InvalidationManager",
+          "once": "<T extends keyof InvalidationManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<InvalidationManagerEvents>[Extract<T, keyof InvalidationManagerEvents>]) => void, context?: any) => InvalidationManager",
+          "removeListener": "<T extends keyof InvalidationManagerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<InvalidationManagerEvents>[Extract<T, keyof InvalidationManagerEvents>]) => void, context?: any, once?: boolean) => InvalidationManager",
+          "off": "<T extends keyof InvalidationManagerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<InvalidationManagerEvents>[Extract<T, keyof InvalidationManagerEvents>]) => void, context?: any, once?: boolean) => InvalidationManager",
+          "removeAllListeners": "(event?: keyof InvalidationManagerEvents) => InvalidationManager"
+        },
+        "constructors": [
+          "(store: BaseCacheStore, config?: InvalidationManagerConfig) => InvalidationManager"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "InvalidationManagerConfig": {
+        "kind": "interface",
+        "members": {
+          "strategy": "InvalidationStrategyType",
+          "ttl?": "Omit<TTLInvalidationConfig, \"type\">",
+          "lru?": "Omit<LRUInvalidationConfig, \"type\">",
+          "event?": "Omit<EventInvalidationConfig, \"type\">",
+          "smart?": "Omit<SmartInvalidationConfig, \"type\">",
+          "emitEvents?": "boolean",
+          "onInvalidate?": "(event: InvalidationEvent) => void"
+        }
+      },
+      "InvalidationManagerEvents": {
+        "kind": "interface",
+        "members": {
+          "invalidate": "(event: InvalidationEvent) => void",
+          "error": "(error: Error) => void"
+        }
+      },
+      "InvalidationResult": {
+        "kind": "interface",
+        "members": {
+          "invalidatedKeys": "string[]",
+          "entriesRemoved": "number",
+          "bytesFreed": "number",
+          "durationMs": "number",
+          "errors?": "string[]"
+        }
+      },
+      "InvalidationStats": {
+        "kind": "interface",
+        "members": {
+          "totalInvalidations": "number",
+          "ttlRemovals": "number",
+          "lruRemovals": "number",
+          "eventRemovals": "number",
+          "smartRemovals": "number",
+          "manualRemovals": "number",
+          "totalBytesFreed": "number",
+          "lastInvalidationAt?": "number"
+        }
+      },
+      "InvalidationStrategyType": {
+        "kind": "type",
+        "signature": "\"ttl\" | \"lru\" | \"event\" | \"smart\" | \"manual\""
+      },
+      "isExpired": {
+        "kind": "function",
+        "signature": "(createdAt: number, ttlSeconds: number) => boolean"
+      },
+      "magnitude": {
+        "kind": "function",
+        "signature": "(vector: number[]) => number"
+      },
+      "manhattanDistance": {
+        "kind": "function",
+        "signature": "(a: number[], b: number[]) => number"
+      },
+      "MatchOptions": {
+        "kind": "interface",
+        "members": {
+          "threshold?": "number",
+          "namespace?": "string",
+          "topK?": "number",
+          "matchModel?": "boolean"
+        }
+      },
+      "MatchRequest": {
+        "kind": "interface",
+        "members": {
+          "model": "string",
+          "messages": "CacheMessage[]",
+          "temperature?": "number",
+          "systemPrompt?": "string"
+        }
+      },
+      "MatchResult": {
+        "kind": "interface",
+        "members": {
+          "strategy": "MatchStrategyType",
+          "candidates?": "{ entry: CacheEntry; score: number; reason: string; }[]",
+          "hit": "boolean",
+          "entry?": "CacheEntry",
+          "similarity?": "number",
+          "tier?": "string",
+          "latencyMs": "number",
+          "source": "\"exact\" | \"semantic\" | \"miss\""
+        }
+      },
+      "MatchStrategyType": {
+        "kind": "type",
+        "signature": "\"exact\" | \"semantic\" | \"hybrid\" | \"fuzzy\""
+      },
+      "MemoryCacheStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "CacheBackendType",
+          "get": "(key: string) => Promise<CacheEntry | undefined>",
+          "set": "(key: string, entry: CacheEntry) => Promise<UpsertResult>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "query": "(vector: number[], options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "getMemoryInfo": "() => { entries: number; calculatedSize: number; maxSize: number; vectorCount: number; }",
+          "prune": "() => Promise<number>",
+          "namespace": "string",
+          "getMetrics": "() => StoreMetrics",
+          "resetMetrics": "() => void"
+        },
+        "constructors": ["(config?: MemoryStoreConfig) => MemoryCacheStore"],
+        "statics": {}
+      },
+      "MemoryStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"memory\"",
+          "maxEntries?": "number",
+          "maxSizeBytes?": "number",
+          "evictionPolicy?": "\"lru\" | \"lfu\" | \"fifo\"",
+          "namespace?": "string"
+        }
+      },
+      "ModelPricing": {
+        "kind": "interface",
+        "members": {
+          "inputPer1K": "number",
+          "outputPer1K": "number"
+        }
+      },
+      "normalize": {
+        "kind": "function",
+        "signature": "(vector: number[]) => number[]"
+      },
+      "normalizeWhitespace": {
+        "kind": "function",
+        "signature": "(text: string) => string"
+      },
+      "now": {
+        "kind": "function",
+        "signature": "() => number"
+      },
+      "PerformanceMetrics": {
+        "kind": "interface",
+        "members": {
+          "avgLookupMs": "number",
+          "avgEmbeddingMs": "number",
+          "avgStoreReadMs": "number",
+          "avgStoreWriteMs": "number",
+          "p50LatencyMs": "number",
+          "p95LatencyMs": "number",
+          "p99LatencyMs": "number",
+          "totalOperations": "number",
+          "failedOperations": "number",
+          "errorRate": "number"
+        }
+      },
+      "PineconeCacheStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "CacheBackendType",
+          "connect": "() => Promise<void>",
+          "get": "(key: string) => Promise<CacheEntry | undefined>",
+          "set": "(key: string, entry: CacheEntry) => Promise<UpsertResult>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "query": "(vector: number[], options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "isConnected": "() => boolean",
+          "getIndexStats": "() => Promise<{ namespaces: Record<string, { recordCount: number; }>; } | null>",
+          "namespace": "string",
+          "getMetrics": "() => StoreMetrics",
+          "resetMetrics": "() => void"
+        },
+        "constructors": ["(config: PineconeStoreConfig) => PineconeCacheStore"],
+        "statics": {}
+      },
+      "PineconeStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"pinecone\"",
+          "apiKey": "string",
+          "index": "string",
+          "namespace?": "string",
+          "host?": "string"
+        }
+      },
+      "RecordedStream": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "key": "string",
+          "chunks": "StreamChunk[]",
+          "model": "string",
+          "messages": "{ role: string; content: string; }[]",
+          "startTime": "number",
+          "endTime": "number",
+          "durationMs": "number",
+          "totalChars": "number",
+          "tokenUsage?": "{ prompt: number; completion: number; total: number; }",
+          "complete": "boolean",
+          "error?": "string"
+        }
+      },
+      "RedisCacheStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "CacheBackendType",
+          "connect": "() => Promise<void>",
+          "get": "(key: string) => Promise<CacheEntry | undefined>",
+          "set": "(key: string, entry: CacheEntry) => Promise<UpsertResult>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "query": "(vector: number[], options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "isConnected": "() => boolean",
+          "namespace": "string",
+          "getMetrics": "() => StoreMetrics",
+          "resetMetrics": "() => void"
+        },
+        "constructors": ["(config: RedisStoreConfig) => RedisCacheStore"],
+        "statics": {}
+      },
+      "RedisStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"redis\"",
+          "url?": "string",
+          "host?": "string",
+          "port?": "number",
+          "password?": "string",
+          "db?": "number",
+          "keyPrefix?": "string",
+          "connectTimeout?": "number",
+          "tls?": "boolean",
+          "namespace?": "string"
+        }
+      },
+      "SemanticCache": {
+        "kind": "class",
+        "members": {
+          "wrap": "<T extends CacheResponseInput>(request: CacheRequest, fn: (req: CacheRequest) => Promise<T>, options?: WrapOptions) => Promise<T & { _cache?: { hit: boolean; similarity?: number; }; }>",
+          "get": "(request: CacheRequest, options?: WrapOptions) => Promise<CacheLookupResult>",
+          "set": "(request: CacheRequest, response: CacheResponseInput, options?: WrapOptions) => Promise<void>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "invalidateByPattern": "(pattern: RegExp) => Promise<number>",
+          "invalidateByTags": "(tags: string[]) => Promise<number>",
+          "getStats": "() => CacheStats",
+          "getAnalytics": "() => CacheAnalytics",
+          "getConfig": "() => Readonly<SemanticCacheConfig>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "eventNames": "() => (keyof SemanticCacheEvents)[]",
+          "listeners": "<T extends keyof SemanticCacheEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<SemanticCacheEvents>[Extract<T, keyof SemanticCacheEvents>]) => void)[]",
+          "listenerCount": "(event: keyof SemanticCacheEvents) => number",
+          "emit": "<T extends keyof SemanticCacheEvents>(event: T, ...args: EventEmitter.ArgumentMap<SemanticCacheEvents>[Extract<T, keyof SemanticCacheEvents>]) => boolean",
+          "on": "<T extends keyof SemanticCacheEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<SemanticCacheEvents>[Extract<T, keyof SemanticCacheEvents>]) => void, context?: any) => SemanticCache",
+          "addListener": "<T extends keyof SemanticCacheEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<SemanticCacheEvents>[Extract<T, keyof SemanticCacheEvents>]) => void, context?: any) => SemanticCache",
+          "once": "<T extends keyof SemanticCacheEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<SemanticCacheEvents>[Extract<T, keyof SemanticCacheEvents>]) => void, context?: any) => SemanticCache",
+          "removeListener": "<T extends keyof SemanticCacheEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<SemanticCacheEvents>[Extract<T, keyof SemanticCacheEvents>]) => void, context?: any, once?: boolean) => SemanticCache",
+          "off": "<T extends keyof SemanticCacheEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<SemanticCacheEvents>[Extract<T, keyof SemanticCacheEvents>]) => void, context?: any, once?: boolean) => SemanticCache",
+          "removeAllListeners": "(event?: keyof SemanticCacheEvents) => SemanticCache"
+        },
+        "constructors": [
+          "(config: Partial<SemanticCacheConfig>, store: BaseCacheStore, strategy: BaseMatchStrategy, similarity?: SimilarityEngine) => SemanticCache"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "SemanticCacheConfig": {
+        "kind": "interface",
+        "members": {
+          "defaultTTL?": "number",
+          "similarityThreshold?": "number",
+          "maxEntries?": "number",
+          "maxSizeBytes?": "number",
+          "keyPrefix?": "string",
+          "matchStrategy?": "\"exact\" | \"semantic\" | \"hybrid\" | \"fuzzy\"",
+          "analyticsEnabled?": "boolean",
+          "namespace?": "string",
+          "cacheKeyFields?": "(\"model\" | \"messages\" | \"temperature\" | \"systemPrompt\")[]",
+          "normalizeWhitespace?": "boolean"
+        }
+      },
+      "SemanticCacheEvents": {
+        "kind": "interface",
+        "members": {
+          "hit": "(entry: CacheEntry, similarity: number) => void",
+          "miss": "(key: string, reason: string) => void",
+          "set": "(entry: CacheEntry) => void",
+          "delete": "(key: string) => void",
+          "evict": "(entry: CacheEntry, reason: string) => void",
+          "error": "(error: Error, context: string) => void"
+        }
+      },
+      "SemanticMatchConfig": {
+        "kind": "interface",
+        "members": {
+          "threshold?": "number",
+          "matchModel?": "boolean",
+          "topK?": "number"
+        }
+      },
+      "SemanticMatchStrategy": {
+        "kind": "class",
+        "members": {
+          "name": "MatchStrategyType",
+          "match": "(request: MatchRequest, store: BaseCacheStore, similarity?: SimilarityEngine, options?: MatchOptions) => Promise<CacheLookupResult>"
+        },
+        "constructors": [
+          "(config?: Partial<SemanticMatchConfig>) => SemanticMatchStrategy"
+        ],
+        "statics": {}
+      },
+      "SimilarityEngine": {
+        "kind": "class",
+        "members": {
+          "embed": "(text: string) => Promise<number[]>",
+          "embedBatch": "(texts: string[]) => Promise<number[][]>",
+          "computeSimilarity": "(a: number[], b: number[]) => number",
+          "findMostSimilar": "(query: number[], candidates: Array<{ id: string; vector: number[]; }>, minSimilarity?: number) => Array<{ id: string; similarity: number; }>",
+          "dimensions": "number",
+          "clearCache": "() => void",
+          "getCacheStats": "() => { size: number; maxSize: number; } | null"
+        },
+        "constructors": [
+          "(config: SimilarityEngineConfig) => SimilarityEngine"
+        ],
+        "statics": {}
+      },
+      "SimilarityEngineConfig": {
+        "kind": "interface",
+        "members": {
+          "provider": "EmbeddingProvider",
+          "metric?": "SimilarityMetric",
+          "cacheEmbeddings?": "boolean",
+          "maxCacheSize?": "number"
+        }
+      },
+      "SimilarityMetric": {
+        "kind": "type",
+        "signature": "\"cosine\" | \"euclidean\" | \"dot_product\""
+      },
+      "SQLiteCacheStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "CacheBackendType",
+          "init": "() => Promise<void>",
+          "get": "(key: string) => Promise<CacheEntry | undefined>",
+          "set": "(key: string, entry: CacheEntry) => Promise<UpsertResult>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "query": "(vector: number[], options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "pruneExpired": "() => Promise<number>",
+          "getDbSize": "() => Promise<number | null>",
+          "isInitialized": "() => boolean",
+          "namespace": "string",
+          "getMetrics": "() => StoreMetrics",
+          "resetMetrics": "() => void"
+        },
+        "constructors": ["(config: SQLiteStoreConfig) => SQLiteCacheStore"],
+        "statics": {}
+      },
+      "SQLiteStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"sqlite\"",
+          "dbPath?": "string",
+          "inMemory?": "boolean",
+          "enableVector?": "boolean",
+          "namespace?": "string"
+        }
+      },
+      "StoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "CacheBackendType",
+          "namespace?": "string"
+        }
+      },
+      "StoreHealth": {
+        "kind": "interface",
+        "members": {
+          "healthy": "boolean",
+          "latencyMs": "number",
+          "lastCheck": "number",
+          "error?": "string"
+        }
+      },
+      "StoreMetrics": {
+        "kind": "interface",
+        "members": {
+          "gets": "number",
+          "sets": "number",
+          "deletes": "number",
+          "hits": "number",
+          "misses": "number",
+          "avgGetLatencyMs?": "number",
+          "avgSetLatencyMs?": "number"
+        }
+      },
+      "StoreQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "topK?": "number",
+          "minSimilarity?": "number",
+          "namespace?": "string",
+          "filter?": "Record<string, unknown>",
+          "includeMetadata?": "boolean",
+          "includeEmbedding?": "boolean"
+        }
+      },
+      "StoreQueryResult": {
+        "kind": "interface",
+        "members": {
+          "entries": "(CacheEntry & { score: number; })[]",
+          "durationMs": "number"
+        }
+      },
+      "StreamCache": {
+        "kind": "class",
+        "members": {
+          "lookup": "(model: string, messages: CacheMessage[]) => Promise<StreamCacheLookupResult>",
+          "cache": "(stream: RecordedStream, embedding?: number[]) => Promise<void>",
+          "wrapStream": "<T extends { content?: string; }>(model: string, messages: CacheMessage[], streamFn: () => AsyncGenerator<T>, options?: { embedding?: number[]; }) => AsyncGenerator<T>",
+          "replay": "(stream: RecordedStream) => AsyncGenerator<StreamChunk>",
+          "getStats": "() => StreamCacheStats",
+          "clear": "() => Promise<void>",
+          "destroy": "() => void",
+          "eventNames": "() => (keyof StreamCacheEvents)[]",
+          "listeners": "<T extends keyof StreamCacheEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<StreamCacheEvents>[Extract<T, keyof StreamCacheEvents>]) => void)[]",
+          "listenerCount": "(event: keyof StreamCacheEvents) => number",
+          "emit": "<T extends keyof StreamCacheEvents>(event: T, ...args: EventEmitter.ArgumentMap<StreamCacheEvents>[Extract<T, keyof StreamCacheEvents>]) => boolean",
+          "on": "<T extends keyof StreamCacheEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<StreamCacheEvents>[Extract<T, keyof StreamCacheEvents>]) => void, context?: any) => StreamCache",
+          "addListener": "<T extends keyof StreamCacheEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<StreamCacheEvents>[Extract<T, keyof StreamCacheEvents>]) => void, context?: any) => StreamCache",
+          "once": "<T extends keyof StreamCacheEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<StreamCacheEvents>[Extract<T, keyof StreamCacheEvents>]) => void, context?: any) => StreamCache",
+          "removeListener": "<T extends keyof StreamCacheEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<StreamCacheEvents>[Extract<T, keyof StreamCacheEvents>]) => void, context?: any, once?: boolean) => StreamCache",
+          "off": "<T extends keyof StreamCacheEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<StreamCacheEvents>[Extract<T, keyof StreamCacheEvents>]) => void, context?: any, once?: boolean) => StreamCache",
+          "removeAllListeners": "(event?: keyof StreamCacheEvents) => StreamCache"
+        },
+        "constructors": [
+          "(store: BaseCacheStore, config?: StreamCacheConfig, similarity?: SimilarityEngine) => StreamCache"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "StreamCacheConfig": {
+        "kind": "interface",
+        "members": {
+          "recorder?": "StreamRecorderConfig",
+          "replayer?": "StreamReplayerConfig",
+          "cacheIncomplete?": "boolean",
+          "minLengthToCache?": "number",
+          "streamTtl?": "number"
+        }
+      },
+      "StreamCacheEvents": {
+        "kind": "interface",
+        "members": {
+          "hit": "(result: StreamCacheLookupResult) => void",
+          "miss": "(key: string) => void",
+          "record": "(stream: RecordedStream) => void",
+          "error": "(error: Error) => void"
+        }
+      },
+      "StreamCacheLookupResult": {
+        "kind": "interface",
+        "members": {
+          "hit": "boolean",
+          "stream?": "RecordedStream",
+          "similarity?": "number",
+          "source": "\"exact\" | \"semantic\" | \"miss\"",
+          "latencyMs": "number"
+        }
+      },
+      "StreamCacheStats": {
+        "kind": "interface",
+        "members": {
+          "totalLookups": "number",
+          "totalHits": "number",
+          "totalMisses": "number",
+          "hitRate": "number",
+          "avgReplayLatencyMs": "number",
+          "totalStreamsCached": "number",
+          "totalBytesCached": "number",
+          "avgStreamDurationMs": "number"
+        }
+      },
+      "StreamChunk": {
+        "kind": "interface",
+        "members": {
+          "type": "StreamChunkType",
+          "content?": "string",
+          "toolCall?": "{ id: string; name: string; arguments: string; }",
+          "toolResult?": "{ callId: string; content: string; }",
+          "metadata?": "Record<string, unknown>",
+          "timestamp": "number",
+          "index": "number"
+        }
+      },
+      "StreamChunkType": {
+        "kind": "type",
+        "signature": "\"text\" | \"tool_call\" | \"tool_result\" | \"metadata\""
+      },
+      "StreamRecorder": {
+        "kind": "class",
+        "members": {
+          "start": "(model: string, messages: Array<{ role: string; content: string; }>, key?: string) => void",
+          "recordText": "(content: string, metadata?: Record<string, unknown>) => void",
+          "recordToolCall": "(id: string, name: string, args: string, metadata?: Record<string, unknown>) => void",
+          "recordToolResult": "(callId: string, content: string, metadata?: Record<string, unknown>) => void",
+          "recordMetadata": "(metadata: Record<string, unknown>) => void",
+          "recordChunk": "(chunk: StreamChunk) => void",
+          "complete": "(tokenUsage?: { prompt: number; completion: number; total: number; }) => RecordedStream",
+          "abort": "(reason?: string) => RecordedStream",
+          "isRecording": "() => boolean",
+          "getChunkCount": "() => number",
+          "getDuration": "() => number",
+          "destroy": "() => void"
+        },
+        "constructors": ["(config?: StreamRecorderConfig) => StreamRecorder"],
+        "statics": {}
+      },
+      "StreamRecorderConfig": {
+        "kind": "interface",
+        "members": {
+          "buffer?": "ChunkBufferConfig",
+          "captureToolCalls?": "boolean",
+          "captureMetadata?": "boolean",
+          "maxDurationMs?": "number",
+          "maxChunks?": "number"
+        }
+      },
+      "StreamReplayer": {
+        "kind": "class",
+        "members": {
+          "replay": "(stream: RecordedStream) => AsyncGenerator<StreamChunk>",
+          "replayText": "(stream: RecordedStream) => AsyncGenerator<string>",
+          "replaySync": "(stream: RecordedStream) => Generator<StreamChunk>",
+          "getAllChunks": "(stream: RecordedStream) => StreamChunk[]",
+          "getFullText": "(stream: RecordedStream) => string",
+          "getToolCalls": "(stream: RecordedStream) => Array<{ id: string; name: string; arguments: string; }>",
+          "stop": "() => void",
+          "configure": "(config: Partial<StreamReplayerConfig>) => void"
+        },
+        "constructors": ["(config?: StreamReplayerConfig) => StreamReplayer"],
+        "statics": {}
+      },
+      "StreamReplayerConfig": {
+        "kind": "interface",
+        "members": {
+          "speedMultiplier?": "number",
+          "minDelayMs?": "number",
+          "maxDelayMs?": "number",
+          "simulateTiming?": "boolean",
+          "onChunk?": "(chunk: StreamChunk) => void",
+          "onComplete?": "(stream: RecordedStream) => void",
+          "onError?": "(error: Error) => void"
+        }
+      },
+      "TierConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "type?": "CacheBackendType",
+          "config?": "StoreConfig",
+          "priority": "number",
+          "ttl?": "number",
+          "maxSize?": "number",
+          "promotionThreshold?": "number",
+          "demotionTarget?": "number",
+          "store?": "BaseCacheStore"
+        }
+      },
+      "TieredCacheStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "CacheBackendType",
+          "get": "(key: string) => Promise<CacheEntry | undefined>",
+          "set": "(key: string, entry: CacheEntry) => Promise<UpsertResult>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "query": "(vector: number[], options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "getTierStats": "() => Promise<Array<{ name: string; priority: number; size: number; maxSize?: number; }>>",
+          "promote": "(key: string, targetTierIndex?: number) => Promise<boolean>",
+          "demote": "(key: string, targetTierIndex?: number) => Promise<boolean>",
+          "namespace": "string",
+          "getMetrics": "() => StoreMetrics",
+          "resetMetrics": "() => void"
+        },
+        "constructors": ["(config: TieredStoreConfig) => TieredCacheStore"],
+        "statics": {}
+      },
+      "TieredStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"tiered\"",
+          "tiers": "TierConfig[]",
+          "writeThrough?": "boolean",
+          "promoteOnHit?": "boolean",
+          "promotionThreshold?": "number",
+          "namespace?": "string"
+        }
+      },
+      "TokenUsage": {
+        "kind": "interface",
+        "members": {
+          "promptTokens": "number",
+          "completionTokens": "number",
+          "totalTokens": "number"
+        }
+      },
+      "UpsertResult": {
+        "kind": "interface",
+        "members": {
+          "success": "boolean",
+          "id": "string",
+          "durationMs": "number"
+        }
+      },
+      "WrapOptions": {
+        "kind": "interface",
+        "members": {
+          "ttl?": "number",
+          "tags?": "string[]",
+          "namespace?": "string",
+          "skipCache?": "boolean",
+          "forceRefresh?": "boolean",
+          "userId?": "string",
+          "agentId?": "string"
+        }
+      }
+    },
+    "./stores": {
+      "BaseCacheStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "CacheBackendType",
+          "get": "(key: string) => Promise<CacheEntry | undefined>",
+          "set": "(key: string, entry: CacheEntry) => Promise<UpsertResult>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "query": "(vector: number[], options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "namespace": "string",
+          "getMetrics": "() => StoreMetrics",
+          "resetMetrics": "() => void"
+        },
+        "constructors": ["(config: StoreConfig) => BaseCacheStore"],
+        "statics": {}
+      },
+      "createMemoryCacheStore": {
+        "kind": "function",
+        "signature": "(config?: Partial<MemoryStoreConfig>) => MemoryCacheStore"
+      },
+      "createPineconeCacheStore": {
+        "kind": "function",
+        "signature": "(config: PineconeStoreConfig) => PineconeCacheStore"
+      },
+      "createRedisCacheStore": {
+        "kind": "function",
+        "signature": "(config: RedisStoreConfig) => RedisCacheStore"
+      },
+      "createSQLiteCacheStore": {
+        "kind": "function",
+        "signature": "(config: SQLiteStoreConfig) => SQLiteCacheStore"
+      },
+      "createTieredCacheStore": {
+        "kind": "function",
+        "signature": "(config: TieredStoreConfig) => TieredCacheStore"
+      },
+      "MemoryCacheStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "CacheBackendType",
+          "get": "(key: string) => Promise<CacheEntry | undefined>",
+          "set": "(key: string, entry: CacheEntry) => Promise<UpsertResult>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "query": "(vector: number[], options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "getMemoryInfo": "() => { entries: number; calculatedSize: number; maxSize: number; vectorCount: number; }",
+          "prune": "() => Promise<number>",
+          "namespace": "string",
+          "getMetrics": "() => StoreMetrics",
+          "resetMetrics": "() => void"
+        },
+        "constructors": ["(config?: MemoryStoreConfig) => MemoryCacheStore"],
+        "statics": {}
+      },
+      "MemoryStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"memory\"",
+          "maxEntries?": "number",
+          "maxSizeBytes?": "number",
+          "evictionPolicy?": "\"lru\" | \"lfu\" | \"fifo\"",
+          "namespace?": "string"
+        }
+      },
+      "PineconeCacheStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "CacheBackendType",
+          "connect": "() => Promise<void>",
+          "get": "(key: string) => Promise<CacheEntry | undefined>",
+          "set": "(key: string, entry: CacheEntry) => Promise<UpsertResult>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "query": "(vector: number[], options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "isConnected": "() => boolean",
+          "getIndexStats": "() => Promise<{ namespaces: Record<string, { recordCount: number; }>; } | null>",
+          "namespace": "string",
+          "getMetrics": "() => StoreMetrics",
+          "resetMetrics": "() => void"
+        },
+        "constructors": ["(config: PineconeStoreConfig) => PineconeCacheStore"],
+        "statics": {}
+      },
+      "PineconeStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"pinecone\"",
+          "apiKey": "string",
+          "index": "string",
+          "namespace?": "string",
+          "host?": "string"
+        }
+      },
+      "RedisCacheStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "CacheBackendType",
+          "connect": "() => Promise<void>",
+          "get": "(key: string) => Promise<CacheEntry | undefined>",
+          "set": "(key: string, entry: CacheEntry) => Promise<UpsertResult>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "query": "(vector: number[], options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "isConnected": "() => boolean",
+          "namespace": "string",
+          "getMetrics": "() => StoreMetrics",
+          "resetMetrics": "() => void"
+        },
+        "constructors": ["(config: RedisStoreConfig) => RedisCacheStore"],
+        "statics": {}
+      },
+      "RedisStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"redis\"",
+          "url?": "string",
+          "host?": "string",
+          "port?": "number",
+          "password?": "string",
+          "db?": "number",
+          "keyPrefix?": "string",
+          "connectTimeout?": "number",
+          "tls?": "boolean",
+          "namespace?": "string"
+        }
+      },
+      "SQLiteCacheStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "CacheBackendType",
+          "init": "() => Promise<void>",
+          "get": "(key: string) => Promise<CacheEntry | undefined>",
+          "set": "(key: string, entry: CacheEntry) => Promise<UpsertResult>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "query": "(vector: number[], options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "pruneExpired": "() => Promise<number>",
+          "getDbSize": "() => Promise<number | null>",
+          "isInitialized": "() => boolean",
+          "namespace": "string",
+          "getMetrics": "() => StoreMetrics",
+          "resetMetrics": "() => void"
+        },
+        "constructors": ["(config: SQLiteStoreConfig) => SQLiteCacheStore"],
+        "statics": {}
+      },
+      "SQLiteStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"sqlite\"",
+          "dbPath?": "string",
+          "inMemory?": "boolean",
+          "enableVector?": "boolean",
+          "namespace?": "string"
+        }
+      },
+      "StoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "CacheBackendType",
+          "namespace?": "string"
+        }
+      },
+      "StoreHealth": {
+        "kind": "interface",
+        "members": {
+          "healthy": "boolean",
+          "latencyMs": "number",
+          "lastCheck": "number",
+          "error?": "string"
+        }
+      },
+      "StoreMetrics": {
+        "kind": "interface",
+        "members": {
+          "gets": "number",
+          "sets": "number",
+          "deletes": "number",
+          "hits": "number",
+          "misses": "number",
+          "avgGetLatencyMs?": "number",
+          "avgSetLatencyMs?": "number"
+        }
+      },
+      "StoreQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "topK?": "number",
+          "minSimilarity?": "number",
+          "namespace?": "string",
+          "filter?": "Record<string, unknown>",
+          "includeMetadata?": "boolean",
+          "includeEmbedding?": "boolean"
+        }
+      },
+      "StoreQueryResult": {
+        "kind": "interface",
+        "members": {
+          "entries": "(CacheEntry & { score: number; })[]",
+          "durationMs": "number"
+        }
+      },
+      "TierConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "type?": "CacheBackendType",
+          "config?": "StoreConfig",
+          "priority": "number",
+          "ttl?": "number",
+          "maxSize?": "number",
+          "promotionThreshold?": "number",
+          "demotionTarget?": "number",
+          "store?": "BaseCacheStore"
+        }
+      },
+      "TieredCacheStore": {
+        "kind": "class",
+        "members": {
+          "storeType": "CacheBackendType",
+          "get": "(key: string) => Promise<CacheEntry | undefined>",
+          "set": "(key: string, entry: CacheEntry) => Promise<UpsertResult>",
+          "has": "(key: string) => Promise<boolean>",
+          "delete": "(key: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "size": "() => Promise<number>",
+          "keys": "() => Promise<string[]>",
+          "query": "(vector: number[], options?: StoreQueryOptions) => Promise<StoreQueryResult>",
+          "checkHealth": "() => Promise<StoreHealth>",
+          "close": "() => Promise<void>",
+          "getTierStats": "() => Promise<Array<{ name: string; priority: number; size: number; maxSize?: number; }>>",
+          "promote": "(key: string, targetTierIndex?: number) => Promise<boolean>",
+          "demote": "(key: string, targetTierIndex?: number) => Promise<boolean>",
+          "namespace": "string",
+          "getMetrics": "() => StoreMetrics",
+          "resetMetrics": "() => void"
+        },
+        "constructors": ["(config: TieredStoreConfig) => TieredCacheStore"],
+        "statics": {}
+      },
+      "TieredStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"tiered\"",
+          "tiers": "TierConfig[]",
+          "writeThrough?": "boolean",
+          "promoteOnHit?": "boolean",
+          "promotionThreshold?": "number",
+          "namespace?": "string"
+        }
+      },
+      "UpsertResult": {
+        "kind": "interface",
+        "members": {
+          "success": "boolean",
+          "id": "string",
+          "durationMs": "number"
+        }
+      }
+    },
+    "./strategies": {
+      "BaseMatchStrategy": {
+        "kind": "class",
+        "members": {
+          "name": "MatchStrategyType",
+          "match": "(request: MatchRequest, store: BaseCacheStore, similarity?: SimilarityEngine, options?: MatchOptions) => Promise<CacheLookupResult>"
+        },
+        "constructors": ["() => BaseMatchStrategy"],
+        "statics": {}
+      },
+      "ContextDetector": {
+        "kind": "type",
+        "signature": "(request: MatchRequest) => ContextType"
+      },
+      "ContextType": {
+        "kind": "type",
+        "signature": "\"code\" | \"chat\" | \"analysis\" | \"creative\" | \"default\""
+      },
+      "createExactMatchStrategy": {
+        "kind": "function",
+        "signature": "(config?: Partial<ExactMatchConfig>) => ExactMatchStrategy"
+      },
+      "createHybridMatchStrategy": {
+        "kind": "function",
+        "signature": "(config?: Partial<HybridMatchConfig>) => HybridMatchStrategy"
+      },
+      "createSemanticMatchStrategy": {
+        "kind": "function",
+        "signature": "(config?: Partial<SemanticMatchConfig>) => SemanticMatchStrategy"
+      },
+      "ExactMatchConfig": {
+        "kind": "interface",
+        "members": {
+          "normalizeWhitespace?": "boolean",
+          "hashFields?": "(\"model\" | \"messages\" | \"temperature\" | \"systemPrompt\")[]"
+        }
+      },
+      "ExactMatchStrategy": {
+        "kind": "class",
+        "members": {
+          "name": "MatchStrategyType",
+          "match": "(request: MatchRequest, store: BaseCacheStore, _similarity?: SimilarityEngine, options?: MatchOptions) => Promise<CacheLookupResult>"
+        },
+        "constructors": [
+          "(config?: Partial<ExactMatchConfig>) => ExactMatchStrategy"
+        ],
+        "statics": {}
+      },
+      "FuzzyMatchConfig": {
+        "kind": "interface",
+        "members": {
+          "minSimilarity?": "number",
+          "maxDistance?": "number"
+        }
+      },
+      "HybridMatchConfig": {
+        "kind": "interface",
+        "members": {
+          "exact?": "ExactMatchConfig",
+          "semantic?": "SemanticMatchConfig",
+          "semanticPatterns?": "RegExp[]",
+          "exactOnlyPatterns?": "RegExp[]"
+        }
+      },
+      "HybridMatchStrategy": {
+        "kind": "class",
+        "members": {
+          "name": "MatchStrategyType",
+          "match": "(request: MatchRequest, store: BaseCacheStore, similarity?: SimilarityEngine, options?: MatchOptions) => Promise<CacheLookupResult>"
+        },
+        "constructors": [
+          "(config?: Partial<HybridMatchConfig>) => HybridMatchStrategy"
+        ],
+        "statics": {}
+      },
+      "MatchOptions": {
+        "kind": "interface",
+        "members": {
+          "threshold?": "number",
+          "namespace?": "string",
+          "topK?": "number",
+          "matchModel?": "boolean"
+        }
+      },
+      "MatchRequest": {
+        "kind": "interface",
+        "members": {
+          "model": "string",
+          "messages": "CacheMessage[]",
+          "temperature?": "number",
+          "systemPrompt?": "string"
+        }
+      },
+      "MatchResult": {
+        "kind": "interface",
+        "members": {
+          "strategy": "MatchStrategyType",
+          "candidates?": "{ entry: CacheEntry; score: number; reason: string; }[]",
+          "hit": "boolean",
+          "entry?": "CacheEntry",
+          "similarity?": "number",
+          "tier?": "string",
+          "latencyMs": "number",
+          "source": "\"exact\" | \"semantic\" | \"miss\""
+        }
+      },
+      "MatchStrategyType": {
+        "kind": "type",
+        "signature": "\"exact\" | \"semantic\" | \"hybrid\" | \"fuzzy\""
+      },
+      "SemanticMatchConfig": {
+        "kind": "interface",
+        "members": {
+          "threshold?": "number",
+          "matchModel?": "boolean",
+          "topK?": "number"
+        }
+      },
+      "SemanticMatchStrategy": {
+        "kind": "class",
+        "members": {
+          "name": "MatchStrategyType",
+          "match": "(request: MatchRequest, store: BaseCacheStore, similarity?: SimilarityEngine, options?: MatchOptions) => Promise<CacheLookupResult>"
+        },
+        "constructors": [
+          "(config?: Partial<SemanticMatchConfig>) => SemanticMatchStrategy"
+        ],
+        "statics": {}
+      },
+      "ThresholdConfig": {
+        "kind": "interface",
+        "members": {
+          "base": "number",
+          "contextThresholds?": "Record<string, number>",
+          "autoAdjust?": "boolean",
+          "min?": "number",
+          "max?": "number"
+        }
+      }
+    },
+    "./streaming": {
+      "ChunkBuffer": {
+        "kind": "class",
+        "members": {
+          "add": "(chunk: StreamChunk) => void",
+          "addAll": "(chunks: StreamChunk[]) => void",
+          "flush": "() => StreamChunk[]",
+          "size": "() => number",
+          "bytes": "() => number",
+          "isEmpty": "() => boolean",
+          "peek": "() => readonly StreamChunk[]",
+          "clear": "() => void",
+          "stop": "() => void",
+          "destroy": "() => void"
+        },
+        "constructors": [
+          "(config?: ChunkBufferConfig, onFlush?: (chunks: StreamChunk[]) => void) => ChunkBuffer"
+        ],
+        "statics": {}
+      },
+      "ChunkBufferConfig": {
+        "kind": "interface",
+        "members": {
+          "maxChunks?": "number",
+          "maxBytes?": "number",
+          "flushIntervalMs?": "number",
+          "preserveOrder?": "boolean"
+        }
+      },
+      "createChunkBuffer": {
+        "kind": "function",
+        "signature": "(config?: ChunkBufferConfig, onFlush?: (chunks: StreamChunk[]) => void) => ChunkBuffer"
+      },
+      "createStreamCache": {
+        "kind": "function",
+        "signature": "(store: BaseCacheStore, config?: StreamCacheConfig, similarity?: SimilarityEngine) => StreamCache"
+      },
+      "createStreamRecorder": {
+        "kind": "function",
+        "signature": "(config?: StreamRecorderConfig) => StreamRecorder"
+      },
+      "createStreamReplayer": {
+        "kind": "function",
+        "signature": "(config?: StreamReplayerConfig) => StreamReplayer"
+      },
+      "RecordedStream": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "key": "string",
+          "chunks": "StreamChunk[]",
+          "model": "string",
+          "messages": "{ role: string; content: string; }[]",
+          "startTime": "number",
+          "endTime": "number",
+          "durationMs": "number",
+          "totalChars": "number",
+          "tokenUsage?": "{ prompt: number; completion: number; total: number; }",
+          "complete": "boolean",
+          "error?": "string"
+        }
+      },
+      "StreamCache": {
+        "kind": "class",
+        "members": {
+          "lookup": "(model: string, messages: CacheMessage[]) => Promise<StreamCacheLookupResult>",
+          "cache": "(stream: RecordedStream, embedding?: number[]) => Promise<void>",
+          "wrapStream": "<T extends { content?: string; }>(model: string, messages: CacheMessage[], streamFn: () => AsyncGenerator<T>, options?: { embedding?: number[]; }) => AsyncGenerator<T>",
+          "replay": "(stream: RecordedStream) => AsyncGenerator<StreamChunk>",
+          "getStats": "() => StreamCacheStats",
+          "clear": "() => Promise<void>",
+          "destroy": "() => void",
+          "eventNames": "() => (keyof StreamCacheEvents)[]",
+          "listeners": "<T extends keyof StreamCacheEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<StreamCacheEvents>[Extract<T, keyof StreamCacheEvents>]) => void)[]",
+          "listenerCount": "(event: keyof StreamCacheEvents) => number",
+          "emit": "<T extends keyof StreamCacheEvents>(event: T, ...args: EventEmitter.ArgumentMap<StreamCacheEvents>[Extract<T, keyof StreamCacheEvents>]) => boolean",
+          "on": "<T extends keyof StreamCacheEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<StreamCacheEvents>[Extract<T, keyof StreamCacheEvents>]) => void, context?: any) => StreamCache",
+          "addListener": "<T extends keyof StreamCacheEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<StreamCacheEvents>[Extract<T, keyof StreamCacheEvents>]) => void, context?: any) => StreamCache",
+          "once": "<T extends keyof StreamCacheEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<StreamCacheEvents>[Extract<T, keyof StreamCacheEvents>]) => void, context?: any) => StreamCache",
+          "removeListener": "<T extends keyof StreamCacheEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<StreamCacheEvents>[Extract<T, keyof StreamCacheEvents>]) => void, context?: any, once?: boolean) => StreamCache",
+          "off": "<T extends keyof StreamCacheEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<StreamCacheEvents>[Extract<T, keyof StreamCacheEvents>]) => void, context?: any, once?: boolean) => StreamCache",
+          "removeAllListeners": "(event?: keyof StreamCacheEvents) => StreamCache"
+        },
+        "constructors": [
+          "(store: BaseCacheStore, config?: StreamCacheConfig, similarity?: SimilarityEngine) => StreamCache"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "StreamCacheConfig": {
+        "kind": "interface",
+        "members": {
+          "recorder?": "StreamRecorderConfig",
+          "replayer?": "StreamReplayerConfig",
+          "cacheIncomplete?": "boolean",
+          "minLengthToCache?": "number",
+          "streamTtl?": "number"
+        }
+      },
+      "StreamCacheEvents": {
+        "kind": "interface",
+        "members": {
+          "hit": "(result: StreamCacheLookupResult) => void",
+          "miss": "(key: string) => void",
+          "record": "(stream: RecordedStream) => void",
+          "error": "(error: Error) => void"
+        }
+      },
+      "StreamCacheLookupResult": {
+        "kind": "interface",
+        "members": {
+          "hit": "boolean",
+          "stream?": "RecordedStream",
+          "similarity?": "number",
+          "source": "\"miss\" | \"exact\" | \"semantic\"",
+          "latencyMs": "number"
+        }
+      },
+      "StreamCacheStats": {
+        "kind": "interface",
+        "members": {
+          "totalLookups": "number",
+          "totalHits": "number",
+          "totalMisses": "number",
+          "hitRate": "number",
+          "avgReplayLatencyMs": "number",
+          "totalStreamsCached": "number",
+          "totalBytesCached": "number",
+          "avgStreamDurationMs": "number"
+        }
+      },
+      "StreamChunk": {
+        "kind": "interface",
+        "members": {
+          "type": "StreamChunkType",
+          "content?": "string",
+          "toolCall?": "{ id: string; name: string; arguments: string; }",
+          "toolResult?": "{ callId: string; content: string; }",
+          "metadata?": "Record<string, unknown>",
+          "timestamp": "number",
+          "index": "number"
+        }
+      },
+      "StreamChunkType": {
+        "kind": "type",
+        "signature": "\"text\" | \"tool_call\" | \"tool_result\" | \"metadata\""
+      },
+      "StreamRecorder": {
+        "kind": "class",
+        "members": {
+          "start": "(model: string, messages: Array<{ role: string; content: string; }>, key?: string) => void",
+          "recordText": "(content: string, metadata?: Record<string, unknown>) => void",
+          "recordToolCall": "(id: string, name: string, args: string, metadata?: Record<string, unknown>) => void",
+          "recordToolResult": "(callId: string, content: string, metadata?: Record<string, unknown>) => void",
+          "recordMetadata": "(metadata: Record<string, unknown>) => void",
+          "recordChunk": "(chunk: StreamChunk) => void",
+          "complete": "(tokenUsage?: { prompt: number; completion: number; total: number; }) => RecordedStream",
+          "abort": "(reason?: string) => RecordedStream",
+          "isRecording": "() => boolean",
+          "getChunkCount": "() => number",
+          "getDuration": "() => number",
+          "destroy": "() => void"
+        },
+        "constructors": ["(config?: StreamRecorderConfig) => StreamRecorder"],
+        "statics": {}
+      },
+      "StreamRecorderConfig": {
+        "kind": "interface",
+        "members": {
+          "buffer?": "ChunkBufferConfig",
+          "captureToolCalls?": "boolean",
+          "captureMetadata?": "boolean",
+          "maxDurationMs?": "number",
+          "maxChunks?": "number"
+        }
+      },
+      "StreamReplayer": {
+        "kind": "class",
+        "members": {
+          "replay": "(stream: RecordedStream) => AsyncGenerator<StreamChunk>",
+          "replayText": "(stream: RecordedStream) => AsyncGenerator<string>",
+          "replaySync": "(stream: RecordedStream) => Generator<StreamChunk>",
+          "getAllChunks": "(stream: RecordedStream) => StreamChunk[]",
+          "getFullText": "(stream: RecordedStream) => string",
+          "getToolCalls": "(stream: RecordedStream) => Array<{ id: string; name: string; arguments: string; }>",
+          "stop": "() => void",
+          "configure": "(config: Partial<StreamReplayerConfig>) => void"
+        },
+        "constructors": ["(config?: StreamReplayerConfig) => StreamReplayer"],
+        "statics": {}
+      },
+      "StreamReplayerConfig": {
+        "kind": "interface",
+        "members": {
+          "speedMultiplier?": "number",
+          "minDelayMs?": "number",
+          "maxDelayMs?": "number",
+          "simulateTiming?": "boolean",
+          "onChunk?": "(chunk: StreamChunk) => void",
+          "onComplete?": "(stream: RecordedStream) => void",
+          "onError?": "(error: Error) => void"
+        }
+      }
+    },
+    "./analytics": {
+      "AnalyticsConfig": {
+        "kind": "interface",
+        "members": {
+          "enabled?": "boolean",
+          "sampleRate?": "number",
+          "retentionSeconds?": "number",
+          "flushIntervalMs?": "number",
+          "modelPricing?": "Record<string, ModelPricing>"
+        }
+      },
+      "AnalyticsData": {
+        "kind": "interface",
+        "members": {
+          "totalHits": "number",
+          "totalMisses": "number",
+          "exactHits": "number",
+          "semanticHits": "number",
+          "hitRate": "number",
+          "avgLatencyMs": "number",
+          "p50LatencyMs": "number",
+          "p95LatencyMs": "number",
+          "p99LatencyMs": "number",
+          "totalTokensSaved": "number",
+          "estimatedCostSavingsUSD": "number",
+          "topModels": "{ model: string; hits: number; }[]",
+          "topNamespaces": "{ namespace: string; hits: number; }[]",
+          "hourlyStats": "{ hour: number; hits: number; misses: number; avgLatencyMs: number; }[]"
+        }
+      },
+      "AnalyticsExportFormat": {
+        "kind": "type",
+        "signature": "\"json\" | \"csv\" | \"prometheus\""
+      },
+      "AnalyticsQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "startTime?": "number",
+          "endTime?": "number",
+          "model?": "string",
+          "namespace?": "string",
+          "groupBy?": "\"model\" | \"namespace\" | \"hour\" | \"day\""
+        }
+      },
+      "CacheAnalytics": {
+        "kind": "class",
+        "members": {
+          "recordHit": "(entry: CacheEntry, type: \"exact\" | \"semantic\", latencyMs: number) => void",
+          "recordMiss": "(latencyMs: number, reason?: MissEvent[\"reason\"]) => void",
+          "recordSet": "(_entry: CacheEntry) => void",
+          "getSummary": "() => AnalyticsData",
+          "getCostSavingsReport": "(periodLabel?: string) => CostSavingsReport",
+          "getPerformanceMetrics": "() => PerformanceMetrics",
+          "reset": "() => void",
+          "export": "(format?: \"json\" | \"csv\") => string"
+        },
+        "constructors": [
+          "(config?: Partial<AnalyticsConfig>) => CacheAnalytics"
+        ],
+        "statics": {}
+      },
+      "CostSavingsReport": {
+        "kind": "interface",
+        "members": {
+          "period": "string",
+          "totalRequests": "number",
+          "cachedRequests": "number",
+          "hitRate": "number",
+          "inputTokensSaved": "number",
+          "outputTokensSaved": "number",
+          "totalTokensSaved": "number",
+          "estimatedCostWithoutCache": "number",
+          "actualCostWithCache": "number",
+          "costSaved": "number",
+          "reductionPercent": "number"
+        }
+      },
+      "createCacheAnalytics": {
+        "kind": "function",
+        "signature": "(config?: Partial<AnalyticsConfig>) => CacheAnalytics"
+      },
+      "HitEvent": {
+        "kind": "interface",
+        "members": {
+          "timestamp": "number",
+          "type": "\"exact\" | \"semantic\"",
+          "model": "string",
+          "namespace?": "string",
+          "similarity?": "number",
+          "latencyMs": "number",
+          "tokensSaved": "number"
+        }
+      },
+      "MissEvent": {
+        "kind": "interface",
+        "members": {
+          "timestamp": "number",
+          "model": "string",
+          "namespace?": "string",
+          "latencyMs": "number",
+          "reason": "\"not_found\" | \"below_threshold\" | \"expired\" | \"error\""
+        }
+      },
+      "ModelPricing": {
+        "kind": "interface",
+        "members": {
+          "inputPer1K": "number",
+          "outputPer1K": "number"
+        }
+      },
+      "PerformanceMetrics": {
+        "kind": "interface",
+        "members": {
+          "avgLookupMs": "number",
+          "avgEmbeddingMs": "number",
+          "avgStoreReadMs": "number",
+          "avgStoreWriteMs": "number",
+          "p50LatencyMs": "number",
+          "p95LatencyMs": "number",
+          "p99LatencyMs": "number",
+          "totalOperations": "number",
+          "failedOperations": "number",
+          "errorRate": "number"
+        }
+      }
+    },
+    "./agentsea": {
+      "CachedProvider": {
+        "kind": "class",
+        "members": {
+          "complete": "(request: CompletionRequest) => Promise<CompletionResponse>",
+          "stream": "(request: CompletionRequest) => AsyncGenerator<StreamChunk>",
+          "getProvider": "() => LLMProvider",
+          "getCache": "() => SemanticCache",
+          "clearCache": "() => Promise<void>",
+          "getCacheStats": "() => CacheStats"
+        },
+        "constructors": ["(config: CachedProviderConfig) => CachedProvider"],
+        "statics": {}
+      },
+      "CachedProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "provider": "LLMProvider",
+          "cache": "SemanticCache",
+          "skipModels?": "string[]",
+          "defaultOptions?": "WrapOptions",
+          "enableStreamingCache?": "boolean"
+        }
+      },
+      "CacheMiddleware": {
+        "kind": "class",
+        "members": {
+          "handle": "(request: MiddlewareRequest, next: MiddlewareNext) => Promise<MiddlewareResponse>",
+          "middleware": "() => (request: MiddlewareRequest, next: MiddlewareNext) => Promise<MiddlewareResponse>",
+          "configure": "(config: Partial<CacheMiddlewareConfig>) => void",
+          "getCache": "() => SemanticCache"
+        },
+        "constructors": ["(config: CacheMiddlewareConfig) => CacheMiddleware"],
+        "statics": {}
+      },
+      "CacheMiddlewareConfig": {
+        "kind": "interface",
+        "members": {
+          "cache": "SemanticCache",
+          "skipModels?": "string[]",
+          "skipToolRequests?": "boolean",
+          "defaultTTL?": "number",
+          "tagPrefix?": "string",
+          "getUserId?": "(request: MiddlewareRequest) => string | undefined",
+          "getAgentId?": "(request: MiddlewareRequest) => string | undefined",
+          "keyGenerator?": "(request: MiddlewareRequest) => string"
+        }
+      },
+      "CompletionRequest": {
+        "kind": "interface",
+        "members": {
+          "model": "string",
+          "messages": "CacheMessage[]",
+          "temperature?": "number",
+          "maxTokens?": "number",
+          "tools?": "unknown[]",
+          "stream?": "boolean"
+        }
+      },
+      "CompletionResponse": {
+        "kind": "interface",
+        "members": {
+          "content": "string",
+          "model": "string",
+          "finishReason": "string",
+          "usage?": "{ promptTokens: number; completionTokens: number; totalTokens: number; }",
+          "toolCalls?": "unknown[]"
+        }
+      },
+      "createCachedProvider": {
+        "kind": "function",
+        "signature": "(config: CachedProviderConfig) => CachedProvider"
+      },
+      "createCacheMiddleware": {
+        "kind": "function",
+        "signature": "(config: CacheMiddlewareConfig) => CacheMiddleware"
+      },
+      "LLMProvider": {
+        "kind": "interface",
+        "members": {
+          "complete": "(request: CompletionRequest) => Promise<CompletionResponse>",
+          "stream?": "(request: CompletionRequest) => AsyncGenerator<StreamChunk>"
+        }
+      },
+      "MiddlewareNext": {
+        "kind": "type",
+        "signature": "(request: MiddlewareRequest) => Promise<MiddlewareResponse>"
+      },
+      "MiddlewareRequest": {
+        "kind": "interface",
+        "members": {
+          "model": "string",
+          "messages": "CacheMessage[]",
+          "temperature?": "number",
+          "maxTokens?": "number",
+          "tools?": "unknown[]"
+        }
+      },
+      "MiddlewareResponse": {
+        "kind": "interface",
+        "members": {
+          "content": "string",
+          "model": "string",
+          "finishReason?": "string",
+          "usage?": "{ promptTokens: number; completionTokens: number; totalTokens: number; }",
+          "toolCalls?": "unknown[]"
+        }
+      },
+      "StreamChunk": {
+        "kind": "interface",
+        "members": {
+          "content?": "string",
+          "finishReason?": "string",
+          "toolCall?": "unknown"
+        }
+      },
+      "withCache": {
+        "kind": "function",
+        "signature": "(provider: LLMProvider, cache: SemanticCache, options?: Partial<CachedProviderConfig>) => CachedProvider"
+      }
+    },
+    "./gateway": {
+      "createGatewayCache": {
+        "kind": "function",
+        "signature": "(config: GatewayCacheConfig) => GatewayCache"
+      },
+      "GatewayCache": {
+        "kind": "class",
+        "members": {
+          "get": "(request: GatewayRequest) => Promise<{ hit: boolean; response?: GatewayResponse; similarity?: number; }>",
+          "set": "(request: GatewayRequest, response: GatewayResponse) => Promise<void>",
+          "invalidate": "(criteria: { provider?: string; model?: string; namespace?: string; olderThan?: number; }) => Promise<number>",
+          "getStats": "() => GatewayCacheStats",
+          "resetStats": "() => void",
+          "isEnabled": "() => boolean",
+          "setEnabled": "(enabled: boolean) => void",
+          "getCache": "() => SemanticCache",
+          "eventNames": "() => (keyof GatewayCacheEvents)[]",
+          "listeners": "<T extends keyof GatewayCacheEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<GatewayCacheEvents>[Extract<T, keyof GatewayCacheEvents>]) => void)[]",
+          "listenerCount": "(event: keyof GatewayCacheEvents) => number",
+          "emit": "<T extends keyof GatewayCacheEvents>(event: T, ...args: EventEmitter.ArgumentMap<GatewayCacheEvents>[Extract<T, keyof GatewayCacheEvents>]) => boolean",
+          "on": "<T extends keyof GatewayCacheEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<GatewayCacheEvents>[Extract<T, keyof GatewayCacheEvents>]) => void, context?: any) => GatewayCache",
+          "addListener": "<T extends keyof GatewayCacheEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<GatewayCacheEvents>[Extract<T, keyof GatewayCacheEvents>]) => void, context?: any) => GatewayCache",
+          "once": "<T extends keyof GatewayCacheEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<GatewayCacheEvents>[Extract<T, keyof GatewayCacheEvents>]) => void, context?: any) => GatewayCache",
+          "removeListener": "<T extends keyof GatewayCacheEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<GatewayCacheEvents>[Extract<T, keyof GatewayCacheEvents>]) => void, context?: any, once?: boolean) => GatewayCache",
+          "off": "<T extends keyof GatewayCacheEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<GatewayCacheEvents>[Extract<T, keyof GatewayCacheEvents>]) => void, context?: any, once?: boolean) => GatewayCache",
+          "removeAllListeners": "(event?: keyof GatewayCacheEvents) => GatewayCache"
+        },
+        "constructors": ["(config: GatewayCacheConfig) => GatewayCache"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "GatewayCacheConfig": {
+        "kind": "interface",
+        "members": {
+          "cache": "SemanticCache",
+          "enabled?": "boolean",
+          "skipStreaming?": "boolean",
+          "skipProviders?": "string[]",
+          "skipModels?": "string[]",
+          "defaultTTL?": "number",
+          "namespace?": "string",
+          "keyGenerator?": "(request: GatewayRequest) => string"
+        }
+      },
+      "GatewayCacheEvents": {
+        "kind": "interface",
+        "members": {
+          "cache:hit": "(request: GatewayRequest, result: CacheLookupResult) => void",
+          "cache:miss": "(request: GatewayRequest) => void",
+          "cache:set": "(request: GatewayRequest, response: GatewayResponse) => void",
+          "cache:error": "(error: Error, request: GatewayRequest) => void"
+        }
+      },
+      "GatewayCacheStats": {
+        "kind": "interface",
+        "members": {
+          "totalRequests": "number",
+          "cacheHits": "number",
+          "cacheMisses": "number",
+          "hitRate": "number",
+          "avgLatencyMs": "number",
+          "byProvider": "Record<string, { hits: number; misses: number; }>",
+          "byModel": "Record<string, { hits: number; misses: number; }>"
+        }
+      },
+      "GatewayRequest": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "provider": "string",
+          "model": "string",
+          "messages": "CacheMessage[]",
+          "temperature?": "number",
+          "maxTokens?": "number",
+          "stream?": "boolean",
+          "parameters?": "Record<string, unknown>",
+          "metadata?": "{ [key: string]: unknown; userId?: string; agentId?: string; namespace?: string; }"
+        }
+      },
+      "GatewayResponse": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "provider": "string",
+          "model": "string",
+          "content": "string",
+          "finishReason": "string",
+          "usage?": "{ promptTokens: number; completionTokens: number; totalTokens: number; }",
+          "toolCalls?": "unknown[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,2165 @@
+{
+  "package": "@lov3kaizen/agentsea-core",
+  "entries": {
+    ".": {
+      "ACPAddress": {
+        "kind": "interface",
+        "members": {
+          "line1": "string",
+          "line2?": "string",
+          "city": "string",
+          "state?": "string",
+          "postalCode": "string",
+          "country": "string"
+        }
+      },
+      "ACPCart": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "items": "ACPCartItem[]",
+          "totalAmount": "{ amount: number; currency: string; }",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "ACPCartItem": {
+        "kind": "interface",
+        "members": {
+          "productId": "string",
+          "variantId?": "string",
+          "quantity": "number",
+          "price": "{ amount: number; currency: string; }"
+        }
+      },
+      "ACPCheckoutSession": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "cartId": "string",
+          "status": "\"pending\" | \"processing\" | \"completed\" | \"failed\" | \"cancelled\"",
+          "customer?": "ACPCustomer",
+          "shippingAddress?": "ACPAddress",
+          "billingAddress?": "ACPAddress",
+          "paymentMethod?": "ACPPaymentMethod",
+          "totalAmount": "{ amount: number; currency: string; }",
+          "createdAt": "string",
+          "updatedAt": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "ACPClient": {
+        "kind": "class",
+        "members": {
+          "searchProducts": "(query: ACPProductSearchQuery) => Promise<ACPResponse<ACPProductSearchResult>>",
+          "getProduct": "(productId: string) => Promise<ACPResponse<ACPProduct>>",
+          "getProducts": "(productIds: string[]) => Promise<ACPResponse<ACPProduct[]>>",
+          "createCart": "() => Promise<ACPResponse<ACPCart>>",
+          "getCart": "(cartId: string) => Promise<ACPResponse<ACPCart>>",
+          "addToCart": "(cartId: string, item: ACPCartItem) => Promise<ACPResponse<ACPCart>>",
+          "updateCartItem": "(cartId: string, productId: string, quantity: number) => Promise<ACPResponse<ACPCart>>",
+          "removeFromCart": "(cartId: string, productId: string) => Promise<ACPResponse<ACPCart>>",
+          "clearCart": "(cartId: string) => Promise<ACPResponse<ACPCart>>",
+          "createCheckoutSession": "(cartId: string, customer?: ACPCustomer) => Promise<ACPResponse<ACPCheckoutSession>>",
+          "getCheckoutSession": "(sessionId: string) => Promise<ACPResponse<ACPCheckoutSession>>",
+          "updateShippingAddress": "(sessionId: string, address: ACPAddress) => Promise<ACPResponse<ACPCheckoutSession>>",
+          "updateBillingAddress": "(sessionId: string, address: ACPAddress) => Promise<ACPResponse<ACPCheckoutSession>>",
+          "updatePaymentMethod": "(sessionId: string, paymentMethod: ACPPaymentMethod) => Promise<ACPResponse<ACPCheckoutSession>>",
+          "completeCheckout": "(sessionId: string) => Promise<ACPResponse<ACPCheckoutSession>>",
+          "createDelegatedPayment": "(sessionId: string, config: ACPDelegatedPaymentConfig) => Promise<ACPResponse<ACPPaymentIntent>>",
+          "getPaymentIntent": "(intentId: string) => Promise<ACPResponse<ACPPaymentIntent>>",
+          "confirmPayment": "(intentId: string, paymentToken?: string) => Promise<ACPResponse<ACPPaymentIntent>>",
+          "getOrder": "(orderId: string) => Promise<ACPResponse<ACPOrder>>",
+          "getCustomerOrders": "(customerId: string, limit?: number, offset?: number) => Promise<ACPResponse<ACPOrder[]>>",
+          "cancelOrder": "(orderId: string) => Promise<ACPResponse<ACPOrder>>",
+          "getOrderTracking": "(orderId: string) => Promise<ACPResponse<{ trackingNumber: string; carrier: string; status: string; }>>"
+        },
+        "constructors": ["(config: ACPConfig) => ACPClient"],
+        "statics": {}
+      },
+      "ACPConfig": {
+        "kind": "interface",
+        "members": {
+          "baseUrl": "string",
+          "apiKey?": "string",
+          "merchantId?": "string",
+          "timeout?": "number",
+          "headers?": "Record<string, string>"
+        }
+      },
+      "ACPCustomer": {
+        "kind": "interface",
+        "members": {
+          "id?": "string",
+          "email": "string",
+          "name?": "string",
+          "phone?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "ACPDelegatedPaymentConfig": {
+        "kind": "interface",
+        "members": {
+          "provider": "string",
+          "merchantAccountId": "string",
+          "returnUrl?": "string",
+          "cancelUrl?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "ACPOrder": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "checkoutSessionId": "string",
+          "status": "\"pending\" | \"processing\" | \"cancelled\" | \"confirmed\" | \"shipped\" | \"delivered\" | \"refunded\"",
+          "items": "ACPCartItem[]",
+          "customer": "ACPCustomer",
+          "shippingAddress": "ACPAddress",
+          "billingAddress?": "ACPAddress",
+          "totalAmount": "{ amount: number; currency: string; }",
+          "paymentStatus": "\"pending\" | \"failed\" | \"refunded\" | \"paid\"",
+          "trackingNumber?": "string",
+          "createdAt": "string",
+          "updatedAt": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "ACPPaginationMeta": {
+        "kind": "interface",
+        "members": {
+          "total": "number",
+          "limit": "number",
+          "offset": "number",
+          "hasMore": "boolean"
+        }
+      },
+      "ACPPaymentIntent": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "amount": "{ amount: number; currency: string; }",
+          "status": "\"pending\" | \"processing\" | \"failed\" | \"cancelled\" | \"succeeded\"",
+          "paymentMethod?": "ACPPaymentMethod",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "ACPPaymentMethod": {
+        "kind": "interface",
+        "members": {
+          "type": "\"card\" | \"delegated\" | \"wallet\" | \"bank_transfer\"",
+          "token?": "string",
+          "delegatedProvider?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "ACPProduct": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description?": "string",
+          "price": "{ amount: number; currency: string; }",
+          "images?": "string[]",
+          "variants?": "ACPProductVariant[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "ACPProductSearchQuery": {
+        "kind": "interface",
+        "members": {
+          "query?": "string",
+          "category?": "string",
+          "minPrice?": "number",
+          "maxPrice?": "number",
+          "limit?": "number",
+          "offset?": "number",
+          "sortBy?": "\"price\" | \"name\" | \"popularity\" | \"newest\"",
+          "sortOrder?": "\"asc\" | \"desc\""
+        }
+      },
+      "ACPProductSearchResult": {
+        "kind": "interface",
+        "members": {
+          "products": "ACPProduct[]",
+          "total": "number",
+          "hasMore": "boolean"
+        }
+      },
+      "ACPProductVariant": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "price": "{ amount: number; currency: string; }",
+          "attributes?": "Record<string, string>",
+          "inventory?": "{ available: boolean; quantity?: number; }"
+        }
+      },
+      "ACPResponse": {
+        "kind": "interface",
+        "members": {
+          "data": "T",
+          "error?": "{ code: string; message: string; details?: unknown; }"
+        }
+      },
+      "ACPWebhookEvent": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "\"checkout.completed\" | \"payment.succeeded\" | \"payment.failed\" | \"order.confirmed\" | \"order.shipped\" | \"order.delivered\" | \"order.cancelled\"",
+          "data": "ACPCheckoutSession | ACPPaymentIntent | ACPOrder",
+          "createdAt": "string"
+        }
+      },
+      "Agent": {
+        "kind": "class",
+        "members": {
+          "config": "AgentConfig",
+          "execute": "(input: string, context: AgentContext) => Promise<AgentResponse>",
+          "executeStream": "(input: string, context: AgentContext) => AsyncGenerator<StreamEvent, void, unknown>",
+          "formatResponse": "(response: AgentResponse) => AgentResponse"
+        },
+        "constructors": [
+          "(config: AgentConfig, provider: LLMProvider, toolRegistry: ToolRegistry, memory?: MemoryStore | undefined) => Agent"
+        ],
+        "statics": {}
+      },
+      "AgentConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "model": "string",
+          "provider": "string",
+          "systemPrompt?": "string",
+          "tools?": "Tool[]",
+          "temperature?": "number",
+          "maxTokens?": "number",
+          "maxIterations?": "number",
+          "memory?": "MemoryConfig",
+          "providerConfig?": "ProviderInstanceConfig",
+          "outputFormat?": "OutputFormat",
+          "formatOptions?": "FormatOptions"
+        }
+      },
+      "AgentContext": {
+        "kind": "interface",
+        "members": {
+          "conversationId": "string",
+          "userId?": "string",
+          "sessionData": "Record<string, unknown>",
+          "history": "Message[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "AgentMetrics": {
+        "kind": "interface",
+        "members": {
+          "agentName": "string",
+          "latencyMs": "number",
+          "tokensUsed": "number",
+          "success": "boolean",
+          "error?": "string",
+          "timestamp": "Date"
+        }
+      },
+      "AgentResponse": {
+        "kind": "interface",
+        "members": {
+          "content": "string",
+          "formatted?": "FormattedContent",
+          "toolCalls?": "ToolCall[]",
+          "metadata": "{ tokensUsed: number; latencyMs: number; iterations: number; cost?: number; }",
+          "nextAgent?": "string",
+          "finishReason?": "\"stop\" | \"length\" | \"tool_calls\" | \"error\""
+        }
+      },
+      "anthropic": {
+        "kind": "function",
+        "signature": "<TModel extends AnthropicModel>(model: TModel, config?: AnthropicConfigForModel<TModel>) => AnthropicConfig<TModel>"
+      },
+      "AnthropicConfig": {
+        "kind": "interface",
+        "members": {
+          "provider": "\"anthropic\"",
+          "model": "TModel",
+          "config": "AnthropicConfigForModel<TModel>"
+        }
+      },
+      "AnthropicModel": {
+        "kind": "type",
+        "signature": "\"claude-fable-5\" | \"claude-opus-4-8\" | \"claude-opus-4-7\" | \"claude-sonnet-4-6\" | \"claude-opus-4-6\" | \"claude-sonnet-4-5-20250929\" | \"claude-sonnet-4-5-latest\" | \"claude-haiku-4-5-20251001\" | \"claude-haiku-4-5-latest\" | \"claude-opus-4-5-20251101\" | \"claude-opus-4-0-20250514\" | \"claude-sonnet-4-0-20250514\" | \"claude-3-7-sonnet-20250219\" | \"claude-3-7-sonnet-latest\" | \"claude-3-5-sonnet-20241022\" | \"claude-3-5-sonnet-latest\" | \"claude-3-5-haiku-20241022\" | \"claude-3-5-haiku-latest\" | \"claude-3-opus-20240229\" | \"claude-3-opus-latest\" | \"claude-3-sonnet-20240229\" | \"claude-3-haiku-20240307\""
+      },
+      "AnthropicModelCapabilities": {
+        "kind": "type",
+        "signature": "{ 'claude-fable-5': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 1000000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'claude-opus-4-8': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 1000000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'claude-opus-4-7': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 1000000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'claude-sonnet-4-6': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 1000000; maxOutputTokens: 64000; parallelToolCalls: true; }; 'claude-opus-4-6': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 1000000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'claude-sonnet-4-5-20250929': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 16000; parallelToolCalls: true; }; 'claude-sonnet-4-5-latest': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 16000; parallelToolCalls: true; }; 'claude-haiku-4-5-20251001': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 200000; maxOutputTokens: 8192; parallelToolCalls: true; }; 'claude-haiku-4-5-latest': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 200000; maxOutputTokens: 8192; parallelToolCalls: true; }; 'claude-opus-4-5-20251101': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 32000; parallelToolCalls: true; }; 'claude-opus-4-0-20250514': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 32000; parallelToolCalls: true; }; 'claude-sonnet-4-0-20250514': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 16000; parallelToolCalls: true; }; 'claude-3-7-sonnet-20250219': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'claude-3-7-sonnet-latest': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'claude-3-5-sonnet-20241022': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 8192; parallelToolCalls: true; }; 'claude-3-5-sonnet-latest': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 8192; parallelToolCalls: true; }; 'claude-3-5-haiku-20241022': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 200000; maxOutputTokens: 8192; parallelToolCalls: true; }; 'claude-3-5-haiku-latest': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 200000; maxOutputTokens: 8192; parallelToolCalls: true; }; 'claude-3-opus-20240229': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 200000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'claude-3-opus-latest': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 200000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'claude-3-sonnet-20240229': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 200000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'claude-3-haiku-20240307': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 200000; maxOutputTokens: 4096; parallelToolCalls: true; }; }"
+      },
+      "AnthropicProvider": {
+        "kind": "class",
+        "members": {
+          "generateResponse": "(messages: Message[], config: ProviderConfig) => Promise<LLMResponse>",
+          "streamResponse": "(messages: Message[], config: ProviderConfig) => AsyncIterable<LLMStreamChunk>",
+          "parseToolCalls": "(response: LLMResponse) => ToolCall[]"
+        },
+        "constructors": ["(apiKey?: string) => AnthropicProvider"],
+        "statics": {}
+      },
+      "AnthropicProviderOptions": {
+        "kind": "interface",
+        "members": {
+          "thinking?": "{ type: \"enabled\"; budgetTokens: number; }",
+          "metadata?": "{ userId?: string; }",
+          "betas?": "string[]"
+        }
+      },
+      "AudioFormat": {
+        "kind": "type",
+        "signature": "\"mp3\" | \"opus\" | \"aac\" | \"flac\" | \"wav\" | \"pcm\""
+      },
+      "BufferMemory": {
+        "kind": "class",
+        "members": {
+          "save": "(conversationId: string, messages: Message[]) => Promise<void>",
+          "load": "(conversationId: string) => Promise<Message[]>",
+          "clear": "(conversationId: string) => Promise<void>",
+          "clearAll": "() => void",
+          "getConversationIds": "() => string[]",
+          "size": "() => number"
+        },
+        "constructors": ["(maxMessages?: number | undefined) => BufferMemory"],
+        "statics": {}
+      },
+      "Cache": {
+        "kind": "class",
+        "members": {
+          "set": "(key: string, value: T, ttl?: number) => void",
+          "get": "(key: string) => T | undefined",
+          "has": "(key: string) => boolean",
+          "delete": "(key: string) => boolean",
+          "clear": "() => void",
+          "getStats": "() => { size: number; keys: string[]; totalHits: number; }",
+          "getOrSet": "(key: string, factory: () => Promise<T> | T, ttl?: number) => Promise<T>",
+          "cleanup": "() => number",
+          "size": "number"
+        },
+        "constructors": [
+          "<T = any>(defaultTTL?: number | undefined) => Cache<T>"
+        ],
+        "statics": {}
+      },
+      "calculatorClient": {
+        "kind": "value",
+        "signature": "ClientTool<z.ZodObject<{ operation: z.ZodEnum<[\"add\", \"subtract\", \"multiply\", \"divide\"]>; a: z.ZodNumber; b: z.ZodNumber; }, \"strip\", z.ZodTypeAny, { operation: \"add\" | \"subtract\" | \"multiply\" | \"divide\"; a: number; b: number; }, { operation: \"add\" | \"subtract\" | \"multiply\" | \"divide\"; a: number; b: number; }>, z.ZodObject<{ result: z.ZodNumber; }, \"strip\", z.ZodTypeAny, { result: number; }, { result: number; }>>"
+      },
+      "calculatorDef": {
+        "kind": "value",
+        "signature": "ToolDefinition<z.ZodObject<{ operation: z.ZodEnum<[\"add\", \"subtract\", \"multiply\", \"divide\"]>; a: z.ZodNumber; b: z.ZodNumber; }, \"strip\", z.ZodTypeAny, { operation: \"add\" | \"subtract\" | \"multiply\" | \"divide\"; a: number; b: number; }, { operation: \"add\" | \"subtract\" | \"multiply\" | \"divide\"; a: number; b: number; }>, z.ZodObject<{ result: z.ZodNumber; }, \"strip\", z.ZodTypeAny, { result: number; }, { result: number; }>>"
+      },
+      "calculatorServer": {
+        "kind": "value",
+        "signature": "ServerTool<z.ZodObject<{ operation: z.ZodEnum<[\"add\", \"subtract\", \"multiply\", \"divide\"]>; a: z.ZodNumber; b: z.ZodNumber; }, \"strip\", z.ZodTypeAny, { operation: \"add\" | \"subtract\" | \"multiply\" | \"divide\"; a: number; b: number; }, { operation: \"add\" | \"subtract\" | \"multiply\" | \"divide\"; a: number; b: number; }>, z.ZodObject<{ result: z.ZodNumber; }, \"strip\", z.ZodTypeAny, { result: number; }, { result: number; }>>"
+      },
+      "calculatorTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "ClientExecuteFn": {
+        "kind": "type",
+        "signature": "(input: TInput, context: ToolContext) => TOutput | Promise<TOutput>"
+      },
+      "clientTool": {
+        "kind": "function",
+        "signature": "<TInput extends z.ZodSchema, TOutput extends z.ZodSchema = z.ZodUnknown>(options: ToolDefinitionOptions<TInput, TOutput> & { execute: ClientExecuteFn<z.infer<TInput>, z.infer<TOutput>>; }) => ClientTool<TInput, TOutput>"
+      },
+      "ClientTool": {
+        "kind": "interface",
+        "members": {
+          "environment": "\"client\"",
+          "execute": "(input: z.infer<TInput>, context: ToolContext) => z.infer<TOutput> | Promise<z.infer<TOutput>>",
+          "toTool": "() => Tool",
+          "name": "string",
+          "description": "string",
+          "inputSchema": "TInput",
+          "outputSchema": "TOutput",
+          "needsApproval": "boolean",
+          "retryConfig?": "RetryConfig"
+        }
+      },
+      "codeEditTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "ConfigModel": {
+        "kind": "type",
+        "signature": "T[\"model\"]"
+      },
+      "ConfigProvider": {
+        "kind": "type",
+        "signature": "T[\"provider\"]"
+      },
+      "ConfigSupports": {
+        "kind": "type",
+        "signature": "T extends AnthropicConfig<infer M extends AnthropicModel> ? M extends keyof AnthropicModelCapabilities ? AnthropicModelCapabilities[M][TCapability] extends true ? true : false : false : T extends OpenAIConfig<infer M extends OpenAIModel> ? M extends keyof OpenAIModelCapabilities ? OpenAIModelCapabilities[M][TCapability] extends true ? true : false : false : T extends GeminiConfig<infer M extends GeminiModel> ? M extends keyof GeminiModelCapabilities ? GeminiModelCapabilities[M][TCapability] extends true ? true : false : false : T extends MistralConfig<infer M extends MistralModel> ? M extends keyof MistralModelCapabilities ? MistralModelCapabilities[M][TCapability] extends true ? true : false : false : T extends DeepSeekConfig<infer M extends DeepSeekModel> ? M extends keyof DeepSeekModelCapabilities ? DeepSeekModelCapabilities[M][TCapability] extends true ? true : false : false : T extends XAIConfig<infer M extends XAIModel> ? M extends keyof XAIModelCapabilities ? XAIModelCapabilities[M][TCapability] extends true ? true : false : false : false"
+      },
+      "ContentFormatter": {
+        "kind": "class",
+        "members": {},
+        "constructors": ["() => ContentFormatter"],
+        "statics": {
+          "format": "(content: string, format: OutputFormat, options?: FormatOptions) => FormattedContent",
+          "detectFormat": "(content: string) => OutputFormat"
+        }
+      },
+      "ConversationManager": {
+        "kind": "class",
+        "members": {
+          "start": "() => { prompt: string; state: ConversationState; }",
+          "processMessage": "(userMessage: string) => Promise<{ response: string; isComplete: boolean; state: ConversationState; aiResponse?: string; }>",
+          "getState": "() => ConversationState",
+          "reset": "() => void",
+          "getHistory": "() => ConversationTurn[]",
+          "export": "() => string",
+          "import": "(stateJson: string) => void"
+        },
+        "constructors": [
+          "(agent: Agent, schema: ConversationSchema, conversationId?: string) => ConversationManager"
+        ],
+        "statics": {}
+      },
+      "ConversationSchema": {
+        "kind": "class",
+        "members": {
+          "getState": "() => ConversationState",
+          "reset": "() => void",
+          "getCurrentStep": "() => ConversationStep | undefined",
+          "processResponse": "(userResponse: string) => Promise<{ success: boolean; message?: string; nextPrompt?: string; isComplete: boolean; state: ConversationState; }>",
+          "getFormattedHistory": "() => string",
+          "exportState": "() => string",
+          "importState": "(stateJson: string) => void"
+        },
+        "constructors": [
+          "(config: ConversationSchemaConfig) => ConversationSchema"
+        ],
+        "statics": {}
+      },
+      "ConversationSchemaBuilder": {
+        "kind": "class",
+        "members": {
+          "name": "(name: string) => ConversationSchemaBuilder",
+          "description": "(description: string) => ConversationSchemaBuilder",
+          "startAt": "(stepId: string) => ConversationSchemaBuilder",
+          "addStep": "(step: ConversationStep) => ConversationSchemaBuilder",
+          "onComplete": "(callback: (state: ConversationState) => void | Promise<void>) => ConversationSchemaBuilder",
+          "onError": "(callback: (error: Error, state: ConversationState) => void | Promise<void>) => ConversationSchemaBuilder",
+          "build": "() => ConversationSchema"
+        },
+        "constructors": ["() => ConversationSchemaBuilder"],
+        "statics": {}
+      },
+      "ConversationSchemaConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description?": "string",
+          "startStep": "string",
+          "steps": "ConversationStep[]",
+          "onComplete?": "(state: ConversationState) => void | Promise<void>",
+          "onError?": "(error: Error, state: ConversationState) => void | Promise<void>"
+        }
+      },
+      "ConversationState": {
+        "kind": "interface",
+        "members": {
+          "currentStep": "string",
+          "data": "Record<string, unknown>",
+          "history": "ConversationTurn[]",
+          "metadata": "Record<string, unknown>"
+        }
+      },
+      "ConversationStep": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "prompt": "string",
+          "schema?": "z.ZodType<any, z.ZodTypeDef, any>",
+          "next?": "string | ((response: unknown, state: ConversationState) => string)",
+          "onComplete?": "(response: unknown, state: ConversationState) => void | Promise<void>",
+          "validation?": "(response: unknown) => boolean | Promise<boolean>",
+          "errorMessage?": "string",
+          "maxRetries?": "number"
+        }
+      },
+      "ConversationTurn": {
+        "kind": "interface",
+        "members": {
+          "role": "\"user\" | \"assistant\" | \"system\"",
+          "content": "string",
+          "metadata?": "Record<string, unknown>",
+          "timestamp?": "Date"
+        }
+      },
+      "createACPTools": {
+        "kind": "function",
+        "signature": "(client: ACPClient) => Tool[]"
+      },
+      "createAnthropicProvider": {
+        "kind": "function",
+        "signature": "<TModel extends AnthropicModel>(config: AnthropicConfig<TModel>, options?: { apiKey?: string; }) => TypeSafeProvider<AnthropicConfig<TModel>> & { provider: AnthropicProvider; }"
+      },
+      "createGeminiProvider": {
+        "kind": "function",
+        "signature": "<TModel extends GeminiModel>(config: GeminiConfig<TModel>, options?: { apiKey?: string; }) => TypeSafeProvider<GeminiConfig<TModel>> & { provider: GeminiProvider; }"
+      },
+      "createOllamaProvider": {
+        "kind": "function",
+        "signature": "(config: OllamaConfig$1, options?: { baseUrl?: string; timeout?: number; }) => TypeSafeProvider<OllamaConfig$1> & { provider: OllamaProvider; }"
+      },
+      "createOpenAIProvider": {
+        "kind": "function",
+        "signature": "<TModel extends OpenAIModel>(config: OpenAIConfig<TModel>, options?: { apiKey?: string; }) => TypeSafeProvider<OpenAIConfig<TModel>> & { provider: OpenAIProvider; }"
+      },
+      "createProvider": {
+        "kind": "function",
+        "signature": "<TConfig extends ProviderModelConfig>(config: TConfig) => TypeSafeProvider<TConfig>"
+      },
+      "deepseek": {
+        "kind": "function",
+        "signature": "<TModel extends DeepSeekModel>(model: TModel, config?: DeepSeekConfigForModel<TModel>) => DeepSeekConfig<TModel>"
+      },
+      "DeepSeekConfig": {
+        "kind": "interface",
+        "members": {
+          "provider": "\"deepseek\"",
+          "model": "TModel",
+          "config": "DeepSeekConfigForModel<TModel>"
+        }
+      },
+      "DeepSeekModel": {
+        "kind": "type",
+        "signature": "\"deepseek-chat\" | \"deepseek-reasoner\""
+      },
+      "DeepSeekModelCapabilities": {
+        "kind": "type",
+        "signature": "{ 'deepseek-chat': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 8192; parallelToolCalls: true; }; 'deepseek-reasoner': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 128000; maxOutputTokens: 65536; parallelToolCalls: false; }; }"
+      },
+      "DeepSeekProviderOptions": {
+        "kind": "interface",
+        "members": {
+          "responseFormat?": "{ type: \"text\" | \"json_object\"; }",
+          "frequencyPenalty?": "number",
+          "presencePenalty?": "number"
+        }
+      },
+      "DEFAULT_ANTHROPIC_BALANCED_MODEL": {
+        "kind": "value",
+        "signature": "AnthropicModel"
+      },
+      "DEFAULT_ANTHROPIC_FAST_MODEL": {
+        "kind": "value",
+        "signature": "AnthropicModel"
+      },
+      "DEFAULT_ANTHROPIC_MODEL": {
+        "kind": "value",
+        "signature": "AnthropicModel"
+      },
+      "defaultLogger": {
+        "kind": "value",
+        "signature": "Logger"
+      },
+      "ElevenLabsTTSProvider": {
+        "kind": "class",
+        "members": {
+          "synthesize": "(text: string, config?: TTSConfig) => Promise<TTSResult>",
+          "synthesizeStream": "(text: string, config?: TTSConfig) => AsyncIterable<Buffer>",
+          "supportsStreaming": "() => boolean",
+          "getVoices": "() => Promise<Array<{ id: string; name: string; language?: string; gender?: \"male\" | \"female\" | \"neutral\"; }>>",
+          "getModels": "() => Promise<string[]>"
+        },
+        "constructors": [
+          "(config?: ElevenLabsConfig) => ElevenLabsTTSProvider"
+        ],
+        "statics": {}
+      },
+      "ErrorHandlingStrategy": {
+        "kind": "type",
+        "signature": "\"fail-fast\" | \"retry\" | \"fallback\" | \"continue\""
+      },
+      "ExtractModel": {
+        "kind": "type",
+        "signature": "T[\"model\"]"
+      },
+      "ExtractProviderName": {
+        "kind": "type",
+        "signature": "T[\"provider\"]"
+      },
+      "figmaGetCommentsTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "figmaGetFileTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "figmaGetImagesTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "figmaGetNodesTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "figmaPostCommentTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "fileListTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "fileReadTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "fileWriteTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "FormatOptions": {
+        "kind": "interface",
+        "members": {
+          "includeMetadata?": "boolean",
+          "sanitizeHtml?": "boolean",
+          "highlightCode?": "boolean",
+          "theme?": "\"light\" | \"dark\" | \"auto\""
+        }
+      },
+      "FormattedContent": {
+        "kind": "interface",
+        "members": {
+          "raw": "string",
+          "format": "OutputFormat",
+          "rendered?": "string",
+          "metadata?": "{ hasCodeBlocks?: boolean; hasTables?: boolean; hasLists?: boolean; links?: Array<{ text: string; url: string; }>; }"
+        }
+      },
+      "FullTypeSafeConfig": {
+        "kind": "type",
+        "signature": "TypeSafeProviderConfig<TProvider, TModel> & ToolConfig<TProvider, TModel> & SystemPromptConfig<TProvider, TModel>"
+      },
+      "gemini": {
+        "kind": "function",
+        "signature": "<TModel extends GeminiModel>(model: TModel, config?: GeminiConfigForModel<TModel>) => GeminiConfig<TModel>"
+      },
+      "GeminiConfig": {
+        "kind": "interface",
+        "members": {
+          "provider": "\"gemini\"",
+          "model": "TModel",
+          "config": "GeminiConfigForModel<TModel>"
+        }
+      },
+      "GeminiModel": {
+        "kind": "type",
+        "signature": "\"gemini-3.5-flash\" | \"gemini-3.1-pro-preview\" | \"gemini-2.5-pro\" | \"gemini-2.5-pro-latest\" | \"gemini-2.5-flash\" | \"gemini-2.5-flash-latest\" | \"gemini-2.0-flash\" | \"gemini-2.0-flash-exp\" | \"gemini-2.0-flash-thinking-exp\" | \"gemini-1.5-pro\" | \"gemini-1.5-pro-latest\" | \"gemini-1.5-flash\" | \"gemini-1.5-flash-latest\" | \"gemini-1.5-flash-8b\" | \"gemini-1.0-pro\""
+      },
+      "GeminiModelCapabilities": {
+        "kind": "type",
+        "signature": "{ 'gemini-3.5-flash': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 1048576; maxOutputTokens: 65536; parallelToolCalls: true; }; 'gemini-3.1-pro-preview': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 1048576; maxOutputTokens: 65536; parallelToolCalls: true; }; 'gemini-2.5-pro': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 1048576; maxOutputTokens: 65536; parallelToolCalls: true; }; 'gemini-2.5-pro-latest': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 1048576; maxOutputTokens: 65536; parallelToolCalls: true; }; 'gemini-2.5-flash': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 1048576; maxOutputTokens: 65536; parallelToolCalls: true; }; 'gemini-2.5-flash-latest': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 1048576; maxOutputTokens: 65536; parallelToolCalls: true; }; 'gemini-2.0-flash': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1048576; maxOutputTokens: 8192; parallelToolCalls: true; }; 'gemini-2.0-flash-exp': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1048576; maxOutputTokens: 8192; parallelToolCalls: true; }; 'gemini-2.0-flash-thinking-exp': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 1048576; maxOutputTokens: 8192; parallelToolCalls: true; }; 'gemini-1.5-pro': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 2097152; maxOutputTokens: 8192; parallelToolCalls: true; }; 'gemini-1.5-pro-latest': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 2097152; maxOutputTokens: 8192; parallelToolCalls: true; }; 'gemini-1.5-flash': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1048576; maxOutputTokens: 8192; parallelToolCalls: true; }; 'gemini-1.5-flash-latest': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1048576; maxOutputTokens: 8192; parallelToolCalls: true; }; 'gemini-1.5-flash-8b': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1048576; maxOutputTokens: 8192; parallelToolCalls: true; }; 'gemini-1.0-pro': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 32760; maxOutputTokens: 8192; parallelToolCalls: false; }; }"
+      },
+      "GeminiProvider": {
+        "kind": "class",
+        "members": {
+          "generateResponse": "(messages: Message[], config: ProviderConfig) => Promise<LLMResponse>",
+          "streamResponse": "(messages: Message[], config: ProviderConfig) => AsyncIterable<LLMStreamChunk>",
+          "parseToolCalls": "(response: LLMResponse) => ToolCall[]"
+        },
+        "constructors": ["(apiKey?: string) => GeminiProvider"],
+        "statics": {}
+      },
+      "GeminiProviderOptions": {
+        "kind": "interface",
+        "members": {
+          "safetySettings?": "{ category: \"HARM_CATEGORY_HARASSMENT\" | \"HARM_CATEGORY_HATE_SPEECH\" | \"HARM_CATEGORY_SEXUALLY_EXPLICIT\" | \"HARM_CATEGORY_DANGEROUS_CONTENT\"; threshold: \"BLOCK_NONE\" | \"BLOCK_ONLY_HIGH\" | \"BLOCK_MEDIUM_AND_ABOVE\" | \"BLOCK_LOW_AND_ABOVE\"; }[]",
+          "topK?": "number",
+          "candidateCount?": "number"
+        }
+      },
+      "GetModelCapabilities": {
+        "kind": "type",
+        "signature": "TProvider extends \"anthropic\" ? TModel extends keyof AnthropicModelCapabilities ? AnthropicModelCapabilities[TModel] : never : TProvider extends \"openai\" ? TModel extends keyof OpenAIModelCapabilities ? OpenAIModelCapabilities[TModel] : never : TProvider extends \"gemini\" ? TModel extends keyof GeminiModelCapabilities ? GeminiModelCapabilities[TModel] : never : TProvider extends \"mistral\" ? TModel extends keyof MistralModelCapabilities ? MistralModelCapabilities[TModel] : never : TProvider extends \"deepseek\" ? TModel extends keyof DeepSeekModelCapabilities ? DeepSeekModelCapabilities[TModel] : never : TProvider extends \"xai\" ? TModel extends keyof XAIModelCapabilities ? XAIModelCapabilities[TModel] : never : TProvider extends \"ollama\" ? OllamaDefaultCapabilities : never"
+      },
+      "getModelInfo": {
+        "kind": "function",
+        "signature": "(model: string) => ModelInfo | undefined"
+      },
+      "getModelsForProvider": {
+        "kind": "function",
+        "signature": "(provider: Provider) => ModelInfo[]"
+      },
+      "getModelsWithCapability": {
+        "kind": "function",
+        "signature": "(capability: keyof ModelCapabilities, minValue?: number | boolean) => ModelInfo[]"
+      },
+      "gitAddTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "gitBranchTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "gitCommitTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "gitDiffTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "gitLogTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "gitStatusTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "globalMetrics": {
+        "kind": "value",
+        "signature": "MetricsCollector"
+      },
+      "globalTracer": {
+        "kind": "value",
+        "signature": "Tracer"
+      },
+      "globTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "grepTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "httpRequestTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "hybridTool": {
+        "kind": "function",
+        "signature": "<TInput extends z.ZodSchema, TOutput extends z.ZodSchema = z.ZodUnknown>(options: ToolDefinitionOptions<TInput, TOutput> & { server: ServerExecuteFn<z.infer<TInput>, z.infer<TOutput>>; client: ClientExecuteFn<z.infer<TInput>, z.infer<TOutput>>; }) => HybridTool<TInput, TOutput>"
+      },
+      "HybridTool": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "inputSchema": "TInput",
+          "outputSchema": "TOutput",
+          "needsApproval": "boolean",
+          "retryConfig?": "RetryConfig",
+          "server": "ServerTool<TInput, TOutput>",
+          "client": "ClientTool<TInput, TOutput>",
+          "toTool": "() => Tool"
+        }
+      },
+      "isAnthropicConfig": {
+        "kind": "function",
+        "signature": "(config: ProviderModelConfig) => config is AnthropicConfig<AnthropicModel>"
+      },
+      "isDeepSeekConfig": {
+        "kind": "function",
+        "signature": "(config: ProviderModelConfig) => config is DeepSeekConfig<DeepSeekModel>"
+      },
+      "isGeminiConfig": {
+        "kind": "function",
+        "signature": "(config: ProviderModelConfig) => config is GeminiConfig<GeminiModel>"
+      },
+      "isMistralConfig": {
+        "kind": "function",
+        "signature": "(config: ProviderModelConfig) => config is MistralConfig<MistralModel>"
+      },
+      "isOllamaConfig": {
+        "kind": "function",
+        "signature": "(config: ProviderModelConfig) => config is OllamaConfig$1"
+      },
+      "isOpenAIConfig": {
+        "kind": "function",
+        "signature": "(config: ProviderModelConfig) => config is OpenAIConfig<OpenAIModel>"
+      },
+      "isXAIConfig": {
+        "kind": "function",
+        "signature": "(config: ProviderModelConfig) => config is XAIConfig<XAIModel>"
+      },
+      "LemonFoxSTTProvider": {
+        "kind": "class",
+        "members": {
+          "transcribe": "(audio: Buffer | string, config?: STTConfig) => Promise<STTResult>",
+          "supportsStreaming": "() => boolean",
+          "getSupportedLanguages": "() => string[]"
+        },
+        "constructors": ["(apiKey?: string) => LemonFoxSTTProvider"],
+        "statics": {}
+      },
+      "LemonFoxTTSProvider": {
+        "kind": "class",
+        "members": {
+          "getVoices": "() => Promise<Array<{ id: string; name: string; language?: string; gender?: \"male\" | \"female\" | \"neutral\"; }>>",
+          "getModels": "() => string[]",
+          "getFormats": "() => AudioFormat[]",
+          "synthesize": "(text: string, config?: TTSConfig) => Promise<TTSResult>",
+          "synthesizeStream": "(text: string, config?: TTSConfig) => AsyncIterable<Buffer>",
+          "supportsStreaming": "() => boolean"
+        },
+        "constructors": ["(apiKey?: string) => LemonFoxTTSProvider"],
+        "statics": {}
+      },
+      "LLMProvider": {
+        "kind": "interface",
+        "members": {
+          "generateResponse": "(messages: Message[], config: ProviderConfig) => Promise<LLMResponse>",
+          "streamResponse?": "(messages: Message[], config: ProviderConfig) => AsyncIterable<LLMStreamChunk>",
+          "parseToolCalls": "(response: LLMResponse) => ToolCall[]"
+        }
+      },
+      "LLMResponse": {
+        "kind": "interface",
+        "members": {
+          "content": "string",
+          "stopReason": "string",
+          "usage": "{ inputTokens: number; outputTokens: number; }",
+          "rawResponse": "unknown"
+        }
+      },
+      "LLMStreamChunk": {
+        "kind": "interface",
+        "members": {
+          "type": "\"content\" | \"tool_call\" | \"done\"",
+          "content?": "string",
+          "toolCall?": "Partial<ToolCall>",
+          "done?": "boolean"
+        }
+      },
+      "LMStudioProvider": {
+        "kind": "class",
+        "members": {
+          "generateResponse": "(messages: Message[], config: ProviderConfig) => Promise<LLMResponse>",
+          "streamResponse": "(messages: Message[], config: ProviderConfig) => AsyncIterable<LLMStreamChunk>",
+          "parseToolCalls": "(response: LLMResponse) => ToolCall[]",
+          "listModels": "() => Promise<string[]>",
+          "getBaseUrl": "() => string"
+        },
+        "constructors": [
+          "(config?: Partial<OpenAICompatibleConfig>) => LMStudioProvider"
+        ],
+        "statics": {}
+      },
+      "LocalAIProvider": {
+        "kind": "class",
+        "members": {
+          "generateResponse": "(messages: Message[], config: ProviderConfig) => Promise<LLMResponse>",
+          "streamResponse": "(messages: Message[], config: ProviderConfig) => AsyncIterable<LLMStreamChunk>",
+          "parseToolCalls": "(response: LLMResponse) => ToolCall[]",
+          "listModels": "() => Promise<string[]>",
+          "getBaseUrl": "() => string"
+        },
+        "constructors": [
+          "(config?: Partial<OpenAICompatibleConfig>) => LocalAIProvider"
+        ],
+        "statics": {}
+      },
+      "LocalWhisperProvider": {
+        "kind": "class",
+        "members": {
+          "transcribe": "(audio: Buffer | string, config?: STTConfig) => Promise<STTResult>",
+          "supportsStreaming": "() => boolean",
+          "isInstalled": "() => Promise<boolean>",
+          "getInstallInstructions": "() => string"
+        },
+        "constructors": [
+          "(config?: LocalWhisperConfig) => LocalWhisperProvider"
+        ],
+        "statics": {}
+      },
+      "Logger": {
+        "kind": "class",
+        "members": {
+          "error": "(message: string, meta?: Record<string, unknown>) => void",
+          "warn": "(message: string, meta?: Record<string, unknown>) => void",
+          "info": "(message: string, meta?: Record<string, unknown>) => void",
+          "debug": "(message: string, meta?: Record<string, unknown>) => void",
+          "child": "(context: Record<string, unknown>) => Logger"
+        },
+        "constructors": ["(config?: LoggerConfig) => Logger"],
+        "statics": {}
+      },
+      "LoggerConfig": {
+        "kind": "interface",
+        "members": {
+          "level?": "LogLevel",
+          "format?": "\"json\" | \"simple\"",
+          "filename?": "string",
+          "console?": "boolean"
+        }
+      },
+      "LogLevel": {
+        "kind": "type",
+        "signature": "\"error\" | \"warn\" | \"info\" | \"debug\""
+      },
+      "LRUCache": {
+        "kind": "class",
+        "members": {
+          "get": "(key: string) => T | undefined",
+          "set": "(key: string, value: T) => void",
+          "has": "(key: string) => boolean",
+          "delete": "(key: string) => boolean",
+          "clear": "() => void",
+          "size": "number"
+        },
+        "constructors": ["<T = any>(maxSize: number) => LRUCache<T>"],
+        "statics": {}
+      },
+      "MCPCallToolRequest": {
+        "kind": "interface",
+        "members": {
+          "method": "\"tools/call\"",
+          "params": "{ name: string; arguments?: Record<string, unknown>; }"
+        }
+      },
+      "MCPCallToolResponse": {
+        "kind": "interface",
+        "members": {
+          "content": "{ type: \"text\" | \"image\" | \"resource\"; text?: string; data?: string; mimeType?: string; }[]",
+          "isError?": "boolean"
+        }
+      },
+      "MCPClient": {
+        "kind": "class",
+        "members": {
+          "connect": "() => Promise<void>",
+          "listTools": "() => Promise<MCPTool[]>",
+          "callTool": "(name: string, args?: Record<string, unknown>) => Promise<MCPCallToolResponse>",
+          "listResources": "() => Promise<MCPResource[]>",
+          "readResource": "(uri: string) => Promise<MCPReadResourceResponse>",
+          "listPrompts": "() => Promise<MCPPrompt[]>",
+          "getPrompt": "(name: string, args?: Record<string, string>) => Promise<unknown>",
+          "getServerInfo": "() => MCPServerInfo | null",
+          "disconnect": "() => void",
+          "isConnected": "() => boolean"
+        },
+        "constructors": ["(config: MCPServerConfig) => MCPClient"],
+        "statics": {}
+      },
+      "MCPListToolsRequest": {
+        "kind": "interface",
+        "members": {
+          "method": "\"tools/list\"",
+          "params?": "{ cursor?: string; }"
+        }
+      },
+      "MCPListToolsResponse": {
+        "kind": "interface",
+        "members": {
+          "tools": "MCPTool[]",
+          "nextCursor?": "string"
+        }
+      },
+      "MCPMessage": {
+        "kind": "interface",
+        "members": {
+          "jsonrpc": "\"2.0\"",
+          "id?": "string | number",
+          "method?": "string",
+          "params?": "unknown",
+          "result?": "unknown",
+          "error?": "{ code: number; message: string; data?: unknown; }"
+        }
+      },
+      "MCPPrompt": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description?": "string",
+          "arguments?": "{ name: string; description?: string; required?: boolean; }[]"
+        }
+      },
+      "MCPReadResourceRequest": {
+        "kind": "interface",
+        "members": {
+          "method": "\"resources/read\"",
+          "params": "{ uri: string; }"
+        }
+      },
+      "MCPReadResourceResponse": {
+        "kind": "interface",
+        "members": {
+          "contents": "{ uri: string; mimeType?: string; text?: string; blob?: string; }[]"
+        }
+      },
+      "MCPRegistry": {
+        "kind": "class",
+        "members": {
+          "addServer": "(config: MCPServerConfig) => Promise<MCPClient>",
+          "removeServer": "(name: string) => void",
+          "getServer": "(name: string) => MCPClient | undefined",
+          "getServers": "() => Map<string, MCPClient>",
+          "getTools": "() => Tool[]",
+          "getTool": "(name: string) => Tool | undefined",
+          "getServerInfo": "(name: string) => MCPServerInfo | null",
+          "disconnectAll": "() => void",
+          "reloadServerTools": "(serverName: string) => Promise<void>",
+          "reloadAllTools": "() => Promise<void>"
+        },
+        "constructors": ["() => MCPRegistry"],
+        "statics": {}
+      },
+      "MCPResource": {
+        "kind": "interface",
+        "members": {
+          "uri": "string",
+          "name": "string",
+          "description?": "string",
+          "mimeType?": "string"
+        }
+      },
+      "MCPServerCapabilities": {
+        "kind": "interface",
+        "members": {
+          "tools?": "{ listChanged?: boolean; }",
+          "resources?": "{ subscribe?: boolean; listChanged?: boolean; }",
+          "prompts?": "{ listChanged?: boolean; }",
+          "logging?": "Record<string, never>"
+        }
+      },
+      "MCPServerConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "command": "string",
+          "args?": "string[]",
+          "env?": "Record<string, string>",
+          "transport?": "\"stdio\" | \"sse\"",
+          "url?": "string"
+        }
+      },
+      "MCPServerInfo": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "version": "string",
+          "protocolVersion": "string",
+          "capabilities": "MCPServerCapabilities"
+        }
+      },
+      "MCPTool": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "inputSchema": "{ type: \"object\"; properties: Record<string, unknown>; required?: string[]; }"
+        }
+      },
+      "mcpToolToAgenticTool": {
+        "kind": "function",
+        "signature": "(mcpTool: MCPTool, client: MCPClient) => Tool"
+      },
+      "MCPTransport": {
+        "kind": "interface",
+        "members": {
+          "connect": "() => Promise<void>",
+          "send": "(message: MCPMessage) => void",
+          "close": "() => void",
+          "isConnected": "() => boolean"
+        }
+      },
+      "MemoryConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"buffer\" | \"summary\" | \"vector\" | \"hybrid\"",
+          "maxMessages?": "number",
+          "storage?": "\"memory\" | \"redis\" | \"database\"",
+          "ttl?": "number",
+          "summaryModel?": "string"
+        }
+      },
+      "MemoryStore": {
+        "kind": "interface",
+        "members": {
+          "save": "(conversationId: string, messages: Message[]) => Promise<void>",
+          "load": "(conversationId: string) => Promise<Message[]>",
+          "clear": "(conversationId: string) => Promise<void>",
+          "search?": "(query: string, limit?: number) => Promise<Message[]>"
+        }
+      },
+      "MemoryTenantStorage": {
+        "kind": "class",
+        "members": {
+          "createTenant": "(data: Omit<Tenant, \"id\" | \"createdAt\" | \"updatedAt\">) => Promise<Tenant>",
+          "getTenant": "(tenantId: string) => Promise<Tenant | null>",
+          "getTenantBySlug": "(slug: string) => Promise<Tenant | null>",
+          "updateTenant": "(tenantId: string, updates: Partial<Tenant>) => Promise<Tenant>",
+          "deleteTenant": "(tenantId: string) => Promise<void>",
+          "listTenants": "(options?: { limit?: number; offset?: number; status?: TenantStatus; }) => Promise<{ tenants: Tenant[]; total: number; }>",
+          "createApiKey": "(data: Omit<TenantApiKey, \"id\" | \"createdAt\">) => Promise<TenantApiKey>",
+          "getApiKeyByKey": "(key: string) => Promise<TenantApiKey | null>",
+          "revokeApiKey": "(apiKeyId: string) => Promise<void>",
+          "updateQuota": "(quota: TenantQuota) => Promise<void>",
+          "getQuota": "(tenantId: string, resource: string, period: string) => Promise<TenantQuota | null>",
+          "clear": "() => void"
+        },
+        "constructors": ["() => MemoryTenantStorage"],
+        "statics": {}
+      },
+      "Message": {
+        "kind": "interface",
+        "members": {
+          "role": "\"user\" | \"assistant\" | \"system\" | \"tool\"",
+          "content": "string",
+          "name?": "string",
+          "toolCallId?": "string"
+        }
+      },
+      "MetricsCollector": {
+        "kind": "class",
+        "members": {
+          "record": "(metric: AgentMetrics) => void",
+          "getAll": "() => AgentMetrics[]",
+          "getByAgent": "(agentName: string) => AgentMetrics[]",
+          "getByTimeRange": "(start: Date, end: Date) => AgentMetrics[]",
+          "getStats": "(agentName?: string) => { totalCalls: number; successRate: number; avgLatency: number; totalTokens: number; errors: number; }",
+          "subscribe": "(listener: (metric: AgentMetrics) => void) => () => void",
+          "clear": "() => void"
+        },
+        "constructors": ["() => MetricsCollector"],
+        "statics": {}
+      },
+      "mistral": {
+        "kind": "function",
+        "signature": "<TModel extends MistralModel>(model: TModel, config?: MistralConfigForModel<TModel>) => MistralConfig<TModel>"
+      },
+      "MistralConfig": {
+        "kind": "interface",
+        "members": {
+          "provider": "\"mistral\"",
+          "model": "TModel",
+          "config": "MistralConfigForModel<TModel>"
+        }
+      },
+      "MistralModel": {
+        "kind": "type",
+        "signature": "\"mistral-large-latest\" | \"mistral-large-2501\" | \"mistral-small-latest\" | \"mistral-small-2503\" | \"mistral-medium-latest\" | \"codestral-latest\" | \"codestral-2501\" | \"devstral-small-2505\" | \"mistral-7b\" | \"mixtral-8x7b\" | \"mixtral-8x22b\""
+      },
+      "MistralModelCapabilities": {
+        "kind": "type",
+        "signature": "{ 'mistral-large-latest': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'mistral-large-2501': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'mistral-small-latest': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'mistral-small-2503': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'mistral-medium-latest': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'codestral-latest': ModelCapabilities & { tools: false; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 256000; maxOutputTokens: 4096; parallelToolCalls: false; }; 'codestral-2501': ModelCapabilities & { tools: false; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 256000; maxOutputTokens: 4096; parallelToolCalls: false; }; 'devstral-small-2505': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'mistral-7b': ModelCapabilities & { tools: false; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 32000; maxOutputTokens: 4096; parallelToolCalls: false; }; 'mixtral-8x7b': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 32000; maxOutputTokens: 4096; parallelToolCalls: false; }; 'mixtral-8x22b': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 64000; maxOutputTokens: 4096; parallelToolCalls: false; }; }"
+      },
+      "MistralProviderOptions": {
+        "kind": "interface",
+        "members": {
+          "safePrompt?": "boolean",
+          "randomSeed?": "number",
+          "responseFormat?": "{ type: \"text\" | \"json_object\"; }"
+        }
+      },
+      "MODEL_REGISTRY": {
+        "kind": "value",
+        "signature": "Record<string, ModelInfo>"
+      },
+      "ModelCapabilities": {
+        "kind": "interface",
+        "members": {
+          "tools": "boolean",
+          "streaming": "boolean",
+          "vision": "boolean",
+          "structuredOutput": "boolean",
+          "systemMessage": "boolean",
+          "extendedThinking": "boolean",
+          "contextWindow": "number",
+          "maxOutputTokens": "number",
+          "parallelToolCalls": "boolean"
+        }
+      },
+      "ModelDefinition": {
+        "kind": "interface",
+        "members": {
+          "provider": "TProvider",
+          "model": "TModel",
+          "capabilities": "TCapabilities"
+        }
+      },
+      "ModelInfo": {
+        "kind": "interface",
+        "members": {
+          "provider": "Provider",
+          "model": "string",
+          "displayName": "string",
+          "capabilities": "ModelCapabilities",
+          "deprecated?": "boolean",
+          "releaseDate?": "string"
+        }
+      },
+      "ModelSupports": {
+        "kind": "type",
+        "signature": "GetModelCapabilities<TProvider, TModel>[TCapability] extends true ? true : false"
+      },
+      "modelSupportsCapability": {
+        "kind": "function",
+        "signature": "(model: string, capability: keyof ModelCapabilities) => boolean"
+      },
+      "n8nExecuteWorkflowTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "n8nGetExecutionTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "n8nGetWorkflowTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "n8nListWorkflowsTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "n8nTriggerWebhookTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "ollama": {
+        "kind": "function",
+        "signature": "(model: OllamaModel, config?: OllamaBaseConfig) => OllamaConfig$1"
+      },
+      "OllamaConfig": {
+        "kind": "interface",
+        "members": {
+          "provider": "\"ollama\"",
+          "model": "string",
+          "config": "OllamaBaseConfig"
+        }
+      },
+      "OllamaDefaultCapabilities": {
+        "kind": "interface",
+        "members": {
+          "tools": "boolean",
+          "streaming": "true",
+          "vision": "boolean",
+          "structuredOutput": "boolean",
+          "systemMessage": "true",
+          "extendedThinking": "false",
+          "contextWindow": "number",
+          "maxOutputTokens": "number",
+          "parallelToolCalls": "boolean"
+        }
+      },
+      "OllamaModel": {
+        "kind": "type",
+        "signature": "string"
+      },
+      "OllamaProvider": {
+        "kind": "class",
+        "members": {
+          "generateResponse": "(messages: Message[], config: ProviderConfig) => Promise<LLMResponse>",
+          "streamResponse": "(messages: Message[], config: ProviderConfig) => AsyncIterable<LLMStreamChunk>",
+          "parseToolCalls": "(response: LLMResponse) => ToolCall[]",
+          "listModels": "() => Promise<string[]>",
+          "pullModel": "(modelName: string) => Promise<void>"
+        },
+        "constructors": ["(config?: OllamaConfig) => OllamaProvider"],
+        "statics": {}
+      },
+      "OllamaProviderOptions": {
+        "kind": "interface",
+        "members": {
+          "numCtx?": "number",
+          "numGpu?": "number",
+          "repeatPenalty?": "number",
+          "repeatLastN?": "number",
+          "mirostat?": "0 | 1 | 2",
+          "mirostatTau?": "number",
+          "mirostatEta?": "number",
+          "numa?": "boolean",
+          "numThread?": "number"
+        }
+      },
+      "openai": {
+        "kind": "function",
+        "signature": "<TModel extends OpenAIModel>(model: TModel, config?: OpenAIConfigForModel<TModel>) => OpenAIConfig<TModel>"
+      },
+      "OpenAICompatibleProvider": {
+        "kind": "class",
+        "members": {
+          "generateResponse": "(messages: Message[], config: ProviderConfig) => Promise<LLMResponse>",
+          "streamResponse": "(messages: Message[], config: ProviderConfig) => AsyncIterable<LLMStreamChunk>",
+          "parseToolCalls": "(response: LLMResponse) => ToolCall[]",
+          "listModels": "() => Promise<string[]>",
+          "getBaseUrl": "() => string"
+        },
+        "constructors": [
+          "(config: OpenAICompatibleConfig) => OpenAICompatibleProvider"
+        ],
+        "statics": {}
+      },
+      "OpenAIConfig": {
+        "kind": "interface",
+        "members": {
+          "provider": "\"openai\"",
+          "model": "TModel",
+          "config": "OpenAIConfigForModel<TModel>"
+        }
+      },
+      "OpenAIModel": {
+        "kind": "type",
+        "signature": "\"gpt-5.5\" | \"gpt-5.4-mini\" | \"gpt-5.2\" | \"gpt-5.2-pro\" | \"gpt-5.2-codex\" | \"gpt-5.1\" | \"gpt-5.1-codex\" | \"gpt-5.1-codex-mini\" | \"gpt-5.1-codex-max\" | \"gpt-5\" | \"gpt-5-mini\" | \"gpt-5-nano\" | \"gpt-5-pro\" | \"gpt-4.5-preview\" | \"gpt-4.1\" | \"gpt-4.1-mini\" | \"gpt-4.1-nano\" | \"o3\" | \"o3-pro\" | \"o3-deep-research\" | \"o4-mini\" | \"o4-mini-deep-research\" | \"o3-mini\" | \"o3-mini-2025-01-31\" | \"o1\" | \"o1-2024-12-17\" | \"o1-mini\" | \"o1-mini-2024-09-12\" | \"o1-preview\" | \"gpt-4o\" | \"gpt-4o-2024-11-20\" | \"gpt-4o-2024-08-06\" | \"gpt-4o-mini\" | \"gpt-4o-mini-2024-07-18\" | \"gpt-4-turbo\" | \"gpt-4-turbo-2024-04-09\" | \"gpt-4-turbo-preview\" | \"gpt-4\" | \"gpt-4-0613\" | \"gpt-3.5-turbo\" | \"gpt-3.5-turbo-0125\""
+      },
+      "OpenAIModelCapabilities": {
+        "kind": "type",
+        "signature": "{ 'gpt-5.5': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1050000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.4-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.2': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.2-pro': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.2-codex': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.1': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.1-codex': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.1-codex-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.1-codex-max': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5-nano': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5-pro': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 272000; parallelToolCalls: true; }; 'gpt-4.5-preview': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4.1': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1047576; maxOutputTokens: 32768; parallelToolCalls: true; }; 'gpt-4.1-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1047576; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4.1-nano': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1047576; maxOutputTokens: 16384; parallelToolCalls: true; }; o3: ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o3-pro': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o4-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o3-deep-research': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o4-mini-deep-research': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o3-mini': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: true; systemMessage: false; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o3-mini-2025-01-31': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: true; systemMessage: false; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; o1: ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: false; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o1-2024-12-17': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: false; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o1-mini': ModelCapabilities & { tools: false; streaming: true; vision: false; structuredOutput: false; systemMessage: false; extendedThinking: true; contextWindow: 128000; maxOutputTokens: 65536; parallelToolCalls: false; }; 'o1-mini-2024-09-12': ModelCapabilities & { tools: false; streaming: true; vision: false; structuredOutput: false; systemMessage: false; extendedThinking: true; contextWindow: 128000; maxOutputTokens: 65536; parallelToolCalls: false; }; 'o1-preview': ModelCapabilities & { tools: false; streaming: true; vision: false; structuredOutput: false; systemMessage: false; extendedThinking: true; contextWindow: 128000; maxOutputTokens: 32768; parallelToolCalls: false; }; 'gpt-4o': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4o-2024-11-20': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4o-2024-08-06': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4o-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4o-mini-2024-07-18': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4-turbo': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'gpt-4-turbo-2024-04-09': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'gpt-4-turbo-preview': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'gpt-4': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 8192; maxOutputTokens: 8192; parallelToolCalls: true; }; 'gpt-4-0613': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 8192; maxOutputTokens: 8192; parallelToolCalls: true; }; 'gpt-3.5-turbo': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 16385; maxOutputTokens: 4096; parallelToolCalls: true; }; 'gpt-3.5-turbo-0125': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 16385; maxOutputTokens: 4096; parallelToolCalls: true; }; }"
+      },
+      "OpenAIProvider": {
+        "kind": "class",
+        "members": {
+          "generateResponse": "(messages: Message[], config: ProviderConfig) => Promise<LLMResponse>",
+          "streamResponse": "(messages: Message[], config: ProviderConfig) => AsyncIterable<LLMStreamChunk>",
+          "parseToolCalls": "(response: LLMResponse) => ToolCall[]"
+        },
+        "constructors": ["(apiKey?: string) => OpenAIProvider"],
+        "statics": {}
+      },
+      "OpenAIProviderOptions": {
+        "kind": "interface",
+        "members": {
+          "responseFormat?": "{ type: \"text\" | \"json_object\" | \"json_schema\"; jsonSchema?: { name: string; strict?: boolean; schema: Record<string, unknown>; }; }",
+          "seed?": "number",
+          "user?": "string",
+          "parallelToolCalls?": "boolean",
+          "reasoningEffort?": "\"low\" | \"medium\" | \"high\"",
+          "logprobs?": "boolean",
+          "topLogprobs?": "number"
+        }
+      },
+      "OpenAITTSConfig": {
+        "kind": "interface",
+        "members": {
+          "apiKey?": "string",
+          "baseURL?": "string"
+        }
+      },
+      "OpenAITTSProvider": {
+        "kind": "class",
+        "members": {
+          "synthesize": "(text: string, config?: TTSConfig) => Promise<TTSResult>",
+          "synthesizeStream": "(text: string, config?: TTSConfig) => AsyncIterable<Buffer>",
+          "supportsStreaming": "() => boolean",
+          "getVoices": "() => Promise<Array<{ id: string; name: string; language?: string; gender?: \"male\" | \"female\" | \"neutral\"; }>>",
+          "getModels": "() => string[]",
+          "getFormats": "() => AudioFormat[]"
+        },
+        "constructors": [
+          "(config?: string | OpenAITTSConfig) => OpenAITTSProvider"
+        ],
+        "statics": {}
+      },
+      "OpenAIWhisperConfig": {
+        "kind": "interface",
+        "members": {
+          "apiKey?": "string",
+          "baseURL?": "string"
+        }
+      },
+      "OpenAIWhisperProvider": {
+        "kind": "class",
+        "members": {
+          "transcribe": "(audio: Buffer | string, config?: STTConfig) => Promise<STTResult>",
+          "supportsStreaming": "() => boolean",
+          "getSupportedLanguages": "() => string[]"
+        },
+        "constructors": [
+          "(config?: string | OpenAIWhisperConfig) => OpenAIWhisperProvider"
+        ],
+        "statics": {}
+      },
+      "OutputFormat": {
+        "kind": "type",
+        "signature": "\"text\" | \"markdown\" | \"html\" | \"react\""
+      },
+      "ParallelWorkflow": {
+        "kind": "class",
+        "members": {
+          "execute": "(input: string, context: AgentContext) => Promise<AgentResponse>"
+        },
+        "constructors": [
+          "(config: WorkflowConfig, provider: LLMProvider, toolRegistry: ToolRegistry, memory?: MemoryStore | undefined) => ParallelWorkflow"
+        ],
+        "statics": {}
+      },
+      "PiperTTSProvider": {
+        "kind": "class",
+        "members": {
+          "synthesize": "(text: string, config?: TTSConfig) => Promise<TTSResult>",
+          "supportsStreaming": "() => boolean",
+          "isInstalled": "() => Promise<boolean>",
+          "getInstallInstructions": "() => string",
+          "getVoices": "() => Promise<Array<{ id: string; name: string; language?: string; gender?: \"male\" | \"female\" | \"neutral\"; }>>"
+        },
+        "constructors": ["(config?: PiperTTSConfig) => PiperTTSProvider"],
+        "statics": {}
+      },
+      "Provider": {
+        "kind": "type",
+        "signature": "\"anthropic\" | \"deepseek\" | \"gemini\" | \"openai\" | \"mistral\" | \"xai\" | \"ollama\""
+      },
+      "ProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "model": "string",
+          "temperature?": "number",
+          "maxTokens?": "number",
+          "tools?": "Tool[]",
+          "systemPrompt?": "string",
+          "topP?": "number",
+          "stopSequences?": "string[]",
+          "thinking?": "boolean | { type: \"adaptive\"; display?: \"summarized\" | \"omitted\"; }",
+          "effort?": "\"low\" | \"medium\" | \"high\" | \"xhigh\" | \"max\""
+        }
+      },
+      "ProviderInstanceConfig": {
+        "kind": "interface",
+        "members": {
+          "baseUrl?": "string",
+          "apiKey?": "string",
+          "timeout?": "number",
+          "defaultHeaders?": "Record<string, string>",
+          "organization?": "string"
+        }
+      },
+      "ProviderModelConfig": {
+        "kind": "type",
+        "signature": "OllamaConfig$1 | AnthropicConfig<AnthropicModel> | OpenAIConfig<OpenAIModel> | GeminiConfig<GeminiModel> | MistralConfig<MistralModel> | DeepSeekConfig<DeepSeekModel> | XAIConfig<XAIModel>"
+      },
+      "ProviderModelMap": {
+        "kind": "type",
+        "signature": "{ anthropic: AnthropicModel; openai: OpenAIModel; gemini: GeminiModel; mistral: MistralModel; deepseek: DeepSeekModel; xai: XAIModel; ollama: OllamaModel; }"
+      },
+      "ProviderOptionsMap": {
+        "kind": "type",
+        "signature": "{ anthropic: AnthropicProviderOptions; openai: OpenAIProviderOptions; gemini: GeminiProviderOptions; mistral: MistralProviderOptions; deepseek: DeepSeekProviderOptions; xai: XAIProviderOptions; ollama: OllamaProviderOptions; }"
+      },
+      "RateLimiter": {
+        "kind": "class",
+        "members": {
+          "consume": "(tokens?: number) => boolean",
+          "waitForTokens": "(tokens?: number) => Promise<void>",
+          "getTokens": "() => number",
+          "reset": "() => void"
+        },
+        "constructors": [
+          "(maxTokens: number, refillRate: number) => RateLimiter"
+        ],
+        "statics": {}
+      },
+      "RedisMemory": {
+        "kind": "class",
+        "members": {
+          "save": "(conversationId: string, messages: Message[]) => Promise<void>",
+          "load": "(conversationId: string) => Promise<Message[]>",
+          "clear": "(conversationId: string) => Promise<void>",
+          "getConversationIds": "() => Promise<string[]>",
+          "disconnect": "() => Promise<void>"
+        },
+        "constructors": [
+          "(config?: { host?: string; port?: number; password?: string; db?: number; prefix?: string; ttl?: number; }) => RedisMemory"
+        ],
+        "statics": {}
+      },
+      "RequireCapability": {
+        "kind": "type",
+        "signature": "ConfigSupports<T, TCapability> extends true ? T : never"
+      },
+      "RetryConfig": {
+        "kind": "interface",
+        "members": {
+          "maxAttempts": "number",
+          "backoff": "\"linear\" | \"exponential\"",
+          "initialDelayMs?": "number",
+          "maxDelayMs?": "number",
+          "retryableErrors?": "string[]"
+        }
+      },
+      "RoutingLogic": {
+        "kind": "interface",
+        "members": {
+          "strategy": "\"conditional\" | \"round-robin\" | \"dynamic\"",
+          "rules?": "RoutingRule[]"
+        }
+      },
+      "RoutingRule": {
+        "kind": "interface",
+        "members": {
+          "condition": "(context: AgentContext, response: AgentResponse) => boolean",
+          "nextAgent": "string"
+        }
+      },
+      "SequentialWorkflow": {
+        "kind": "class",
+        "members": {
+          "execute": "(input: string, context: AgentContext) => Promise<AgentResponse>"
+        },
+        "constructors": [
+          "(config: WorkflowConfig, provider: LLMProvider, toolRegistry: ToolRegistry, memory?: MemoryStore | undefined) => SequentialWorkflow"
+        ],
+        "statics": {}
+      },
+      "ServerExecuteFn": {
+        "kind": "type",
+        "signature": "(input: TInput, context: ToolContext) => Promise<TOutput>"
+      },
+      "serverTool": {
+        "kind": "function",
+        "signature": "<TInput extends z.ZodSchema, TOutput extends z.ZodSchema = z.ZodUnknown>(options: ToolDefinitionOptions<TInput, TOutput> & { execute: ServerExecuteFn<z.infer<TInput>, z.infer<TOutput>>; }) => ServerTool<TInput, TOutput>"
+      },
+      "ServerTool": {
+        "kind": "interface",
+        "members": {
+          "environment": "\"server\"",
+          "execute": "(input: z.infer<TInput>, context: ToolContext) => Promise<z.infer<TOutput>>",
+          "toTool": "() => Tool",
+          "name": "string",
+          "description": "string",
+          "inputSchema": "TInput",
+          "outputSchema": "TOutput",
+          "needsApproval": "boolean",
+          "retryConfig?": "RetryConfig"
+        }
+      },
+      "shellExecuteTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "SlidingWindowRateLimiter": {
+        "kind": "class",
+        "members": {
+          "isAllowed": "(key: string) => boolean",
+          "getRemaining": "(key: string) => number",
+          "reset": "(key: string) => void",
+          "clear": "() => void"
+        },
+        "constructors": [
+          "(maxRequests: number, windowMs: number) => SlidingWindowRateLimiter"
+        ],
+        "statics": {}
+      },
+      "Span": {
+        "kind": "interface",
+        "members": {
+          "traceId": "string",
+          "spanId": "string",
+          "parentSpanId?": "string",
+          "name": "string",
+          "startTime": "Date",
+          "endTime?": "Date",
+          "attributes": "Record<string, unknown>",
+          "events": "{ timestamp: Date; name: string; attributes?: Record<string, unknown>; }[]",
+          "status": "\"error\" | \"ok\"",
+          "error?": "Error"
+        }
+      },
+      "SpanContext": {
+        "kind": "interface",
+        "members": {
+          "traceId": "string",
+          "spanId": "string",
+          "parentSpanId?": "string"
+        }
+      },
+      "SSETransport": {
+        "kind": "class",
+        "members": {
+          "connect": "() => Promise<void>",
+          "send": "(message: MCPMessage) => Promise<void>",
+          "close": "() => void",
+          "isConnected": "() => boolean"
+        },
+        "constructors": ["(url: string) => SSETransport"],
+        "statics": {}
+      },
+      "StdioTransport": {
+        "kind": "class",
+        "members": {
+          "connect": "() => Promise<void>",
+          "send": "(message: MCPMessage) => void",
+          "close": "() => void",
+          "isConnected": "() => boolean"
+        },
+        "constructors": [
+          "(command: string, args?: string[], env?: Record<string, string> | undefined) => StdioTransport"
+        ],
+        "statics": {}
+      },
+      "StreamEvent": {
+        "kind": "type",
+        "signature": "{ type: \"iteration\"; iteration: number; } | { type: \"content\"; content: string; delta?: boolean; } | { type: \"tool_calls\"; toolCalls: ToolCall[]; } | { type: \"tool_result\"; toolCall: ToolCall; } | { type: \"done\"; metadata?: { tokensUsed?: number; latencyMs?: number; iterations?: number; }; } | { type: \"error\"; error: string; }"
+      },
+      "stringTransformTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "STTConfig": {
+        "kind": "interface",
+        "members": {
+          "model?": "string",
+          "language?": "string",
+          "temperature?": "number",
+          "prompt?": "string",
+          "responseFormat?": "\"text\" | \"json\" | \"srt\" | \"verbose_json\" | \"vtt\""
+        }
+      },
+      "STTProvider": {
+        "kind": "interface",
+        "members": {
+          "transcribe": "(audio: Buffer | string, config?: STTConfig) => Promise<STTResult>",
+          "transcribeStream?": "(audioStream: ReadableStream | NodeJS.ReadableStream, config?: STTConfig) => AsyncIterable<Partial<STTResult>>",
+          "supportsStreaming": "() => boolean"
+        }
+      },
+      "STTResult": {
+        "kind": "interface",
+        "members": {
+          "text": "string",
+          "language?": "string",
+          "duration?": "number",
+          "segments?": "{ id: number; start: number; end: number; text: string; }[]",
+          "words?": "{ word: string; start: number; end: number; }[]"
+        }
+      },
+      "SummaryMemory": {
+        "kind": "class",
+        "members": {
+          "save": "(conversationId: string, messages: Message[]) => Promise<void>",
+          "load": "(conversationId: string) => Promise<Message[]>",
+          "clear": "(conversationId: string) => Promise<void>"
+        },
+        "constructors": [
+          "(provider: LLMProvider, maxRecentMessages?: number, summaryModel?: string) => SummaryMemory"
+        ],
+        "statics": {}
+      },
+      "SupervisorWorkflow": {
+        "kind": "class",
+        "members": {
+          "execute": "(input: string, context: AgentContext) => Promise<AgentResponse>"
+        },
+        "constructors": [
+          "(config: WorkflowConfig, provider: LLMProvider, toolRegistry: ToolRegistry, memory?: MemoryStore | undefined) => SupervisorWorkflow"
+        ],
+        "statics": {}
+      },
+      "SupportedModel": {
+        "kind": "type",
+        "signature": "string"
+      },
+      "SystemPromptConfig": {
+        "kind": "type",
+        "signature": "ModelSupports<TProvider, TModel, \"systemMessage\"> extends true ? { systemPrompt?: string; } : { systemPrompt?: never; }"
+      },
+      "Tenant": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "slug": "string",
+          "metadata?": "Record<string, unknown>",
+          "settings?": "TenantSettings",
+          "status": "TenantStatus",
+          "createdAt": "Date",
+          "updatedAt": "Date"
+        }
+      },
+      "TenantApiKey": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "tenantId": "string",
+          "key": "string",
+          "name": "string",
+          "scopes": "string[]",
+          "expiresAt?": "Date",
+          "createdAt": "Date",
+          "lastUsedAt?": "Date",
+          "isActive": "boolean"
+        }
+      },
+      "TenantBufferMemory": {
+        "kind": "class",
+        "members": {
+          "save": "(conversationId: string, messages: Message[], tenantId?: string) => void",
+          "load": "(conversationId: string, tenantId?: string) => Message[]",
+          "clear": "(conversationId: string, tenantId?: string) => void",
+          "clearTenant": "(tenantId: string) => void",
+          "clearAll": "() => void",
+          "getConversationIds": "(tenantId?: string) => string[]",
+          "size": "(tenantId?: string) => number",
+          "getTenantIds": "() => string[]",
+          "getTenantStats": "() => Array<{ tenantId: string; conversationCount: number; messageCount: number; }>"
+        },
+        "constructors": [
+          "(maxMessages?: number | undefined) => TenantBufferMemory"
+        ],
+        "statics": {}
+      },
+      "TenantContext": {
+        "kind": "interface",
+        "members": {
+          "tenant": "Tenant",
+          "userId?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "TenantManager": {
+        "kind": "class",
+        "members": {
+          "createTenant": "(data: { name: string; slug: string; metadata?: Record<string, unknown>; settings?: Tenant[\"settings\"]; }) => Promise<Tenant>",
+          "getTenant": "(tenantId: string) => Promise<Tenant | null>",
+          "getTenantBySlug": "(slug: string) => Promise<Tenant | null>",
+          "updateTenant": "(tenantId: string, updates: Partial<Tenant>) => Promise<Tenant>",
+          "suspendTenant": "(tenantId: string) => Promise<Tenant>",
+          "activateTenant": "(tenantId: string) => Promise<Tenant>",
+          "deleteTenant": "(tenantId: string) => Promise<void>",
+          "listTenants": "(options?: { limit?: number; offset?: number; status?: TenantStatus; }) => Promise<{ tenants: Tenant[]; total: number; }>",
+          "createApiKey": "(tenantId: string, data: { name: string; scopes?: string[]; expiresAt?: Date; }) => Promise<{ apiKey: TenantApiKey; plainKey: string; }>",
+          "verifyApiKey": "(plainKey: string) => Promise<Tenant | null>",
+          "revokeApiKey": "(apiKeyId: string) => Promise<void>",
+          "checkQuota": "(tenantId: string, resource: string, amount?: number) => Promise<{ allowed: boolean; remaining: number; }>",
+          "incrementQuota": "(tenantId: string, resource: string, amount?: number) => Promise<void>"
+        },
+        "constructors": ["(config: TenantManagerConfig) => TenantManager"],
+        "statics": {}
+      },
+      "TenantManagerConfig": {
+        "kind": "interface",
+        "members": {
+          "storage": "TenantStorage",
+          "defaultSettings?": "TenantSettings"
+        }
+      },
+      "TenantQuota": {
+        "kind": "interface",
+        "members": {
+          "tenantId": "string",
+          "resource": "string",
+          "used": "number",
+          "limit": "number",
+          "period": "\"hourly\" | \"daily\" | \"monthly\"",
+          "periodStart": "Date",
+          "periodEnd": "Date"
+        }
+      },
+      "TenantResolver": {
+        "kind": "interface",
+        "members": {
+          "resolve": "(context: unknown) => Promise<TenantContext | null>"
+        }
+      },
+      "TenantSettings": {
+        "kind": "interface",
+        "members": {
+          "maxAgents?": "number",
+          "maxConversations?": "number",
+          "rateLimit?": "number",
+          "dataRetentionDays?": "number",
+          "allowedProviders?": "string[]",
+          "custom?": "Record<string, unknown>"
+        }
+      },
+      "TenantStatus": {
+        "kind": "enum",
+        "members": {
+          "toString": "",
+          "charAt": "",
+          "charCodeAt": "",
+          "concat": "",
+          "indexOf": "",
+          "lastIndexOf": "",
+          "localeCompare": "",
+          "match": "",
+          "replace": "",
+          "search": "",
+          "slice": "",
+          "split": "",
+          "substring": "",
+          "toLowerCase": "",
+          "toLocaleLowerCase": "",
+          "toUpperCase": "",
+          "toLocaleUpperCase": "",
+          "trim": "",
+          "length": "",
+          "substr": "",
+          "valueOf": "",
+          "codePointAt": "",
+          "includes": "",
+          "endsWith": "",
+          "normalize": "",
+          "repeat": "",
+          "startsWith": "",
+          "anchor": "",
+          "big": "",
+          "blink": "",
+          "bold": "",
+          "fixed": "",
+          "fontcolor": "",
+          "fontsize": "",
+          "italics": "",
+          "link": "",
+          "small": "",
+          "strike": "",
+          "sub": "",
+          "sup": "",
+          "padStart": "",
+          "padEnd": "",
+          "trimEnd": "",
+          "trimStart": "",
+          "trimLeft": "",
+          "trimRight": "",
+          "matchAll": "",
+          "replaceAll": "",
+          "at": "",
+          "__@iterator@12307": "",
+          "ACTIVE": "",
+          "SUSPENDED": "",
+          "INACTIVE": ""
+        }
+      },
+      "TenantStorage": {
+        "kind": "interface",
+        "members": {
+          "createTenant": "(tenant: Omit<Tenant, \"id\" | \"createdAt\" | \"updatedAt\">) => Promise<Tenant>",
+          "getTenant": "(tenantId: string) => Promise<Tenant | null>",
+          "getTenantBySlug": "(slug: string) => Promise<Tenant | null>",
+          "updateTenant": "(tenantId: string, updates: Partial<Tenant>) => Promise<Tenant>",
+          "deleteTenant": "(tenantId: string) => Promise<void>",
+          "listTenants": "(options?: { limit?: number; offset?: number; status?: TenantStatus; }) => Promise<{ tenants: Tenant[]; total: number; }>",
+          "createApiKey": "(apiKey: Omit<TenantApiKey, \"id\" | \"createdAt\">) => Promise<TenantApiKey>",
+          "getApiKeyByKey": "(key: string) => Promise<TenantApiKey | null>",
+          "revokeApiKey": "(apiKeyId: string) => Promise<void>",
+          "updateQuota": "(quota: TenantQuota) => Promise<void>",
+          "getQuota": "(tenantId: string, resource: string, period: string) => Promise<TenantQuota | null>"
+        }
+      },
+      "TextGenerationWebUIProvider": {
+        "kind": "class",
+        "members": {
+          "generateResponse": "(messages: Message[], config: ProviderConfig) => Promise<LLMResponse>",
+          "streamResponse": "(messages: Message[], config: ProviderConfig) => AsyncIterable<LLMStreamChunk>",
+          "parseToolCalls": "(response: LLMResponse) => ToolCall[]",
+          "listModels": "() => Promise<string[]>",
+          "getBaseUrl": "() => string"
+        },
+        "constructors": [
+          "(config?: Partial<OpenAICompatibleConfig>) => TextGenerationWebUIProvider"
+        ],
+        "statics": {}
+      },
+      "textSummaryTool": {
+        "kind": "value",
+        "signature": "Tool"
+      },
+      "toLegacyTool": {
+        "kind": "function",
+        "signature": "(tool: ServerTool<any, any> | ClientTool<any, any> | HybridTool<any, any>) => Tool"
+      },
+      "toLegacyTools": {
+        "kind": "function",
+        "signature": "(tools: Array<ServerTool<any, any> | ClientTool<any, any> | HybridTool<any, any>>) => Tool[]"
+      },
+      "Tool": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "parameters": "z.ZodType<any, z.ZodTypeDef, any>",
+          "execute": "(params: any, context: ToolContext) => Promise<unknown>",
+          "retryConfig?": "RetryConfig"
+        }
+      },
+      "ToolCall": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "tool": "string",
+          "parameters": "unknown",
+          "result?": "unknown",
+          "error?": "string"
+        }
+      },
+      "ToolCallState": {
+        "kind": "type",
+        "signature": "\"error\" | \"awaiting-input\" | \"input-streaming\" | \"input-complete\" | \"approval-requested\" | \"approval-denied\" | \"executing\" | \"result-streaming\" | \"complete\""
+      },
+      "ToolConfig": {
+        "kind": "type",
+        "signature": "ModelSupports<TProvider, TModel, \"tools\"> extends true ? { tools?: Tool[]; } : { tools?: never; }"
+      },
+      "ToolContext": {
+        "kind": "interface",
+        "members": {
+          "agentName": "string",
+          "conversationId": "string",
+          "metadata": "Record<string, unknown>"
+        }
+      },
+      "toolDefinition": {
+        "kind": "function",
+        "signature": "<TInput extends z.ZodSchema, TOutput extends z.ZodSchema = z.ZodUnknown>(options: ToolDefinitionOptions<TInput, TOutput>) => ToolDefinition<TInput, TOutput>"
+      },
+      "ToolDefinition": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "inputSchema": "TInput",
+          "outputSchema": "TOutput",
+          "needsApproval": "boolean",
+          "retryConfig?": "RetryConfig",
+          "server": "(execute: ServerExecuteFn<z.infer<TInput>, z.infer<TOutput>>) => ServerTool<TInput, TOutput>",
+          "client": "(execute: ClientExecuteFn<z.infer<TInput>, z.infer<TOutput>>) => ClientTool<TInput, TOutput>",
+          "toTool": "(execute: ServerExecuteFn<z.infer<TInput>, z.infer<TOutput>>) => Tool"
+        }
+      },
+      "ToolDefinitionOptions": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "inputSchema": "TInput",
+          "outputSchema?": "TOutput",
+          "needsApproval?": "boolean",
+          "retryConfig?": "RetryConfig"
+        }
+      },
+      "ToolEnvironment": {
+        "kind": "type",
+        "signature": "\"server\" | \"client\""
+      },
+      "ToolInput": {
+        "kind": "type",
+        "signature": "T extends ToolDefinition<infer TInput extends z.ZodType<any, z.ZodTypeDef, any>, any> ? z.TypeOf<TInput> : T extends ServerTool<infer TInput extends z.ZodType<any, z.ZodTypeDef, any>, any> ? z.TypeOf<TInput> : T extends ClientTool<infer TInput extends z.ZodType<any, z.ZodTypeDef, any>, any> ? z.TypeOf<TInput> : never"
+      },
+      "ToolOutput": {
+        "kind": "type",
+        "signature": "T extends ToolDefinition<any, infer TOutput extends z.ZodType<any, z.ZodTypeDef, any>> ? z.TypeOf<TOutput> : T extends ServerTool<any, infer TOutput extends z.ZodType<any, z.ZodTypeDef, any>> ? z.TypeOf<TOutput> : T extends ClientTool<any, infer TOutput extends z.ZodType<any, z.ZodTypeDef, any>> ? z.TypeOf<TOutput> : never"
+      },
+      "ToolRegistry": {
+        "kind": "class",
+        "members": {
+          "register": "(tool: Tool) => void",
+          "registerMany": "(tools: Tool[]) => void",
+          "get": "(name: string) => Tool | undefined",
+          "getAll": "() => Tool[]",
+          "has": "(name: string) => boolean",
+          "unregister": "(name: string) => boolean",
+          "clear": "() => void",
+          "execute": "(toolCall: ToolCall, context: ToolContext) => Promise<unknown>"
+        },
+        "constructors": ["() => ToolRegistry"],
+        "statics": {}
+      },
+      "Tracer": {
+        "kind": "class",
+        "members": {
+          "startSpan": "(name: string, context?: SpanContext) => { span: Span; context: SpanContext; }",
+          "endSpan": "(spanId: string, error?: Error) => void",
+          "setAttributes": "(spanId: string, attributes: Record<string, unknown>) => void",
+          "addEvent": "(spanId: string, name: string, attributes?: Record<string, unknown>) => void",
+          "getSpan": "(spanId: string) => Span | undefined",
+          "getTrace": "(traceId: string) => Span[]",
+          "getSpanDuration": "(spanId: string) => number | undefined",
+          "clear": "() => void",
+          "export": "() => Span[]"
+        },
+        "constructors": ["() => Tracer"],
+        "statics": {}
+      },
+      "TrackedToolCall": {
+        "kind": "interface",
+        "members": {
+          "state": "ToolCallState",
+          "needsApproval?": "boolean",
+          "approvalMessage?": "string",
+          "startedAt?": "Date",
+          "completedAt?": "Date",
+          "id": "string",
+          "tool": "string",
+          "parameters": "unknown",
+          "result?": "unknown",
+          "error?": "string"
+        }
+      },
+      "TTSConfig": {
+        "kind": "interface",
+        "members": {
+          "model?": "string",
+          "voice?": "string",
+          "speed?": "number",
+          "format?": "AudioFormat"
+        }
+      },
+      "TTSProvider": {
+        "kind": "interface",
+        "members": {
+          "synthesize": "(text: string, config?: TTSConfig) => Promise<TTSResult>",
+          "synthesizeStream?": "(text: string, config?: TTSConfig) => AsyncIterable<Buffer>",
+          "supportsStreaming": "() => boolean",
+          "getVoices?": "() => Promise<Array<{ id: string; name: string; language?: string; gender?: \"male\" | \"female\" | \"neutral\"; }>>"
+        }
+      },
+      "TTSResult": {
+        "kind": "interface",
+        "members": {
+          "audio": "Buffer",
+          "format": "AudioFormat",
+          "duration?": "number",
+          "byteLength": "number"
+        }
+      },
+      "TypeSafeProvider": {
+        "kind": "interface",
+        "members": {
+          "config": "TConfig",
+          "provider": "AnthropicProvider | GeminiProvider | OllamaProvider | OpenAIProvider | OpenAICompatibleProvider",
+          "getModelInfo": "() => ModelInfo | undefined",
+          "supportsCapability": "(capability: keyof ModelCapabilities) => boolean"
+        }
+      },
+      "TypeSafeProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "provider": "TProvider",
+          "model": "TModel",
+          "temperature?": "number",
+          "maxTokens?": "number",
+          "topP?": "number",
+          "stopSequences?": "string[]",
+          "providerOptions?": "ProviderOptionsMap[TProvider]"
+        }
+      },
+      "VLLMProvider": {
+        "kind": "class",
+        "members": {
+          "generateResponse": "(messages: Message[], config: ProviderConfig) => Promise<LLMResponse>",
+          "streamResponse": "(messages: Message[], config: ProviderConfig) => AsyncIterable<LLMStreamChunk>",
+          "parseToolCalls": "(response: LLMResponse) => ToolCall[]",
+          "listModels": "() => Promise<string[]>",
+          "getBaseUrl": "() => string"
+        },
+        "constructors": [
+          "(config?: Partial<OpenAICompatibleConfig>) => VLLMProvider"
+        ],
+        "statics": {}
+      },
+      "VoiceAgent": {
+        "kind": "class",
+        "members": {
+          "processVoice": "(audioInput: Buffer | string, context: AgentContext) => Promise<{ text: string; audio?: Buffer; response: AgentResponse; }>",
+          "speak": "(text: string, context: AgentContext) => Promise<{ text: string; audio: Buffer; response: AgentResponse; }>",
+          "transcribe": "(audioInput: Buffer | string) => Promise<string>",
+          "synthesize": "(text: string) => Promise<Buffer>",
+          "synthesizeStream": "(text: string) => AsyncIterable<Buffer>",
+          "getHistory": "() => VoiceMessage[]",
+          "clearHistory": "() => void",
+          "saveAudio": "(audio: Buffer, outputPath: string) => void",
+          "exportConversation": "(outputDir: string) => void",
+          "setAutoSpeak": "(enabled: boolean) => void",
+          "setSTTConfig": "(config: STTConfig) => void",
+          "setTTSConfig": "(config: TTSConfig) => void",
+          "supportsStreaming": "() => { stt: boolean; tts: boolean; }"
+        },
+        "constructors": [
+          "(agent: Agent, config: VoiceAgentConfig) => VoiceAgent"
+        ],
+        "statics": {}
+      },
+      "VoiceAgentConfig": {
+        "kind": "interface",
+        "members": {
+          "sttProvider": "STTProvider",
+          "ttsProvider": "TTSProvider",
+          "sttConfig?": "STTConfig",
+          "ttsConfig?": "TTSConfig",
+          "autoSpeak?": "boolean"
+        }
+      },
+      "VoiceMessage": {
+        "kind": "interface",
+        "members": {
+          "role": "\"user\" | \"assistant\"",
+          "text": "string",
+          "audio?": "Buffer",
+          "timestamp": "Date"
+        }
+      },
+      "VoiceType": {
+        "kind": "type",
+        "signature": "string"
+      },
+      "Workflow": {
+        "kind": "class",
+        "members": {
+          "execute": "(input: string, context: AgentContext) => Promise<AgentResponse>"
+        },
+        "constructors": [
+          "(config: WorkflowConfig, provider: LLMProvider, toolRegistry: ToolRegistry, memory?: MemoryStore | undefined) => Workflow"
+        ],
+        "statics": {}
+      },
+      "WorkflowConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "type": "WorkflowType",
+          "agents": "AgentConfig[]",
+          "routing?": "RoutingLogic",
+          "errorHandling?": "ErrorHandlingStrategy",
+          "retry?": "RetryConfig"
+        }
+      },
+      "WorkflowFactory": {
+        "kind": "class",
+        "members": {},
+        "constructors": ["() => WorkflowFactory"],
+        "statics": {
+          "create": "(config: WorkflowConfig, provider: LLMProvider, toolRegistry: ToolRegistry, memory?: MemoryStore) => Workflow"
+        }
+      },
+      "WorkflowType": {
+        "kind": "type",
+        "signature": "\"sequential\" | \"parallel\" | \"supervisor\" | \"custom\""
+      },
+      "xai": {
+        "kind": "function",
+        "signature": "<TModel extends XAIModel>(model: TModel, config?: XAIConfigForModel<TModel>) => XAIConfig<TModel>"
+      },
+      "XAIConfig": {
+        "kind": "interface",
+        "members": {
+          "provider": "\"xai\"",
+          "model": "TModel",
+          "config": "XAIConfigForModel<TModel>"
+        }
+      },
+      "XAIModel": {
+        "kind": "type",
+        "signature": "\"grok-3\" | \"grok-3-fast\" | \"grok-3-mini\" | \"grok-3-mini-fast\""
+      },
+      "XAIModelCapabilities": {
+        "kind": "type",
+        "signature": "{ 'grok-3': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 131072; maxOutputTokens: 16384; parallelToolCalls: true; }; 'grok-3-fast': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 131072; maxOutputTokens: 16384; parallelToolCalls: true; }; 'grok-3-mini': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 131072; maxOutputTokens: 16384; parallelToolCalls: true; }; 'grok-3-mini-fast': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 131072; maxOutputTokens: 16384; parallelToolCalls: true; }; }"
+      },
+      "XAIProviderOptions": {
+        "kind": "interface",
+        "members": {
+          "reasoningEffort?": "\"low\" | \"high\"",
+          "user?": "string"
+        }
+      }
+    }
+  }
+}

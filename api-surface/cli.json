@@ -1,0 +1,126 @@
+{
+  "package": "@lov3kaizen/agentsea-cli",
+  "entries": {
+    ".": {
+      "AgentConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "model": "string",
+          "provider": "string",
+          "systemPrompt?": "string",
+          "temperature?": "number",
+          "maxTokens?": "number"
+        }
+      },
+      "AigenticConfig": {
+        "kind": "interface",
+        "members": {
+          "defaultProvider?": "string",
+          "defaultAgent?": "string",
+          "providers": "Record<string, ProviderConfig>",
+          "agents": "Record<string, AgentConfig>",
+          "mcpServers?": "Record<string, MCPServerConfig>",
+          "workflows?": "Record<string, WorkflowConfig>",
+          "crews?": "Record<string, unknown>",
+          "guardrails?": "Record<string, unknown>",
+          "memoryStores?": "Record<string, unknown>",
+          "prompts?": "Record<string, unknown>",
+          "surfConfigs?": "Record<string, unknown>",
+          "embeddingConfigs?": "Record<string, unknown>",
+          "gateways?": "Record<string, unknown>",
+          "evaluations?": "Record<string, unknown>",
+          "budgets?": "Record<string, unknown>",
+          "ingestPipelines?": "Record<string, unknown>"
+        }
+      },
+      "configManager": {
+        "kind": "value",
+        "signature": "ConfigManager"
+      },
+      "ConfigManager": {
+        "kind": "class",
+        "members": {
+          "getConfig": "() => AigenticConfig",
+          "saveConfig": "(config: AigenticConfig) => void",
+          "setConfig": "(config: AigenticConfig) => void",
+          "set": "<K extends keyof AigenticConfig>(key: K, value: AigenticConfig[K]) => void",
+          "get": "<K extends keyof AigenticConfig>(key: K) => AigenticConfig[K]",
+          "setProvider": "(name: string, config: ProviderConfig) => void",
+          "getProvider": "(name: string) => ProviderConfig | undefined",
+          "getAllProviders": "() => Record<string, ProviderConfig>",
+          "deleteProvider": "(name: string) => void",
+          "setAgent": "(name: string, config: AgentConfig) => void",
+          "getAgent": "(name: string) => AgentConfig | undefined",
+          "getAllAgents": "() => Record<string, AgentConfig>",
+          "deleteAgent": "(name: string) => void",
+          "setDefaultProvider": "(provider: string) => void",
+          "getDefaultProvider": "() => string | undefined",
+          "setDefaultAgent": "(agent: string) => void",
+          "getDefaultAgent": "() => string | undefined",
+          "getApiKey": "(provider: string) => string | undefined",
+          "getConfigPath": "() => string",
+          "clear": "() => void",
+          "isInitialized": "() => boolean",
+          "hasEnvFile": "() => boolean"
+        },
+        "constructors": ["() => ConfigManager"],
+        "statics": {}
+      },
+      "logger": {
+        "kind": "value",
+        "signature": "Logger"
+      },
+      "Logger": {
+        "kind": "class",
+        "members": {
+          "success": "(message: string) => void",
+          "error": "(message: string, error?: Error) => void",
+          "warn": "(message: string) => void",
+          "info": "(message: string) => void",
+          "log": "(message: string) => void",
+          "heading": "(message: string) => void",
+          "subheading": "(message: string) => void",
+          "keyValue": "(key: string, value: string) => void",
+          "divider": "() => void",
+          "blank": "() => void",
+          "code": "(code: string) => void",
+          "listItem": "(item: string) => void",
+          "json": "(data: unknown) => void",
+          "clear": "() => void",
+          "debug": "(message: string, verbose?: boolean) => void"
+        },
+        "constructors": ["() => Logger"],
+        "statics": {}
+      },
+      "MCPServerConfig": {
+        "kind": "interface",
+        "members": {
+          "command": "string",
+          "args?": "string[]",
+          "env?": "Record<string, string>"
+        }
+      },
+      "ProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "type": "\"anthropic\" | \"openai\" | \"gemini\" | \"ollama\" | \"openai-compatible\"",
+          "apiKey?": "string",
+          "baseUrl?": "string",
+          "timeout?": "number"
+        }
+      },
+      "WorkflowConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "type": "\"sequential\" | \"parallel\" | \"supervisor\"",
+          "agents": "string[]"
+        }
+      }
+    }
+  }
+}

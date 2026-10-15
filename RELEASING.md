@@ -49,3 +49,35 @@ changeset set correctly bumps `1.1.0 -> 1.1.1`, but a set containing a `minor`
 takes `1.1.0 -> 2.0.0` instead of `1.2.0`. `scripts/release-version.mjs` exists to
 get correct, deterministic lockstep numbers while still generating changelogs, so
 `fixed` is intentionally left empty in the changeset config.
+
+## Compatibility gate
+
+`pnpm api-surface` compares the built `.d.ts` of every published package, one
+snapshot per package in `api-surface/`, against the committed snapshot. CI runs
+it after a full build.
+
+| Change to the public surface                                                               | Changeset needed  |
+| ------------------------------------------------------------------------------------------ | ----------------- |
+| Removed export, changed kind, changed type, removed or retyped member, changed constructor | `major`           |
+| Added export or added member                                                               | `minor` or higher |
+
+When the check fails:
+
+1. Add a changeset for the affected package at the level the message names.
+2. Run `pnpm build && pnpm api-surface:update` and commit the changed
+   `api-surface/<package>.json`. The diff of that file is the API change a
+   reviewer should read.
+
+The gate compares names, kinds and printed types. It cannot see behaviour
+changes, so a behaviour break with an unchanged signature still needs a human
+decision about the bump. It also cannot tell that adding a required member to an
+interface breaks implementers; treat that as `major` yourself.
+
+## Deprecation policy
+
+- Deprecate before removing. Mark the export with a `@deprecated` JSDoc tag that
+  names the replacement and the version it was deprecated in.
+- Keep a deprecated export for at least one minor release before a `major`
+  removes it.
+- Every deprecation and every removal gets a line in `UPGRADING.md` under the
+  version that ships it, in the same PR.

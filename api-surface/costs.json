@@ -1,0 +1,1739 @@
+{
+  "package": "@lov3kaizen/agentsea-costs",
+  "entries": {
+    ".": {
+      "AgentCostContext": {
+        "kind": "interface",
+        "members": {
+          "agentId": "string",
+          "sessionId?": "string",
+          "userId?": "string",
+          "labels?": "Record<string, string>"
+        }
+      },
+      "AgentCostTracker": {
+        "kind": "class",
+        "members": {
+          "track": "(provider: AIProvider, model: string, inputTokens: number, outputTokens: number, options?: { latencyMs?: number; success?: boolean; error?: string; metadata?: Record<string, unknown>; }) => Promise<CostRecord>",
+          "trackAnthropicResponse": "(response: { model: string; usage?: { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number; }; }, options?: { latencyMs?: number; metadata?: Record<string, unknown>; }) => Promise<CostRecord>",
+          "trackOpenAIResponse": "(response: { model: string; usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number; }; }, options?: { latencyMs?: number; metadata?: Record<string, unknown>; }) => Promise<CostRecord>",
+          "checkBudget": "(estimatedCost: number) => Promise<BudgetCheckResult>",
+          "wrap": "<TArgs extends unknown[], TResult extends { model: string; usage?: { input_tokens?: number; output_tokens?: number; prompt_tokens?: number; completion_tokens?: number; }; }>(fn: (...args: TArgs) => Promise<TResult>, options: { provider: AIProvider; extractUsage?: (result: TResult) => { inputTokens: number; outputTokens: number; }; }) => (...args: TArgs) => Promise<TResult>",
+          "scoped": "(attribution: Partial<CostAttribution>) => AgentCostTracker"
+        },
+        "constructors": [
+          "(tracker: ScopedCostTracker, budgetManager?: BudgetManager, enforceBudgets?: boolean) => AgentCostTracker"
+        ],
+        "statics": {}
+      },
+      "AIProvider": {
+        "kind": "type",
+        "signature": "\"anthropic\" | \"openai\" | \"google\" | \"azure\" | \"bedrock\" | \"cohere\" | \"mistral\" | \"deepseek\" | \"xai\" | \"replicate\" | \"custom\""
+      },
+      "Alert": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "ruleId": "string",
+          "ruleName": "string",
+          "type": "AlertType",
+          "severity": "AlertSeverity",
+          "status": "AlertStatus",
+          "triggeredAt": "Date",
+          "resolvedAt?": "Date",
+          "acknowledgedAt?": "Date",
+          "acknowledgedBy?": "string",
+          "snoozedUntil?": "Date",
+          "message": "string",
+          "details": "AlertDetails",
+          "notifications": "NotificationRecord[]"
+        }
+      },
+      "AlertCondition": {
+        "kind": "interface",
+        "members": {
+          "metric": "AnalyticsMetric",
+          "operator": "\"gt\" | \"gte\" | \"lt\" | \"lte\" | \"eq\" | \"ne\" | \"change_gt\" | \"change_lt\"",
+          "threshold": "number",
+          "window?": "{ duration: number; unit: \"minutes\" | \"hours\" | \"days\"; }",
+          "aggregation?": "\"sum\" | \"avg\" | \"min\" | \"max\" | \"count\"",
+          "filters?": "AlertFilter",
+          "comparisonPeriod?": "\"previous_period\" | \"same_period_last_week\" | \"same_period_last_month\""
+        }
+      },
+      "AlertDetails": {
+        "kind": "interface",
+        "members": {
+          "metric": "AnalyticsMetric",
+          "currentValue": "number",
+          "threshold": "number",
+          "window?": "{ start: Date; end: Date; }",
+          "dimensions?": "Record<AttributionDimension, string>",
+          "trend?": "{ previous: number; change: number; changePercent: number; }",
+          "context?": "Record<string, unknown>"
+        }
+      },
+      "AlertFilter": {
+        "kind": "interface",
+        "members": {
+          "providers?": "AIProvider[]",
+          "models?": "string[]",
+          "dimensions?": "Record<AttributionDimension, string[]>",
+          "environment?": "string"
+        }
+      },
+      "AlertManagerConfig": {
+        "kind": "interface",
+        "members": {
+          "enabled?": "boolean",
+          "defaultCooldown?": "number",
+          "globalChannels?": "NotificationConfig[]",
+          "maxAlertsPerHour?": "number",
+          "autoResolveAfter?": "number",
+          "retentionDays?": "number"
+        }
+      },
+      "AlertQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "status?": "AlertStatus[]",
+          "severity?": "AlertSeverity[]",
+          "type?": "AlertType[]",
+          "ruleIds?": "string[]",
+          "startDate?": "Date",
+          "endDate?": "Date",
+          "limit?": "number",
+          "offset?": "number",
+          "sortBy?": "\"triggeredAt\" | \"severity\" | \"status\"",
+          "sortOrder?": "\"asc\" | \"desc\""
+        }
+      },
+      "AlertRule": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description?": "string",
+          "type": "AlertType",
+          "severity": "AlertSeverity",
+          "condition": "AlertCondition",
+          "channels": "NotificationConfig[]",
+          "cooldown?": "number",
+          "enabled": "boolean",
+          "tags?": "string[]",
+          "createdAt": "Date",
+          "updatedAt": "Date",
+          "createdBy?": "string"
+        }
+      },
+      "AlertSeverity": {
+        "kind": "type",
+        "signature": "\"info\" | \"warning\" | \"error\" | \"critical\""
+      },
+      "AlertStatus": {
+        "kind": "type",
+        "signature": "\"active\" | \"acknowledged\" | \"resolved\" | \"snoozed\""
+      },
+      "AlertSummary": {
+        "kind": "interface",
+        "members": {
+          "total": "number",
+          "byStatus": "Record<AlertStatus, number>",
+          "bySeverity": "Record<AlertSeverity, number>",
+          "byType": "Record<AlertType, number>",
+          "activeCritical": "number",
+          "meanTimeToAcknowledge?": "number",
+          "meanTimeToResolve?": "number"
+        }
+      },
+      "AlertType": {
+        "kind": "type",
+        "signature": "\"custom\" | \"budget\" | \"threshold\" | \"anomaly\" | \"spike\" | \"trend\" | \"forecast\" | \"error-rate\""
+      },
+      "AnalyticsComparison": {
+        "kind": "interface",
+        "members": {
+          "previousPeriod": "{ start: Date; end: Date; }",
+          "previous": "AnalyticsSummary",
+          "changes": "{ totalCost: ChangeMetric; totalTokens: ChangeMetric; requestCount: ChangeMetric; avgCostPerRequest: ChangeMetric; errorRate: ChangeMetric; }"
+        }
+      },
+      "AnalyticsFilter": {
+        "kind": "interface",
+        "members": {
+          "providers?": "AIProvider[]",
+          "models?": "string[]",
+          "userIds?": "string[]",
+          "agentIds?": "string[]",
+          "projectIds?": "string[]",
+          "teamIds?": "string[]",
+          "features?": "string[]",
+          "environment?": "string",
+          "labels?": "Record<string, string>"
+        }
+      },
+      "AnalyticsMetric": {
+        "kind": "type",
+        "signature": "\"totalCost\" | \"inputCost\" | \"outputCost\" | \"totalTokens\" | \"inputTokens\" | \"outputTokens\" | \"requestCount\" | \"errorRate\" | \"avgCostPerRequest\" | \"avgTokensPerRequest\" | \"avgLatency\" | \"p50Latency\" | \"p95Latency\" | \"p99Latency\""
+      },
+      "AnalyticsQuery": {
+        "kind": "interface",
+        "members": {
+          "preset?": "TimeRangePreset",
+          "startDate?": "Date",
+          "endDate?": "Date",
+          "granularity?": "TimeGranularity",
+          "groupBy?": "AttributionDimension[]",
+          "filters?": "AnalyticsFilter",
+          "metrics?": "AnalyticsMetric[]",
+          "comparePrevious?": "boolean"
+        }
+      },
+      "AnalyticsResult": {
+        "kind": "interface",
+        "members": {
+          "query": "AnalyticsQuery",
+          "timeRange": "{ start: Date; end: Date; }",
+          "summary": "AnalyticsSummary",
+          "timeSeries?": "AnalyticsTimeSeries[]",
+          "breakdowns?": "Record<AttributionDimension, CostByDimension[]>",
+          "comparison?": "AnalyticsComparison"
+        }
+      },
+      "AnalyticsSummary": {
+        "kind": "interface",
+        "members": {
+          "totalCost": "number",
+          "inputCost": "number",
+          "outputCost": "number",
+          "totalTokens": "number",
+          "inputTokens": "number",
+          "outputTokens": "number",
+          "requestCount": "number",
+          "successCount": "number",
+          "errorCount": "number",
+          "errorRate": "number",
+          "avgCostPerRequest": "number",
+          "avgTokensPerRequest": "number",
+          "avgLatency?": "number",
+          "p50Latency?": "number",
+          "p95Latency?": "number",
+          "p99Latency?": "number",
+          "currency": "string"
+        }
+      },
+      "AnalyticsTimeSeries": {
+        "kind": "interface",
+        "members": {
+          "timestamp": "Date",
+          "metrics": "Partial<AnalyticsSummary>"
+        }
+      },
+      "Anomaly": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "metric": "AnalyticsMetric",
+          "timestamp": "Date",
+          "actualValue": "number",
+          "expectedValue": "number",
+          "deviation": "number",
+          "zScore": "number",
+          "severity": "\"critical\" | \"low\" | \"medium\" | \"high\"",
+          "description": "string",
+          "dimensions?": "Record<AttributionDimension, string>",
+          "detectedAt": "Date",
+          "acknowledged": "boolean"
+        }
+      },
+      "AnomalyDetectionConfig": {
+        "kind": "interface",
+        "members": {
+          "sensitivity?": "number",
+          "minDataPoints?": "number",
+          "method?": "\"zscore\" | \"iqr\" | \"isolation-forest\" | \"auto\"",
+          "metrics?": "AnalyticsMetric[]"
+        }
+      },
+      "AttributedCost": {
+        "kind": "interface",
+        "members": {
+          "costRecordId": "string",
+          "dimension": "AttributionDimension",
+          "dimensionValue": "string",
+          "attributedCost": "number",
+          "attributionPercentage": "number",
+          "ruleId?": "string",
+          "timestamp": "Date"
+        }
+      },
+      "AttributionBreakdown": {
+        "kind": "interface",
+        "members": {
+          "value": "string",
+          "displayName?": "string",
+          "cost": "number",
+          "tokens": "number",
+          "requests": "number",
+          "percentage": "number",
+          "trend?": "\"up\" | \"down\" | \"stable\"",
+          "change?": "number",
+          "changePercentage?": "number"
+        }
+      },
+      "AttributionCondition": {
+        "kind": "interface",
+        "members": {
+          "dimension": "AttributionDimension",
+          "operator": "\"equals\" | \"contains\" | \"startsWith\" | \"endsWith\" | \"regex\" | \"in\"",
+          "value": "string | string[]"
+        }
+      },
+      "AttributionDimension": {
+        "kind": "type",
+        "signature": "\"user\" | \"agent\" | \"session\" | \"project\" | \"team\" | \"feature\" | \"model\" | \"provider\" | \"environment\" | \"label\""
+      },
+      "AttributionEngineConfig": {
+        "kind": "interface",
+        "members": {
+          "defaultRules?": "AttributionRule[]",
+          "autoAttribute?": "boolean",
+          "defaultPolicy?": "CostAllocationPolicy",
+          "cacheResults?": "boolean",
+          "cacheTtl?": "number"
+        }
+      },
+      "AttributionQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "dimension": "AttributionDimension",
+          "startDate?": "Date",
+          "endDate?": "Date",
+          "values?": "string[]",
+          "groupBy?": "AttributionDimension",
+          "granularity?": "TimeGranularity",
+          "limit?": "number",
+          "includeSubDimensions?": "boolean"
+        }
+      },
+      "AttributionReport": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "period": "{ start: Date; end: Date; }",
+          "dimensions": "AttributionDimension[]",
+          "summary": "{ totalCost: number; totalTokens: number; totalRequests: number; uniqueUsers?: number; uniqueAgents?: number; uniqueProjects?: number; }",
+          "breakdowns": "Record<AttributionDimension, AttributionBreakdown[]>",
+          "topConsumers": "{ dimension: AttributionDimension; value: string; cost: number; percentage: number; }[]",
+          "generatedAt": "Date"
+        }
+      },
+      "AttributionRule": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description?": "string",
+          "type": "AttributionRuleType",
+          "priority": "number",
+          "conditions": "AttributionCondition[]",
+          "targets": "AttributionTarget[]",
+          "enabled": "boolean",
+          "createdAt": "Date"
+        }
+      },
+      "AttributionRuleType": {
+        "kind": "type",
+        "signature": "\"custom\" | \"direct\" | \"proportional\" | \"fixed\" | \"percentage\""
+      },
+      "AttributionSummary": {
+        "kind": "interface",
+        "members": {
+          "dimension": "AttributionDimension",
+          "breakdown": "AttributionBreakdown[]",
+          "totalCost": "number",
+          "periodStart": "Date",
+          "periodEnd": "Date"
+        }
+      },
+      "AttributionTarget": {
+        "kind": "interface",
+        "members": {
+          "dimension": "AttributionDimension",
+          "value": "string",
+          "percentage?": "number",
+          "fixedAmount?": "number"
+        }
+      },
+      "AttributionTrend": {
+        "kind": "interface",
+        "members": {
+          "dimension": "AttributionDimension",
+          "value": "string",
+          "dataPoints": "AttributionTrendPoint[]",
+          "trend": "\"up\" | \"down\" | \"stable\"",
+          "avgCost": "number",
+          "totalCost": "number"
+        }
+      },
+      "AttributionTrendPoint": {
+        "kind": "interface",
+        "members": {
+          "timestamp": "Date",
+          "cost": "number",
+          "tokens": "number",
+          "requests": "number"
+        }
+      },
+      "BudgetAction": {
+        "kind": "type",
+        "signature": "\"warn\" | \"throttle\" | \"block\" | \"notify\""
+      },
+      "BudgetAlert": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "budgetId": "string",
+          "budgetName": "string",
+          "type": "\"warning\" | \"exceeded\" | \"reset\"",
+          "threshold?": "number",
+          "usage": "number",
+          "limit": "number",
+          "percentage": "number",
+          "message": "string",
+          "timestamp": "Date",
+          "acknowledged": "boolean",
+          "acknowledgedBy?": "string",
+          "acknowledgedAt?": "Date"
+        }
+      },
+      "BudgetCheckRequest": {
+        "kind": "interface",
+        "members": {
+          "estimatedCost": "number",
+          "attribution?": "CostAttribution",
+          "budgetIds?": "string[]"
+        }
+      },
+      "BudgetCheckResult": {
+        "kind": "interface",
+        "members": {
+          "allowed": "boolean",
+          "reason?": "string",
+          "matchingBudgets": "BudgetUsage[]",
+          "exceededBudgets": "string[]",
+          "warningBudgets": "string[]",
+          "action": "BudgetAction | \"allow\""
+        }
+      },
+      "BudgetConfig": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description?": "string",
+          "limit": "number",
+          "currency": "string",
+          "period": "BudgetPeriod",
+          "scope": "BudgetScope",
+          "scopeId?": "string",
+          "warningThresholds?": "number[]",
+          "actions?": "BudgetThresholdAction[]",
+          "resetSchedule?": "string",
+          "rollover?": "boolean",
+          "maxRollover?": "number",
+          "filters?": "BudgetFilter",
+          "enabled": "boolean",
+          "createdAt": "Date",
+          "updatedAt": "Date"
+        }
+      },
+      "BudgetEvents": {
+        "kind": "interface",
+        "members": {
+          "budget:created": "BudgetConfig",
+          "budget:updated": "{ budgetId: string; updates: Partial<BudgetConfig>; }",
+          "budget:deleted": "string",
+          "budget:warning": "BudgetAlert",
+          "budget:exceeded": "BudgetAlert",
+          "budget:reset": "{ budgetId: string; previousUsage: number; }",
+          "error": "{ message: string; cause?: unknown; }"
+        }
+      },
+      "BudgetFilter": {
+        "kind": "interface",
+        "members": {
+          "providers?": "AIProvider[]",
+          "models?": "string[]",
+          "userIds?": "string[]",
+          "agentIds?": "string[]",
+          "projectIds?": "string[]",
+          "features?": "string[]",
+          "environment?": "string"
+        }
+      },
+      "BudgetHistoryEntry": {
+        "kind": "interface",
+        "members": {
+          "budgetId": "string",
+          "periodStart": "Date",
+          "periodEnd": "Date",
+          "usage": "number",
+          "limit": "number",
+          "usagePercentage": "number",
+          "exceeded": "boolean",
+          "rolloverIn?": "number",
+          "rolloverOut?": "number"
+        }
+      },
+      "BudgetManager": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "createBudget": "(request: CreateBudgetRequest) => Promise<BudgetConfig>",
+          "updateBudget": "(budgetId: string, updates: UpdateBudgetRequest) => Promise<BudgetConfig>",
+          "deleteBudget": "(budgetId: string) => Promise<boolean>",
+          "getBudget": "(budgetId: string) => BudgetConfig | null",
+          "listBudgets": "(options?: { scope?: BudgetScope; scopeId?: string; enabled?: boolean; }) => BudgetConfig[]",
+          "getUsage": "(budgetId: string) => Promise<BudgetUsage | null>",
+          "checkBudget": "(request: BudgetCheckRequest) => Promise<BudgetCheckResult>",
+          "recordCost": "(cost: number, attribution?: CostAttribution) => Promise<void>",
+          "close": "() => void",
+          "eventNames": "() => (keyof BudgetEvents)[]",
+          "listeners": "<T extends keyof BudgetEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<BudgetEvents>[Extract<T, keyof BudgetEvents>]) => void)[]",
+          "listenerCount": "(event: keyof BudgetEvents) => number",
+          "emit": "<T extends keyof BudgetEvents>(event: T, ...args: EventEmitter.ArgumentMap<BudgetEvents>[Extract<T, keyof BudgetEvents>]) => boolean",
+          "on": "<T extends keyof BudgetEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<BudgetEvents>[Extract<T, keyof BudgetEvents>]) => void, context?: any) => BudgetManager",
+          "addListener": "<T extends keyof BudgetEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<BudgetEvents>[Extract<T, keyof BudgetEvents>]) => void, context?: any) => BudgetManager",
+          "once": "<T extends keyof BudgetEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<BudgetEvents>[Extract<T, keyof BudgetEvents>]) => void, context?: any) => BudgetManager",
+          "removeListener": "<T extends keyof BudgetEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<BudgetEvents>[Extract<T, keyof BudgetEvents>]) => void, context?: any, once?: boolean) => BudgetManager",
+          "off": "<T extends keyof BudgetEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<BudgetEvents>[Extract<T, keyof BudgetEvents>]) => void, context?: any, once?: boolean) => BudgetManager",
+          "removeAllListeners": "(event?: keyof BudgetEvents) => BudgetManager"
+        },
+        "constructors": [
+          "(config?: BudgetManagerConfig, storage?: CostStorageAdapter) => BudgetManager"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "BudgetManagerConfig": {
+        "kind": "interface",
+        "members": {
+          "enforceOnRequest?": "boolean",
+          "defaultAction?": "BudgetAction | \"allow\"",
+          "checkInterval?": "number",
+          "enableProjections?": "boolean",
+          "alertWebhookUrl?": "string",
+          "alertEmails?": "string[]"
+        }
+      },
+      "BudgetPeriod": {
+        "kind": "type",
+        "signature": "\"custom\" | \"hourly\" | \"daily\" | \"weekly\" | \"monthly\" | \"quarterly\" | \"yearly\""
+      },
+      "BudgetScope": {
+        "kind": "type",
+        "signature": "\"user\" | \"agent\" | \"project\" | \"team\" | \"feature\" | \"model\" | \"provider\" | \"global\""
+      },
+      "BudgetStatus": {
+        "kind": "type",
+        "signature": "\"active\" | \"exceeded\" | \"paused\" | \"expired\""
+      },
+      "BudgetThresholdAction": {
+        "kind": "interface",
+        "members": {
+          "threshold": "number",
+          "action": "BudgetAction",
+          "notifyEmails?": "string[]",
+          "webhookUrl?": "string",
+          "message?": "string"
+        }
+      },
+      "BudgetUsage": {
+        "kind": "interface",
+        "members": {
+          "budgetId": "string",
+          "currentUsage": "number",
+          "limit": "number",
+          "usagePercentage": "number",
+          "remaining": "number",
+          "periodStart": "Date",
+          "periodEnd": "Date",
+          "timeRemaining": "number",
+          "projectedUsage?": "number",
+          "projectedExceed?": "boolean",
+          "status": "BudgetStatus",
+          "triggeredThresholds": "number[]",
+          "rolloverIn?": "number"
+        }
+      },
+      "BufferStorage": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "close": "() => Promise<void>",
+          "saveCostRecord": "(record: CostRecord) => Promise<void>",
+          "saveCostRecords": "(records: CostRecord[]) => Promise<void>",
+          "getCostRecord": "(id: string) => Promise<CostRecord | null>",
+          "queryCostRecords": "(options: CostQueryOptions) => Promise<CostRecord[]>",
+          "getCostSummary": "(options: CostQueryOptions) => Promise<CostSummary>",
+          "getCostsByDimension": "(dimension: string, options: CostQueryOptions) => Promise<CostByDimension[]>",
+          "getCostTrends": "(options: CostQueryOptions) => Promise<CostTrendPoint[]>",
+          "deleteCostRecords": "(ids: string[]) => Promise<number>",
+          "deleteCostRecordsByFilter": "(options: CostQueryOptions) => Promise<number>",
+          "saveBudget": "(budget: BudgetConfig) => Promise<void>",
+          "getBudget": "(id: string) => Promise<BudgetConfig | null>",
+          "listBudgets": "(options?: { scope?: string; scopeId?: string; enabled?: boolean; }) => Promise<BudgetConfig[]>",
+          "updateBudget": "(id: string, updates: Partial<BudgetConfig>) => Promise<void>",
+          "deleteBudget": "(id: string) => Promise<boolean>",
+          "getBudgetUsage": "(budgetId: string) => Promise<BudgetUsage>",
+          "saveBudgetHistory": "(entry: BudgetHistoryEntry) => Promise<void>",
+          "getBudgetHistory": "(budgetId: string, limit?: number) => Promise<BudgetHistoryEntry[]>",
+          "saveBudgetAlert": "(alert: BudgetAlert) => Promise<void>",
+          "getBudgetAlerts": "(budgetId: string) => Promise<BudgetAlert[]>",
+          "saveAttributedCost": "(attributed: AttributedCost) => Promise<void>",
+          "saveAttributedCosts": "(attributed: AttributedCost[]) => Promise<void>",
+          "getAttributionSummary": "(dimension: string, options: CostQueryOptions) => Promise<AttributionSummary>",
+          "saveAlertRule": "(rule: AlertRule) => Promise<void>",
+          "getAlertRule": "(id: string) => Promise<AlertRule | null>",
+          "listAlertRules": "(options?: { enabled?: boolean; }) => Promise<AlertRule[]>",
+          "updateAlertRule": "(id: string, updates: Partial<AlertRule>) => Promise<void>",
+          "deleteAlertRule": "(id: string) => Promise<boolean>",
+          "saveAlert": "(alert: Alert) => Promise<void>",
+          "getAlert": "(id: string) => Promise<Alert | null>",
+          "queryAlerts": "(options?: { status?: string[]; severity?: string[]; startDate?: Date; endDate?: Date; limit?: number; offset?: number; }) => Promise<Alert[]>",
+          "updateAlert": "(id: string, updates: Partial<Alert>) => Promise<void>",
+          "cleanup": "(olderThan: Date) => Promise<number>",
+          "getStats": "() => Promise<StorageStats>",
+          "optimize": "() => Promise<void>",
+          "clear": "() => void"
+        },
+        "constructors": ["(config?: BufferStorageConfig) => BufferStorage"],
+        "statics": {}
+      },
+      "BufferStorageConfig": {
+        "kind": "interface",
+        "members": {
+          "maxRecords?": "number",
+          "autoFlushInterval?": "number",
+          "onFlush?": "(records: CostRecord[]) => Promise<void>"
+        }
+      },
+      "CacheablePattern": {
+        "kind": "interface",
+        "members": {
+          "pattern": "string",
+          "count": "number",
+          "repetitionCost": "number",
+          "sample?": "string"
+        }
+      },
+      "CachingRecommendation": {
+        "kind": "interface",
+        "members": {
+          "category": "\"caching\"",
+          "potentialHitRate": "number",
+          "cacheablePercent": "number",
+          "patterns": "CacheablePattern[]",
+          "recommendedTtl?": "number",
+          "id": "string",
+          "title": "string",
+          "description": "string",
+          "impact": "ImpactLevel",
+          "effort": "EffortLevel",
+          "estimatedSavings": "number",
+          "confidence": "number",
+          "priorityScore": "number",
+          "affectedDimension?": "AttributionDimension",
+          "affectedValue?": "string",
+          "currentState": "OptimizationCurrentState",
+          "recommendedAction": "OptimizationAction",
+          "implementationSteps?": "string[]",
+          "risks?": "string[]",
+          "status": "OptimizationStatus",
+          "createdAt": "Date",
+          "updatedAt": "Date",
+          "implementedAt?": "Date",
+          "verifiedSavings?": "number"
+        }
+      },
+      "ChangeMetric": {
+        "kind": "interface",
+        "members": {
+          "absolute": "number",
+          "percentage": "number",
+          "trend": "\"up\" | \"down\" | \"stable\""
+        }
+      },
+      "ChargebackLineItem": {
+        "kind": "interface",
+        "members": {
+          "description": "string",
+          "dimension": "AttributionDimension",
+          "dimensionValue": "string",
+          "quantity": "number",
+          "unit": "string",
+          "unitCost": "number",
+          "totalCost": "number",
+          "costRecordIds": "string[]"
+        }
+      },
+      "ChargebackRecord": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "billingPeriod": "{ start: Date; end: Date; }",
+          "costCenter": "string",
+          "totalCharge": "number",
+          "currency": "string",
+          "lineItems": "ChargebackLineItem[]",
+          "status": "\"pending\" | \"approved\" | \"rejected\" | \"invoiced\"",
+          "generatedAt": "Date",
+          "approvedBy?": "string",
+          "approvedAt?": "Date"
+        }
+      },
+      "CostAllocationPolicy": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description?": "string",
+          "sourceDimension": "AttributionDimension",
+          "targetDimension": "AttributionDimension",
+          "method": "\"custom\" | \"proportional\" | \"equal\" | \"usage-based\"",
+          "weights?": "Record<string, number>",
+          "active": "boolean"
+        }
+      },
+      "CostAttribution": {
+        "kind": "interface",
+        "members": {
+          "userId?": "string",
+          "agentId?": "string",
+          "sessionId?": "string",
+          "projectId?": "string",
+          "teamId?": "string",
+          "environment?": "string",
+          "feature?": "string",
+          "labels?": "Record<string, string>"
+        }
+      },
+      "CostBreakdown": {
+        "kind": "interface",
+        "members": {
+          "inputCost": "number",
+          "outputCost": "number",
+          "cacheReadCost?": "number",
+          "cacheCost?": "number",
+          "totalCost": "number",
+          "currency": "string"
+        }
+      },
+      "CostByDimension": {
+        "kind": "interface",
+        "members": {
+          "dimension": "string",
+          "value": "string",
+          "totalCost": "number",
+          "totalTokens": "number",
+          "requestCount": "number",
+          "percentage": "number"
+        }
+      },
+      "CostEstimateRequest": {
+        "kind": "interface",
+        "members": {
+          "input": "string | number",
+          "estimatedOutputTokens?": "number",
+          "model": "string",
+          "provider?": "AIProvider",
+          "includeCache?": "boolean"
+        }
+      },
+      "CostEstimateResult": {
+        "kind": "interface",
+        "members": {
+          "estimatedCost": "number",
+          "inputTokens": "number",
+          "outputTokens": "number",
+          "breakdown": "{ inputCost: number; outputCost: number; cacheCost?: number; }",
+          "model": "string",
+          "provider": "AIProvider",
+          "currency": "string",
+          "confidence": "number"
+        }
+      },
+      "CostEvents": {
+        "kind": "interface",
+        "members": {
+          "cost:recorded": "CostRecord",
+          "cost:batch": "{ records: CostRecord[]; }",
+          "budget:warning": "{ budgetId: string; usage: number; limit: number; }",
+          "budget:exceeded": "{ budgetId: string; usage: number; limit: number; }",
+          "alert:triggered": "{ alertId: string; type: string; message: string; }",
+          "error": "{ message: string; cause?: unknown; }"
+        }
+      },
+      "CostManager": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "close": "() => Promise<void>",
+          "track": "(options: TrackOptions) => Promise<CostRecord>",
+          "trackAnthropicResponse": "(response: Parameters<CostTracker[\"trackAnthropicResponse\"]>[0], options?: Parameters<CostTracker[\"trackAnthropicResponse\"]>[1]) => Promise<CostRecord>",
+          "trackOpenAIResponse": "(response: Parameters<CostTracker[\"trackOpenAIResponse\"]>[0], options?: Parameters<CostTracker[\"trackOpenAIResponse\"]>[1]) => Promise<CostRecord>",
+          "trackError": "(options: Parameters<CostTracker[\"trackError\"]>[0]) => Promise<CostRecord>",
+          "scoped": "(attribution: Partial<CostAttribution>) => ScopedCostTracker",
+          "flush": "() => Promise<number>",
+          "countTokens": "(text: string, options?: { model?: string; provider?: AIProvider; }) => Promise<number>",
+          "estimateCost": "(input: string | number, options: { model: string; provider?: AIProvider; estimatedOutputTokens?: number; }) => Promise<{ estimatedCost: number; inputTokens: number; outputTokens: number; currency: string; }>",
+          "getPricingRegistry": "() => ModelPricingRegistry",
+          "getTokenCounter": "() => TokenCounter",
+          "calculateCost": "(provider: AIProvider, model: string, tokens: TokenUsage) => { totalCost: number; inputCost: number; outputCost: number; currency: string; }",
+          "getSummary": "(options?: CostQueryOptions) => Promise<CostSummary>",
+          "getCostsByDimension": "(dimension: string, options?: CostQueryOptions) => Promise<CostByDimension[]>",
+          "getCostTrends": "(options?: CostQueryOptions) => Promise<CostTrendPoint[]>",
+          "queryRecords": "(options?: CostQueryOptions) => Promise<CostRecord[]>",
+          "getRecord": "(id: string) => Promise<CostRecord | null>",
+          "getTotalCost": "(options?: CostQueryOptions) => Promise<number>",
+          "getTotalTokens": "(options?: CostQueryOptions) => Promise<number>",
+          "getRequestCount": "(options?: CostQueryOptions) => Promise<number>",
+          "getErrorRate": "(options?: CostQueryOptions) => Promise<number>",
+          "getAvgCostPerRequest": "(options?: CostQueryOptions) => Promise<number>",
+          "getTopModels": "(options?: CostQueryOptions & { limit?: number; }) => Promise<CostByDimension[]>",
+          "getTopUsers": "(options?: CostQueryOptions & { limit?: number; }) => Promise<CostByDimension[]>",
+          "getTopFeatures": "(options?: CostQueryOptions & { limit?: number; }) => Promise<CostByDimension[]>",
+          "cleanup": "(olderThan: Date) => Promise<number>",
+          "getStorageStats": "() => Promise<{ recordCount: number; storageSizeBytes?: number; oldestRecord?: Date; newestRecord?: Date; }>",
+          "optimizeStorage": "() => Promise<void>",
+          "exportRecords": "(options?: CostQueryOptions) => Promise<{ records: CostRecord[]; summary: CostSummary; exportedAt: Date; }>",
+          "importRecords": "(records: CostRecord[]) => Promise<number>",
+          "eventNames": "() => (keyof CostEvents)[]",
+          "listeners": "<T extends keyof CostEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<CostEvents>[Extract<T, keyof CostEvents>]) => void)[]",
+          "listenerCount": "(event: keyof CostEvents) => number",
+          "emit": "<T extends keyof CostEvents>(event: T, ...args: EventEmitter.ArgumentMap<CostEvents>[Extract<T, keyof CostEvents>]) => boolean",
+          "on": "<T extends keyof CostEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<CostEvents>[Extract<T, keyof CostEvents>]) => void, context?: any) => CostManager",
+          "addListener": "<T extends keyof CostEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<CostEvents>[Extract<T, keyof CostEvents>]) => void, context?: any) => CostManager",
+          "once": "<T extends keyof CostEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<CostEvents>[Extract<T, keyof CostEvents>]) => void, context?: any) => CostManager",
+          "removeListener": "<T extends keyof CostEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<CostEvents>[Extract<T, keyof CostEvents>]) => void, context?: any, once?: boolean) => CostManager",
+          "off": "<T extends keyof CostEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<CostEvents>[Extract<T, keyof CostEvents>]) => void, context?: any, once?: boolean) => CostManager",
+          "removeAllListeners": "(event?: keyof CostEvents) => CostManager"
+        },
+        "constructors": ["(options?: CostManagerOptions) => CostManager"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "CostManagerConfig": {
+        "kind": "interface",
+        "members": {
+          "currency?": "string",
+          "autoFlushInterval?": "number",
+          "bufferSize?": "number",
+          "realTimeTracking?": "boolean",
+          "defaultAttribution?": "Partial<CostAttribution>"
+        }
+      },
+      "CostManagerOptions": {
+        "kind": "interface",
+        "members": {
+          "storage?": "CostStorageAdapter",
+          "pricingRegistry?": "ModelPricingRegistry",
+          "currency?": "string",
+          "autoFlushInterval?": "number",
+          "bufferSize?": "number",
+          "realTimeTracking?": "boolean",
+          "defaultAttribution?": "Partial<CostAttribution>"
+        }
+      },
+      "CostProvider": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "close": "() => Promise<void>",
+          "createAgentTracker": "(context: AgentCostContext) => AgentCostTracker",
+          "track": "(provider: AIProvider, model: string, inputTokens: number, outputTokens: number, options?: { latencyMs?: number; success?: boolean; error?: string; attribution?: Partial<CostAttribution>; metadata?: Record<string, unknown>; }) => Promise<CostRecord>",
+          "checkBudget": "(estimatedCost: number, attribution?: Partial<CostAttribution>) => Promise<BudgetCheckResult>",
+          "getSummary": "(options?: { startDate?: Date; endDate?: Date; agentId?: string; userId?: string; }) => Promise<CostSummary>",
+          "getCostManager": "() => CostManager",
+          "getBudgetManager": "() => BudgetManager | undefined",
+          "estimateCost": "(input: string | number, model: string, options?: { provider?: AIProvider; estimatedOutputTokens?: number; }) => Promise<number>",
+          "eventNames": "() => (keyof CostProviderEvents)[]",
+          "listeners": "<T extends keyof CostProviderEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<CostProviderEvents>[Extract<T, keyof CostProviderEvents>]) => void)[]",
+          "listenerCount": "(event: keyof CostProviderEvents) => number",
+          "emit": "<T extends keyof CostProviderEvents>(event: T, ...args: EventEmitter.ArgumentMap<CostProviderEvents>[Extract<T, keyof CostProviderEvents>]) => boolean",
+          "on": "<T extends keyof CostProviderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<CostProviderEvents>[Extract<T, keyof CostProviderEvents>]) => void, context?: any) => CostProvider",
+          "addListener": "<T extends keyof CostProviderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<CostProviderEvents>[Extract<T, keyof CostProviderEvents>]) => void, context?: any) => CostProvider",
+          "once": "<T extends keyof CostProviderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<CostProviderEvents>[Extract<T, keyof CostProviderEvents>]) => void, context?: any) => CostProvider",
+          "removeListener": "<T extends keyof CostProviderEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<CostProviderEvents>[Extract<T, keyof CostProviderEvents>]) => void, context?: any, once?: boolean) => CostProvider",
+          "off": "<T extends keyof CostProviderEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<CostProviderEvents>[Extract<T, keyof CostProviderEvents>]) => void, context?: any, once?: boolean) => CostProvider",
+          "removeAllListeners": "(event?: keyof CostProviderEvents) => CostProvider"
+        },
+        "constructors": ["(config?: CostProviderConfig) => CostProvider"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "CostProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "storage?": "CostStorageAdapter",
+          "costManagerOptions?": "CostManagerOptions",
+          "budgetManagerOptions?": "BudgetManagerConfig",
+          "enforceBudgets?": "boolean",
+          "defaultAttribution?": "Partial<CostAttribution>"
+        }
+      },
+      "CostProviderEvents": {
+        "kind": "interface",
+        "members": {
+          "cost:recorded": "CostRecord",
+          "cost:batch": "{ records: CostRecord[]; }",
+          "budget:warning": "{ budgetId: string; message: string; }",
+          "budget:exceeded": "{ budgetId: string; message: string; }",
+          "error": "{ message: string; cause?: unknown; }"
+        }
+      },
+      "CostQueryFilter": {
+        "kind": "interface",
+        "members": {
+          "startDate?": "Date",
+          "endDate?": "Date",
+          "providers?": "AIProvider[]",
+          "models?": "string[]",
+          "userIds?": "string[]",
+          "agentIds?": "string[]",
+          "sessionIds?": "string[]",
+          "projectIds?": "string[]",
+          "teamIds?": "string[]",
+          "environment?": "string",
+          "features?": "string[]",
+          "labels?": "Record<string, string>",
+          "success?": "boolean"
+        }
+      },
+      "CostQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "groupBy?": "string",
+          "granularity?": "TimeGranularity",
+          "limit?": "number",
+          "offset?": "number",
+          "sortBy?": "\"timestamp\" | \"tokens\" | \"cost\" | \"requests\"",
+          "sortOrder?": "\"asc\" | \"desc\"",
+          "startDate?": "Date",
+          "endDate?": "Date",
+          "providers?": "AIProvider[]",
+          "models?": "string[]",
+          "userIds?": "string[]",
+          "agentIds?": "string[]",
+          "sessionIds?": "string[]",
+          "projectIds?": "string[]",
+          "teamIds?": "string[]",
+          "environment?": "string",
+          "features?": "string[]",
+          "labels?": "Record<string, string>",
+          "success?": "boolean"
+        }
+      },
+      "CostRecord": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "timestamp": "Date",
+          "provider": "AIProvider",
+          "model": "string",
+          "tokens": "TokenUsage",
+          "cost": "CostBreakdown",
+          "latencyMs?": "number",
+          "success": "boolean",
+          "error?": "string",
+          "attribution?": "CostAttribution",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "CostStorageAdapter": {
+        "kind": "interface",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "close": "() => Promise<void>",
+          "saveCostRecord": "(record: CostRecord) => Promise<void>",
+          "saveCostRecords": "(records: CostRecord[]) => Promise<void>",
+          "getCostRecord": "(id: string) => Promise<CostRecord | null>",
+          "queryCostRecords": "(options: CostQueryOptions) => Promise<CostRecord[]>",
+          "getCostSummary": "(options: CostQueryOptions) => Promise<CostSummary>",
+          "getCostsByDimension": "(dimension: string, options: CostQueryOptions) => Promise<CostByDimension[]>",
+          "getCostTrends": "(options: CostQueryOptions) => Promise<CostTrendPoint[]>",
+          "deleteCostRecords": "(ids: string[]) => Promise<number>",
+          "deleteCostRecordsByFilter": "(options: CostQueryOptions) => Promise<number>",
+          "saveBudget": "(budget: BudgetConfig) => Promise<void>",
+          "getBudget": "(id: string) => Promise<BudgetConfig | null>",
+          "listBudgets": "(options?: { scope?: string; scopeId?: string; enabled?: boolean; }) => Promise<BudgetConfig[]>",
+          "updateBudget": "(id: string, updates: Partial<BudgetConfig>) => Promise<void>",
+          "deleteBudget": "(id: string) => Promise<boolean>",
+          "getBudgetUsage": "(budgetId: string) => Promise<BudgetUsage>",
+          "saveBudgetHistory": "(entry: BudgetHistoryEntry) => Promise<void>",
+          "getBudgetHistory": "(budgetId: string, limit?: number) => Promise<BudgetHistoryEntry[]>",
+          "saveBudgetAlert": "(alert: BudgetAlert) => Promise<void>",
+          "getBudgetAlerts": "(budgetId: string) => Promise<BudgetAlert[]>",
+          "saveAttributedCost": "(attributed: AttributedCost) => Promise<void>",
+          "saveAttributedCosts": "(attributed: AttributedCost[]) => Promise<void>",
+          "getAttributionSummary": "(dimension: string, options: CostQueryOptions) => Promise<AttributionSummary>",
+          "saveAlertRule": "(rule: AlertRule) => Promise<void>",
+          "getAlertRule": "(id: string) => Promise<AlertRule | null>",
+          "listAlertRules": "(options?: { enabled?: boolean; }) => Promise<AlertRule[]>",
+          "updateAlertRule": "(id: string, updates: Partial<AlertRule>) => Promise<void>",
+          "deleteAlertRule": "(id: string) => Promise<boolean>",
+          "saveAlert": "(alert: Alert) => Promise<void>",
+          "getAlert": "(id: string) => Promise<Alert | null>",
+          "queryAlerts": "(options?: { status?: string[]; severity?: string[]; startDate?: Date; endDate?: Date; limit?: number; offset?: number; }) => Promise<Alert[]>",
+          "updateAlert": "(id: string, updates: Partial<Alert>) => Promise<void>",
+          "cleanup": "(olderThan: Date) => Promise<number>",
+          "getStats": "() => Promise<StorageStats>",
+          "optimize": "() => Promise<void>"
+        }
+      },
+      "CostSummary": {
+        "kind": "interface",
+        "members": {
+          "periodStart": "Date",
+          "periodEnd": "Date",
+          "totalCost": "number",
+          "totalTokens": "number",
+          "inputTokens": "number",
+          "outputTokens": "number",
+          "requestCount": "number",
+          "successCount": "number",
+          "errorCount": "number",
+          "avgCostPerRequest": "number",
+          "avgTokensPerRequest": "number",
+          "avgLatencyMs?": "number",
+          "currency": "string"
+        }
+      },
+      "CostTracker": {
+        "kind": "class",
+        "members": {
+          "track": "(options: TrackOptions) => Promise<CostRecord>",
+          "trackAnthropicResponse": "(response: { model: string; usage?: { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number; }; }, options?: { latencyMs?: number; attribution?: CostAttribution; metadata?: Record<string, unknown>; }) => Promise<CostRecord>",
+          "trackOpenAIResponse": "(response: { model: string; usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number; }; }, options?: { latencyMs?: number; attribution?: CostAttribution; metadata?: Record<string, unknown>; }) => Promise<CostRecord>",
+          "trackError": "(options: { provider: AIProvider; model: string; error: string; estimatedInputTokens?: number; latencyMs?: number; attribution?: CostAttribution; metadata?: Record<string, unknown>; }) => Promise<CostRecord>",
+          "flush": "() => Promise<number>",
+          "getBuffer": "() => CostRecord[]",
+          "getBufferSize": "() => number",
+          "clearBuffer": "() => void",
+          "setDefaultAttribution": "(attribution: Partial<CostAttribution>) => void",
+          "scoped": "(attribution: Partial<CostAttribution>) => ScopedCostTracker",
+          "close": "() => Promise<void>",
+          "eventNames": "() => (keyof CostEvents)[]",
+          "listeners": "<T extends keyof CostEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<CostEvents>[Extract<T, keyof CostEvents>]) => void)[]",
+          "listenerCount": "(event: keyof CostEvents) => number",
+          "emit": "<T extends keyof CostEvents>(event: T, ...args: EventEmitter.ArgumentMap<CostEvents>[Extract<T, keyof CostEvents>]) => boolean",
+          "on": "<T extends keyof CostEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<CostEvents>[Extract<T, keyof CostEvents>]) => void, context?: any) => CostTracker",
+          "addListener": "<T extends keyof CostEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<CostEvents>[Extract<T, keyof CostEvents>]) => void, context?: any) => CostTracker",
+          "once": "<T extends keyof CostEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<CostEvents>[Extract<T, keyof CostEvents>]) => void, context?: any) => CostTracker",
+          "removeListener": "<T extends keyof CostEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<CostEvents>[Extract<T, keyof CostEvents>]) => void, context?: any, once?: boolean) => CostTracker",
+          "off": "<T extends keyof CostEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<CostEvents>[Extract<T, keyof CostEvents>]) => void, context?: any, once?: boolean) => CostTracker",
+          "removeAllListeners": "(event?: keyof CostEvents) => CostTracker"
+        },
+        "constructors": ["(config: CostTrackerConfig) => CostTracker"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "CostTrackerConfig": {
+        "kind": "interface",
+        "members": {
+          "pricingRegistry": "ModelPricingRegistry",
+          "storage?": "CostStorageAdapter",
+          "defaultAttribution?": "Partial<CostAttribution>",
+          "autoFlushInterval?": "number",
+          "bufferSize?": "number",
+          "realTimeEvents?": "boolean"
+        }
+      },
+      "CostTrendPoint": {
+        "kind": "interface",
+        "members": {
+          "timestamp": "Date",
+          "cost": "number",
+          "tokens": "number",
+          "requests": "number"
+        }
+      },
+      "countTokens": {
+        "kind": "function",
+        "signature": "(text: string, options?: { model?: string; provider?: AIProvider; }) => Promise<number>"
+      },
+      "countTokensApprox": {
+        "kind": "function",
+        "signature": "(text: string, charsPerToken?: number) => number"
+      },
+      "CreateAlertRuleRequest": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description?": "string",
+          "type": "AlertType",
+          "severity": "AlertSeverity",
+          "condition": "AlertCondition",
+          "channels": "NotificationConfig[]",
+          "cooldown?": "number",
+          "tags?": "string[]"
+        }
+      },
+      "CreateBudgetRequest": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description?": "string",
+          "limit": "number",
+          "currency?": "string",
+          "period": "BudgetPeriod",
+          "scope": "BudgetScope",
+          "scopeId?": "string",
+          "warningThresholds?": "number[]",
+          "actions?": "BudgetThresholdAction[]",
+          "filters?": "BudgetFilter",
+          "rollover?": "boolean",
+          "maxRollover?": "number"
+        }
+      },
+      "createCostManager": {
+        "kind": "function",
+        "signature": "(options?: CostManagerOptions) => CostManager"
+      },
+      "createCostProvider": {
+        "kind": "function",
+        "signature": "(config?: CostProviderConfig) => CostProvider"
+      },
+      "DashboardConfig": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description?": "string",
+          "widgets": "DashboardWidget[]",
+          "defaultTimeRange": "TimeRangePreset",
+          "refreshInterval?": "number",
+          "owner?": "string",
+          "sharedWith?": "string[]"
+        }
+      },
+      "DashboardWidget": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "\"trend\" | \"forecast\" | \"metric\" | \"chart\" | \"table\" | \"breakdown\"",
+          "title": "string",
+          "config": "Record<string, unknown>",
+          "position": "{ x: number; y: number; w: number; h: number; }"
+        }
+      },
+      "DiscordNotificationConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"discord\"",
+          "webhookUrl": "string",
+          "username?": "string",
+          "avatarUrl?": "string"
+        }
+      },
+      "EffortLevel": {
+        "kind": "type",
+        "signature": "\"medium\" | \"trivial\" | \"easy\" | \"hard\""
+      },
+      "EmailNotificationConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"email\"",
+          "recipients": "string[]",
+          "cc?": "string[]",
+          "subjectTemplate?": "string"
+        }
+      },
+      "ForecastAccuracy": {
+        "kind": "interface",
+        "members": {
+          "mae": "number",
+          "mape": "number",
+          "rmse": "number",
+          "r2": "number"
+        }
+      },
+      "ForecastConfig": {
+        "kind": "interface",
+        "members": {
+          "horizon": "number",
+          "granularity": "TimeGranularity",
+          "includeConfidenceInterval?": "boolean",
+          "confidenceLevel?": "number",
+          "method?": "ForecastMethod",
+          "detectSeasonality?": "boolean"
+        }
+      },
+      "ForecastDataPoint": {
+        "kind": "interface",
+        "members": {
+          "timestamp": "Date",
+          "value": "number",
+          "lowerBound?": "number",
+          "upperBound?": "number",
+          "isForecast": "boolean"
+        }
+      },
+      "ForecastMethod": {
+        "kind": "type",
+        "signature": "\"auto\" | \"linear\" | \"exponential\" | \"moving-average\" | \"holt-winters\""
+      },
+      "ForecastResult": {
+        "kind": "interface",
+        "members": {
+          "metric": "AnalyticsMetric",
+          "method": "ForecastMethod",
+          "historical": "ForecastDataPoint[]",
+          "forecast": "ForecastDataPoint[]",
+          "seasonality?": "SeasonalityInfo",
+          "accuracy?": "ForecastAccuracy",
+          "generatedAt": "Date"
+        }
+      },
+      "ImpactLevel": {
+        "kind": "type",
+        "signature": "\"critical\" | \"low\" | \"medium\" | \"high\""
+      },
+      "IndexInfo": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "table": "string",
+          "columns": "string[]",
+          "sizeBytes?": "number"
+        }
+      },
+      "ModelCapabilities": {
+        "kind": "interface",
+        "members": {
+          "vision?": "boolean",
+          "functionCalling?": "boolean",
+          "streaming?": "boolean",
+          "jsonMode?": "boolean",
+          "systemMessage?": "boolean",
+          "extendedThinking?": "boolean",
+          "computerUse?": "boolean"
+        }
+      },
+      "ModelPricing": {
+        "kind": "interface",
+        "members": {
+          "model": "string",
+          "provider": "AIProvider",
+          "displayName?": "string",
+          "inputPricePerMillion": "number",
+          "outputPricePerMillion": "number",
+          "cacheReadPricePerMillion?": "number",
+          "cacheWritePricePerMillion?": "number",
+          "tiers?": "PricingTier[]",
+          "contextWindow?": "number",
+          "maxOutputTokens?": "number",
+          "effectiveDate?": "Date",
+          "currency": "string",
+          "deprecated?": "boolean",
+          "capabilities?": "ModelCapabilities"
+        }
+      },
+      "ModelPricingRegistry": {
+        "kind": "class",
+        "members": {
+          "registerModel": "(pricing: ModelPricing) => void",
+          "getPricing": "(provider: AIProvider, model: string) => ModelPricing | null",
+          "getPricingByModel": "(model: string) => ModelPricing | null",
+          "calculateCost": "(provider: AIProvider, model: string, inputTokens: number, outputTokens: number, options?: { cacheReadTokens?: number; cacheWriteTokens?: number; }) => { inputCost: number; outputCost: number; cacheReadCost: number; cacheCost: number; totalCost: number; currency: string; }",
+          "listModels": "(provider?: AIProvider) => ModelPricing[]",
+          "listProviders": "() => AIProvider[]",
+          "getProviderSummary": "(provider: AIProvider) => ProviderPricingSummary | null",
+          "comparePricing": "(modelA: string, modelB: string, sampleTokens?: { input: number; output: number; }) => PricingComparison | null",
+          "findCheapestModel": "(options?: { provider?: AIProvider; minContextWindow?: number; requireVision?: boolean; requireFunctionCalling?: boolean; weightInput?: number; weightOutput?: number; }) => ModelPricing | null",
+          "stopAutoUpdate": "() => void",
+          "updateFromRemote": "() => Promise<void>",
+          "exportPricing": "() => ModelPricing[]",
+          "importPricing": "(data: ModelPricing[], replace?: boolean) => void",
+          "clear": "() => void",
+          "reset": "() => void"
+        },
+        "constructors": [
+          "(config?: PricingRegistryConfig) => ModelPricingRegistry"
+        ],
+        "statics": {}
+      },
+      "ModelSwitchRecommendation": {
+        "kind": "interface",
+        "members": {
+          "category": "\"model-selection\"",
+          "currentModel": "string",
+          "currentProvider": "AIProvider",
+          "recommendedModel": "string",
+          "recommendedProvider": "AIProvider",
+          "qualityComparison": "{ qualityDelta: number; metrics?: { name: string; current: number; expected: number; }[]; }",
+          "latencyComparison?": "{ currentAvgMs: number; expectedAvgMs: number; delta: number; }",
+          "id": "string",
+          "title": "string",
+          "description": "string",
+          "impact": "ImpactLevel",
+          "effort": "EffortLevel",
+          "estimatedSavings": "number",
+          "confidence": "number",
+          "priorityScore": "number",
+          "affectedDimension?": "AttributionDimension",
+          "affectedValue?": "string",
+          "currentState": "OptimizationCurrentState",
+          "recommendedAction": "OptimizationAction",
+          "implementationSteps?": "string[]",
+          "risks?": "string[]",
+          "status": "OptimizationStatus",
+          "createdAt": "Date",
+          "updatedAt": "Date",
+          "implementedAt?": "Date",
+          "verifiedSavings?": "number"
+        }
+      },
+      "NotificationChannel": {
+        "kind": "type",
+        "signature": "\"discord\" | \"email\" | \"slack\" | \"webhook\" | \"pagerduty\" | \"teams\""
+      },
+      "NotificationChannelConfig": {
+        "kind": "type",
+        "signature": "DiscordNotificationConfig | EmailNotificationConfig | SlackNotificationConfig | WebhookNotificationConfig | PagerDutyNotificationConfig | TeamsNotificationConfig"
+      },
+      "NotificationConfig": {
+        "kind": "interface",
+        "members": {
+          "channel": "NotificationChannel",
+          "config": "NotificationChannelConfig",
+          "includeDetails?": "boolean",
+          "messageTemplate?": "string"
+        }
+      },
+      "NotificationRecord": {
+        "kind": "interface",
+        "members": {
+          "channel": "NotificationChannel",
+          "sentAt": "Date",
+          "success": "boolean",
+          "error?": "string",
+          "response?": "string"
+        }
+      },
+      "OptimizationABTest": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "recommendationId": "string",
+          "control": "{ model: string; provider: AIProvider; parameters?: Record<string, unknown>; }",
+          "treatment": "{ model: string; provider: AIProvider; parameters?: Record<string, unknown>; }",
+          "trafficSplit": "number",
+          "metrics": "string[]",
+          "status": "\"paused\" | \"draft\" | \"running\" | \"completed\"",
+          "startDate?": "Date",
+          "endDate?": "Date",
+          "results?": "OptimizationABTestResults"
+        }
+      },
+      "OptimizationABTestResults": {
+        "kind": "interface",
+        "members": {
+          "sampleSizes": "{ control: number; treatment: number; }",
+          "cost": "{ control: number; treatment: number; savings: number; savingsPercent: number; pValue?: number; isSignificant: boolean; }",
+          "quality?": "{ metric: string; control: number; treatment: number; pValue?: number; isSignificant: boolean; }[]",
+          "latency?": "{ controlAvgMs: number; treatmentAvgMs: number; pValue?: number; isSignificant: boolean; }",
+          "recommendation": "\"adopt\" | \"reject\" | \"extend-test\" | \"inconclusive\""
+        }
+      },
+      "OptimizationAction": {
+        "kind": "interface",
+        "members": {
+          "type": "OptimizationActionType",
+          "targetModel?": "string",
+          "targetProvider?": "AIProvider",
+          "parameters?": "Record<string, unknown>",
+          "expectedCost": "number",
+          "expectedSavingsPercent": "number"
+        }
+      },
+      "OptimizationActionType": {
+        "kind": "type",
+        "signature": "\"custom\" | \"switch-model\" | \"switch-provider\" | \"enable-caching\" | \"implement-batching\" | \"optimize-prompts\" | \"reduce-output-tokens\" | \"implement-rate-limiting\" | \"remove-redundant-calls\" | \"consolidate-requests\" | \"adjust-parameters\""
+      },
+      "OptimizationAnalysisResult": {
+        "kind": "interface",
+        "members": {
+          "analyzedAt": "Date",
+          "period": "{ start: Date; end: Date; }",
+          "totalCurrentCost": "number",
+          "totalPotentialSavings": "number",
+          "savingsPercentage": "number",
+          "recommendations": "OptimizationRecommendation[]",
+          "byCategory": "{ category: OptimizationCategory; count: number; totalSavings: number; }[]",
+          "topOpportunities": "OptimizationRecommendation[]",
+          "quickWins": "OptimizationRecommendation[]"
+        }
+      },
+      "OptimizationAnalyzerConfig": {
+        "kind": "interface",
+        "members": {
+          "minSavingsThreshold?": "number",
+          "analysisPeriod?": "number",
+          "categories?": "OptimizationCategory[]",
+          "minConfidence?": "number",
+          "includeLowImpact?": "boolean",
+          "modelQualityMappings?": "Record<string, number>"
+        }
+      },
+      "OptimizationCategory": {
+        "kind": "type",
+        "signature": "\"caching\" | \"model-selection\" | \"prompt-optimization\" | \"batching\" | \"rate-limiting\" | \"usage-pattern\" | \"provider-switch\" | \"feature-optimization\""
+      },
+      "OptimizationCurrentState": {
+        "kind": "interface",
+        "members": {
+          "currentCost": "number",
+          "currentUsage": "{ requests: number; tokens: number; avgTokensPerRequest: number; }",
+          "period": "{ start: Date; end: Date; }",
+          "context?": "Record<string, unknown>"
+        }
+      },
+      "OptimizationRecommendation": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "title": "string",
+          "description": "string",
+          "category": "OptimizationCategory",
+          "impact": "ImpactLevel",
+          "effort": "EffortLevel",
+          "estimatedSavings": "number",
+          "confidence": "number",
+          "priorityScore": "number",
+          "affectedDimension?": "AttributionDimension",
+          "affectedValue?": "string",
+          "currentState": "OptimizationCurrentState",
+          "recommendedAction": "OptimizationAction",
+          "implementationSteps?": "string[]",
+          "risks?": "string[]",
+          "status": "OptimizationStatus",
+          "createdAt": "Date",
+          "updatedAt": "Date",
+          "implementedAt?": "Date",
+          "verifiedSavings?": "number"
+        }
+      },
+      "OptimizationStatus": {
+        "kind": "type",
+        "signature": "\"identified\" | \"in_progress\" | \"implemented\" | \"dismissed\" | \"verified\""
+      },
+      "OptimizationTracking": {
+        "kind": "interface",
+        "members": {
+          "recommendationId": "string",
+          "statusHistory": "{ status: OptimizationStatus; timestamp: Date; by?: string; notes?: string; }[]",
+          "costBefore?": "number",
+          "costAfter?": "number",
+          "actualSavings?": "number",
+          "verificationPeriod?": "{ start: Date; end: Date; }"
+        }
+      },
+      "PagerDutyNotificationConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"pagerduty\"",
+          "integrationKey": "string",
+          "serviceId?": "string",
+          "escalationPolicy?": "string"
+        }
+      },
+      "PostgresConnectionConfig": {
+        "kind": "interface",
+        "members": {
+          "host": "string",
+          "port?": "number",
+          "database": "string",
+          "user": "string",
+          "password": "string"
+        }
+      },
+      "PostgresSSLConfig": {
+        "kind": "interface",
+        "members": {
+          "rejectUnauthorized?": "boolean",
+          "ca?": "string",
+          "cert?": "string",
+          "key?": "string"
+        }
+      },
+      "PostgresStorageConfig": {
+        "kind": "interface",
+        "members": {
+          "connection": "string | PostgresConnectionConfig",
+          "schema?": "string",
+          "poolSize?": "number",
+          "connectionTimeout?": "number",
+          "idleTimeout?": "number",
+          "ssl?": "boolean | PostgresSSLConfig"
+        }
+      },
+      "PricingComparison": {
+        "kind": "interface",
+        "members": {
+          "modelA": "string",
+          "modelB": "string",
+          "inputPriceDiff": "number",
+          "outputPriceDiff": "number",
+          "percentageDiff": "number",
+          "cheaperModel": "string",
+          "estimatedSavings?": "number"
+        }
+      },
+      "PricingRegistryConfig": {
+        "kind": "interface",
+        "members": {
+          "autoUpdate?": "boolean",
+          "updateInterval?": "number",
+          "remotePricingUrl?": "string",
+          "customPricing?": "ModelPricing[]",
+          "defaultCurrency?": "string"
+        }
+      },
+      "PricingTier": {
+        "kind": "interface",
+        "members": {
+          "minTokens": "number",
+          "maxTokens?": "number",
+          "inputPrice": "number",
+          "outputPrice": "number"
+        }
+      },
+      "PromptOptimizationRecommendation": {
+        "kind": "interface",
+        "members": {
+          "category": "\"prompt-optimization\"",
+          "currentAvgInputTokens": "number",
+          "targetAvgInputTokens": "number",
+          "techniques": "PromptOptimizationTechnique[]",
+          "id": "string",
+          "title": "string",
+          "description": "string",
+          "impact": "ImpactLevel",
+          "effort": "EffortLevel",
+          "estimatedSavings": "number",
+          "confidence": "number",
+          "priorityScore": "number",
+          "affectedDimension?": "AttributionDimension",
+          "affectedValue?": "string",
+          "currentState": "OptimizationCurrentState",
+          "recommendedAction": "OptimizationAction",
+          "implementationSteps?": "string[]",
+          "risks?": "string[]",
+          "status": "OptimizationStatus",
+          "createdAt": "Date",
+          "updatedAt": "Date",
+          "implementedAt?": "Date",
+          "verifiedSavings?": "number"
+        }
+      },
+      "PromptOptimizationTechnique": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "potentialReduction": "number",
+          "before?": "string",
+          "after?": "string"
+        }
+      },
+      "ProviderPricingSummary": {
+        "kind": "interface",
+        "members": {
+          "provider": "AIProvider",
+          "modelCount": "number",
+          "minInputPrice": "number",
+          "maxInputPrice": "number",
+          "minOutputPrice": "number",
+          "maxOutputPrice": "number",
+          "models": "string[]"
+        }
+      },
+      "ScopedCostTracker": {
+        "kind": "class",
+        "members": {
+          "track": "(options: Omit<TrackOptions, \"attribution\"> & { attribution?: Partial<CostAttribution>; }) => Promise<CostRecord>",
+          "trackAnthropicResponse": "(response: Parameters<CostTracker[\"trackAnthropicResponse\"]>[0], options?: Omit<NonNullable<Parameters<CostTracker[\"trackAnthropicResponse\"]>[1]>, \"attribution\"> & { attribution?: Partial<CostAttribution>; }) => Promise<CostRecord>",
+          "trackOpenAIResponse": "(response: Parameters<CostTracker[\"trackOpenAIResponse\"]>[0], options?: Omit<NonNullable<Parameters<CostTracker[\"trackOpenAIResponse\"]>[1]>, \"attribution\"> & { attribution?: Partial<CostAttribution>; }) => Promise<CostRecord>",
+          "scoped": "(attribution: Partial<CostAttribution>) => ScopedCostTracker"
+        },
+        "constructors": [
+          "(parent: CostTracker, attribution: Partial<CostAttribution>) => ScopedCostTracker"
+        ],
+        "statics": {}
+      },
+      "SeasonalityInfo": {
+        "kind": "interface",
+        "members": {
+          "period": "number",
+          "unit": "TimeGranularity",
+          "strength": "number",
+          "pattern?": "string"
+        }
+      },
+      "SlackNotificationConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"slack\"",
+          "webhookUrl": "string",
+          "channel?": "string",
+          "username?": "string",
+          "iconEmoji?": "string",
+          "mentionUsers?": "string[]"
+        }
+      },
+      "SQLiteStorageConfig": {
+        "kind": "interface",
+        "members": {
+          "path": "string",
+          "walMode?": "boolean",
+          "busyTimeout?": "number",
+          "foreignKeys?": "boolean",
+          "synchronous?": "\"off\" | \"normal\" | \"full\" | \"extra\"",
+          "cacheSize?": "number",
+          "autoVacuum?": "\"full\" | \"none\" | \"incremental\""
+        }
+      },
+      "StorageFactoryOptions": {
+        "kind": "type",
+        "signature": "{ type: \"sqlite\"; config: SQLiteStorageConfig; } | { type: \"postgres\"; config: PostgresStorageConfig; } | { type: \"buffer\"; config?: BufferStorageConfig; } | { type: \"custom\"; adapter: CostStorageAdapter; }"
+      },
+      "StorageMigration": {
+        "kind": "interface",
+        "members": {
+          "version": "number",
+          "name": "string",
+          "up": "(adapter: CostStorageAdapter) => Promise<void>",
+          "down": "(adapter: CostStorageAdapter) => Promise<void>"
+        }
+      },
+      "StorageStats": {
+        "kind": "interface",
+        "members": {
+          "costRecordCount": "number",
+          "budgetCount": "number",
+          "alertRuleCount": "number",
+          "alertCount": "number",
+          "storageSizeBytes?": "number",
+          "oldestRecord?": "Date",
+          "newestRecord?": "Date",
+          "indexes?": "IndexInfo[]"
+        }
+      },
+      "TeamsNotificationConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"teams\"",
+          "webhookUrl": "string"
+        }
+      },
+      "TimeGranularity": {
+        "kind": "type",
+        "signature": "\"minute\" | \"hour\" | \"day\" | \"week\" | \"month\""
+      },
+      "TimeRangePreset": {
+        "kind": "type",
+        "signature": "\"custom\" | \"today\" | \"yesterday\" | \"last7days\" | \"last30days\" | \"thisMonth\" | \"lastMonth\" | \"thisQuarter\" | \"lastQuarter\" | \"thisYear\" | \"lastYear\""
+      },
+      "TokenCounter": {
+        "kind": "class",
+        "members": {
+          "countTokens": "(request: TokenCountRequest) => Promise<TokenCountResult>",
+          "estimateCost": "(request: CostEstimateRequest) => Promise<CostEstimateResult>",
+          "countTokensBatch": "(texts: string[], options?: { model?: string; provider?: AIProvider; }) => Promise<TokenCountResult[]>",
+          "countMessagesTokens": "(messages: Array<{ role: string; content: string; }>, options?: { model?: string; provider?: AIProvider; }) => Promise<{ totalTokens: number; perMessage: Array<{ role: string; tokens: number; }>; overhead: number; }>",
+          "clearCache": "() => void",
+          "getCacheStats": "() => { size: number; maxSize: number; hitRate: number; }"
+        },
+        "constructors": [
+          "(pricingRegistry: ModelPricingRegistry, options?: { maxCacheSize?: number; }) => TokenCounter"
+        ],
+        "statics": {}
+      },
+      "TokenCountRequest": {
+        "kind": "interface",
+        "members": {
+          "text": "string",
+          "model?": "string",
+          "provider?": "AIProvider"
+        }
+      },
+      "TokenCountResult": {
+        "kind": "interface",
+        "members": {
+          "tokens": "number",
+          "model": "string",
+          "estimatedInputCost?": "number",
+          "characters": "number",
+          "words": "number"
+        }
+      },
+      "TokenUsage": {
+        "kind": "interface",
+        "members": {
+          "inputTokens": "number",
+          "outputTokens": "number",
+          "totalTokens": "number",
+          "cacheReadTokens?": "number",
+          "cacheWriteTokens?": "number"
+        }
+      },
+      "TrackOptions": {
+        "kind": "interface",
+        "members": {
+          "provider": "AIProvider",
+          "model": "string",
+          "tokens": "TokenUsage",
+          "latencyMs?": "number",
+          "success?": "boolean",
+          "error?": "string",
+          "attribution?": "CostAttribution",
+          "metadata?": "Record<string, unknown>",
+          "timestamp?": "Date"
+        }
+      },
+      "UpdateBudgetRequest": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "description?": "string",
+          "limit?": "number",
+          "warningThresholds?": "number[]",
+          "actions?": "BudgetThresholdAction[]",
+          "enabled?": "boolean",
+          "filters?": "BudgetFilter"
+        }
+      },
+      "WebhookNotificationConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"webhook\"",
+          "url": "string",
+          "method?": "\"POST\" | \"PUT\"",
+          "headers?": "Record<string, string>",
+          "includePayload?": "boolean"
+        }
+      }
+    }
+  }
+}

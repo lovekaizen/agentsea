@@ -1,0 +1,1893 @@
+{
+  "package": "@lov3kaizen/agentsea-memory",
+  "entries": {
+    ".": {
+      "AccessControl": {
+        "kind": "class",
+        "members": {
+          "addRule": "(rule: PermissionRule) => boolean",
+          "removeRule": "(ruleId: string) => boolean",
+          "getRule": "(ruleId: string) => PermissionRule | undefined",
+          "getAgentRules": "(agentId: string) => PermissionRule[]",
+          "checkAccess": "(request: AccessRequest) => AccessResult",
+          "grantPermission": "(granterId: string, agentId: string, resource: string, permission: Permission, options?: { conditions?: PermissionCondition[]; expiresAt?: number; }) => PermissionRule",
+          "revokePermission": "(agentId: string, resource: string) => number",
+          "hasPermission": "(agentId: string, resource: string, action: \"read\" | \"write\" | \"delete\" | \"admin\") => boolean",
+          "getAccessLog": "(options?: { agentId?: string; resource?: string; startTime?: number; endTime?: number; limit?: number; }) => AccessLogEntry[]",
+          "clearAccessLog": "() => void",
+          "getStats": "() => { totalRules: number; agentCount: number; accessGranted: number; accessDenied: number; }",
+          "exportRules": "() => PermissionRule[]",
+          "importRules": "(rules: PermissionRule[]) => number",
+          "eventNames": "() => (keyof AccessControlEvents)[]",
+          "listeners": "<T extends keyof AccessControlEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<AccessControlEvents>[Extract<T, keyof AccessControlEvents>]) => void)[]",
+          "listenerCount": "(event: keyof AccessControlEvents) => number",
+          "emit": "<T extends keyof AccessControlEvents>(event: T, ...args: EventEmitter.ArgumentMap<AccessControlEvents>[Extract<T, keyof AccessControlEvents>]) => boolean",
+          "on": "<T extends keyof AccessControlEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AccessControlEvents>[Extract<T, keyof AccessControlEvents>]) => void, context?: any) => AccessControl",
+          "addListener": "<T extends keyof AccessControlEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AccessControlEvents>[Extract<T, keyof AccessControlEvents>]) => void, context?: any) => AccessControl",
+          "once": "<T extends keyof AccessControlEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AccessControlEvents>[Extract<T, keyof AccessControlEvents>]) => void, context?: any) => AccessControl",
+          "removeListener": "<T extends keyof AccessControlEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<AccessControlEvents>[Extract<T, keyof AccessControlEvents>]) => void, context?: any, once?: boolean) => AccessControl",
+          "off": "<T extends keyof AccessControlEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<AccessControlEvents>[Extract<T, keyof AccessControlEvents>]) => void, context?: any, once?: boolean) => AccessControl",
+          "removeAllListeners": "(event?: keyof AccessControlEvents) => AccessControl"
+        },
+        "constructors": ["(config?: AccessControlConfig) => AccessControl"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "AccessControlConfig": {
+        "kind": "interface",
+        "members": {
+          "roles?": "Record<string, AccessPermission[]>",
+          "defaultRole?": "string",
+          "adminUsers?": "string[]",
+          "defaultPermission?": "AccessPermission",
+          "enableAuditLog?": "boolean",
+          "strictMode?": "boolean",
+          "maxRulesPerAgent?": "number"
+        }
+      },
+      "AccessControlEvents": {
+        "kind": "interface",
+        "members": {
+          "accessGranted": "(request: AccessRequest) => void",
+          "accessDenied": "(request: AccessRequest, reason: string) => void",
+          "ruleAdded": "(rule: PermissionRule) => void",
+          "ruleRemoved": "(ruleId: string) => void"
+        }
+      },
+      "AccessLogEntry": {
+        "kind": "interface",
+        "members": {
+          "timestamp": "number",
+          "agentId": "string",
+          "resource": "string",
+          "action": "string",
+          "allowed": "boolean",
+          "reason?": "string"
+        }
+      },
+      "AccessRequest": {
+        "kind": "interface",
+        "members": {
+          "agentId": "string",
+          "resource": "string",
+          "action": "\"read\" | \"write\" | \"admin\" | \"delete\"",
+          "entry?": "MemoryEntry"
+        }
+      },
+      "AccessResult": {
+        "kind": "interface",
+        "members": {
+          "allowed": "boolean",
+          "reason?": "string",
+          "matchedRule?": "PermissionRule"
+        }
+      },
+      "AgentMemory": {
+        "kind": "class",
+        "members": {
+          "remember": "(content: string, options?: { type?: MemoryEntry[\"type\"]; importance?: number; tags?: string[]; metadata?: Record<string, unknown>; }) => Promise<string>",
+          "recall": "(query: string, options?: { limit?: number; minScore?: number; types?: string[]; includeContext?: boolean; }) => Promise<MemoryEntry[]>",
+          "learnFact": "(content: string, options?: { confidence?: number; source?: string; }) => Promise<string>",
+          "recordEvent": "(content: string, options?: { importance?: number; participants?: string[]; location?: string; }) => Promise<string>",
+          "addConversationTurn": "(turn: ConversationTurn) => Promise<void>",
+          "getRecentConversation": "(turns?: number) => ConversationTurn[]",
+          "formatConversationForContext": "(turns?: number) => string",
+          "getWorkingContext": "() => MemoryEntry[]",
+          "clearWorkingMemory": "() => void",
+          "clearConversation": "() => void",
+          "forget": "(id: string) => Promise<boolean>",
+          "update": "(id: string, updates: { content?: string; importance?: number; metadata?: Record<string, unknown>; }) => Promise<boolean>",
+          "searchSimilar": "(text: string, options?: { topK?: number; minScore?: number; }) => Promise<ScoredMemory[]>",
+          "get": "(id: string) => Promise<MemoryEntry | null>",
+          "getStats": "() => Promise<{ totalMemories: number; workingMemorySize: number; conversationLength: number; currentEpisode: { eventCount: number; } | null; factCount: number; }>",
+          "consolidate": "() => Promise<number>",
+          "getRelatedConcepts": "(conceptId: string, depth?: number) => Promise<{ concept: Concept; path: Relationship[]; distance: number; }[]>",
+          "export": "() => Promise<{ agentId: string; namespace: string; conversationHistory: ConversationTurn[]; workingContext: MemoryEntry[]; stats: Awaited<ReturnType<AgentMemory[\"getStats\"]>>; exportedAt: number; }>",
+          "components": "{ manager: MemoryManager; working: WorkingMemory; episodic: EpisodicMemory; semantic: SemanticMemory; }",
+          "eventNames": "() => (keyof AgentMemoryEvents)[]",
+          "listeners": "<T extends keyof AgentMemoryEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<AgentMemoryEvents>[Extract<T, keyof AgentMemoryEvents>]) => void)[]",
+          "listenerCount": "(event: keyof AgentMemoryEvents) => number",
+          "emit": "<T extends keyof AgentMemoryEvents>(event: T, ...args: EventEmitter.ArgumentMap<AgentMemoryEvents>[Extract<T, keyof AgentMemoryEvents>]) => boolean",
+          "on": "<T extends keyof AgentMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AgentMemoryEvents>[Extract<T, keyof AgentMemoryEvents>]) => void, context?: any) => AgentMemory",
+          "addListener": "<T extends keyof AgentMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AgentMemoryEvents>[Extract<T, keyof AgentMemoryEvents>]) => void, context?: any) => AgentMemory",
+          "once": "<T extends keyof AgentMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AgentMemoryEvents>[Extract<T, keyof AgentMemoryEvents>]) => void, context?: any) => AgentMemory",
+          "removeListener": "<T extends keyof AgentMemoryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<AgentMemoryEvents>[Extract<T, keyof AgentMemoryEvents>]) => void, context?: any, once?: boolean) => AgentMemory",
+          "off": "<T extends keyof AgentMemoryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<AgentMemoryEvents>[Extract<T, keyof AgentMemoryEvents>]) => void, context?: any, once?: boolean) => AgentMemory",
+          "removeAllListeners": "(event?: keyof AgentMemoryEvents) => AgentMemory"
+        },
+        "constructors": ["(config: AgentMemoryConfig) => AgentMemory"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "AgentMemoryConfig": {
+        "kind": "interface",
+        "members": {
+          "agentId": "string",
+          "namespace?": "string",
+          "store": "MemoryStoreInterface",
+          "embedFn?": "(text: string) => Promise<number[]>",
+          "workingMemorySize?": "number",
+          "autoConsolidate?": "boolean"
+        }
+      },
+      "AgentMemoryEvents": {
+        "kind": "interface",
+        "members": {
+          "memoryAdded": "(entry: MemoryEntry) => void",
+          "memoryRetrieved": "(entries: MemoryEntry[], query: string) => void",
+          "conversationUpdated": "(turn: ConversationTurn) => void",
+          "contextUpdated": "(context: MemoryEntry[]) => void"
+        }
+      },
+      "AttentionScore": {
+        "kind": "interface",
+        "members": {
+          "entry": "MemoryEntry",
+          "relevance": "number",
+          "recency": "number",
+          "importance": "number",
+          "total": "number"
+        }
+      },
+      "BatchCompressionResult": {
+        "kind": "interface",
+        "members": {
+          "entries": "MemoryEntry[]",
+          "totalOriginalSize": "number",
+          "totalCompressedSize": "number",
+          "avgRatio": "number",
+          "removedCount": "number"
+        }
+      },
+      "Breakpoint": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "condition": "(entry: MemoryEntry, operation: string) => boolean",
+          "enabled": "boolean",
+          "hitCount": "number"
+        }
+      },
+      "BuiltInStage": {
+        "kind": "type",
+        "signature": "\"filter\" | \"boost\" | \"rerank\" | \"dedupe\" | \"diversify\" | \"truncate\" | \"enrich\""
+      },
+      "CompressionResult": {
+        "kind": "interface",
+        "members": {
+          "compressed": "MemoryEntry",
+          "originalSize": "number",
+          "compressedSize": "number",
+          "ratio": "number",
+          "preservedFields": "string[]"
+        }
+      },
+      "Compressor": {
+        "kind": "class",
+        "members": {
+          "compress": "(entry: MemoryEntry) => CompressionResult",
+          "compressBatch": "(entries: MemoryEntry[]) => BatchCompressionResult",
+          "compressToSize": "(entries: MemoryEntry[], targetSize: number) => BatchCompressionResult",
+          "deduplicateAndCompress": "(entries: MemoryEntry[]) => BatchCompressionResult",
+          "configure": "(config: Partial<CompressorConfig>) => void"
+        },
+        "constructors": ["(config?: CompressorConfig) => Compressor"],
+        "statics": {}
+      },
+      "CompressorConfig": {
+        "kind": "interface",
+        "members": {
+          "targetRatio?": "number",
+          "preserveImportant?": "boolean",
+          "strategy?": "CompressionStrategy",
+          "minImportance?": "number",
+          "minContentLength?": "number",
+          "removeEmbeddings?": "boolean",
+          "truncateMetadata?": "boolean"
+        }
+      },
+      "Concept": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description?": "string",
+          "category?": "string",
+          "attributes": "Record<string, unknown>",
+          "embedding?": "number[]",
+          "createdAt": "number",
+          "updatedAt": "number"
+        }
+      },
+      "ConsolidatedMemory": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "summary": "string",
+          "sourceIds": "string[]",
+          "sourceCount": "number",
+          "avgImportance": "number",
+          "timeRange": "{ start: number; end: number; }",
+          "metadata": "Record<string, unknown>",
+          "embedding?": "number[]",
+          "createdAt": "number"
+        }
+      },
+      "ConsolidationGroup": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "entries": "MemoryEntry[]",
+          "similarity": "number",
+          "groupKey": "string"
+        }
+      },
+      "ConsolidationResult": {
+        "kind": "interface",
+        "members": {
+          "consolidated": "MemoryEntry",
+          "sourceIds": "string[]",
+          "groupKey": "string",
+          "avgImportance": "number",
+          "timeSpan": "{ start: number; end: number; }"
+        }
+      },
+      "Consolidator": {
+        "kind": "class",
+        "members": {
+          "setEmbeddingFunction": "(fn: (text: string) => Promise<number[]>) => void",
+          "setSummarizerFunction": "(fn: (entries: MemoryEntry[], options?: { maxLength?: number; }) => Promise<string>) => void",
+          "consolidate": "(entries: MemoryEntry[], store?: MemoryStoreInterface) => Promise<ConsolidationResult[]>",
+          "groupSimilar": "(entries: MemoryEntry[]) => Promise<ConsolidationGroup[]>",
+          "configure": "(config: Partial<ConsolidatorConfig>) => void"
+        },
+        "constructors": ["(config?: ConsolidatorConfig) => Consolidator"],
+        "statics": {}
+      },
+      "ConsolidatorConfig": {
+        "kind": "interface",
+        "members": {
+          "similarityThreshold?": "number",
+          "mergeStrategy?": "MergeStrategy",
+          "extractRelations?": "boolean",
+          "maxBatchSize?": "number",
+          "minGroupSize?": "number",
+          "maxGroupSize?": "number",
+          "groupingStrategy?": "\"semantic\" | \"temporal\" | \"type\"",
+          "preserveOriginals?": "boolean"
+        }
+      },
+      "ConversationTurn": {
+        "kind": "interface",
+        "members": {
+          "role": "\"user\" | \"assistant\" | \"system\"",
+          "content": "string",
+          "timestamp?": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "createAccessControl": {
+        "kind": "function",
+        "signature": "(config?: AccessControlConfig) => AccessControl"
+      },
+      "createAgentMemory": {
+        "kind": "function",
+        "signature": "(config: AgentMemoryConfig) => AgentMemory"
+      },
+      "createCompressor": {
+        "kind": "function",
+        "signature": "(config?: CompressorConfig) => Compressor"
+      },
+      "createConsolidator": {
+        "kind": "function",
+        "signature": "(config?: ConsolidatorConfig) => Consolidator"
+      },
+      "createDebugger": {
+        "kind": "function",
+        "signature": "(store: MemoryStoreInterface) => Debugger"
+      },
+      "createEpisodicMemory": {
+        "kind": "function",
+        "signature": "(store: MemoryStoreInterface, config?: EpisodicMemoryConfig) => EpisodicMemory"
+      },
+      "createExporter": {
+        "kind": "function",
+        "signature": "(store: MemoryStoreInterface) => Exporter"
+      },
+      "createExtractor": {
+        "kind": "function",
+        "signature": "(config?: ExtractorConfig) => Extractor"
+      },
+      "createForgetter": {
+        "kind": "function",
+        "signature": "(config?: ForgetterConfig) => Forgetter"
+      },
+      "createHierarchicalMemory": {
+        "kind": "function",
+        "signature": "(stores: { working: MemoryStoreInterface; episodic: MemoryStoreInterface; semantic: MemoryStoreInterface; longterm: MemoryStoreInterface; }, config?: HierarchicalMemoryConfig) => HierarchicalMemory"
+      },
+      "createHybridRetrieval": {
+        "kind": "function",
+        "signature": "(store: MemoryStoreInterface, embedFn: EmbeddingFunction, config?: HybridRetrievalConfig) => HybridRetrieval"
+      },
+      "createInMemoryStore": {
+        "kind": "function",
+        "signature": "(config?: InMemoryStoreConfig) => InMemoryStore"
+      },
+      "createInspector": {
+        "kind": "function",
+        "signature": "(store: MemoryStoreInterface, config?: InspectorConfig) => Inspector"
+      },
+      "createLongTermMemory": {
+        "kind": "function",
+        "signature": "(store: MemoryStoreInterface, config?: LongTermMemoryConfig) => LongTermMemory"
+      },
+      "createMemoryManager": {
+        "kind": "function",
+        "signature": "(config: MemoryManagerConfig) => MemoryManager"
+      },
+      "createNamespaceManager": {
+        "kind": "function",
+        "signature": "(store: MemoryStoreInterface, config?: NamespaceConfig) => NamespaceManager"
+      },
+      "createPipelineBuilder": {
+        "kind": "function",
+        "signature": "() => PipelineBuilder"
+      },
+      "createPostgresStore": {
+        "kind": "function",
+        "signature": "(config: PostgresStoreConfig) => Promise<PostgresStore>"
+      },
+      "createRedisStore": {
+        "kind": "function",
+        "signature": "(config: RedisStoreConfig) => Promise<RedisStore>"
+      },
+      "createRetrievalPipeline": {
+        "kind": "function",
+        "signature": "(config?: PipelineConfig) => RetrievalPipeline"
+      },
+      "createSemanticMemory": {
+        "kind": "function",
+        "signature": "(store: MemoryStoreInterface, config?: SemanticMemoryConfig) => SemanticMemory"
+      },
+      "createSemanticRetrieval": {
+        "kind": "function",
+        "signature": "(store: MemoryStoreInterface, embedFn: EmbeddingFunction, config?: SemanticRetrievalConfig) => SemanticRetrieval"
+      },
+      "createSharedMemory": {
+        "kind": "function",
+        "signature": "(store: MemoryStoreInterface, config?: SharedMemoryConfig) => SharedMemory"
+      },
+      "createSQLiteStore": {
+        "kind": "function",
+        "signature": "(config: SQLiteStoreConfig) => Promise<SQLiteStore>"
+      },
+      "createSummarizer": {
+        "kind": "function",
+        "signature": "(config?: SummarizerConfig) => Summarizer"
+      },
+      "createTemporalRetrieval": {
+        "kind": "function",
+        "signature": "(store: MemoryStoreInterface, config?: TemporalRetrievalConfig) => TemporalRetrieval"
+      },
+      "createTimeline": {
+        "kind": "function",
+        "signature": "(store: MemoryStoreInterface, config?: TimelineConfig) => Timeline"
+      },
+      "createWorkingMemory": {
+        "kind": "function",
+        "signature": "(store: MemoryStoreInterface, config?: WorkingMemoryConfig) => WorkingMemory"
+      },
+      "Debugger": {
+        "kind": "class",
+        "members": {
+          "enable": "() => void",
+          "disable": "() => void",
+          "isEnabled": "() => boolean",
+          "trace": "(operation: string, input: unknown, output: unknown, durationMs: number, metadata?: Record<string, unknown>) => void",
+          "wrapWithTrace": "<T extends (...args: unknown[]) => Promise<unknown>>(operation: string, fn: T) => T",
+          "addBreakpoint": "(condition: (entry: MemoryEntry, operation: string) => boolean, id?: string) => string",
+          "removeBreakpoint": "(id: string) => boolean",
+          "toggleBreakpoint": "(id: string, enabled: boolean) => boolean",
+          "checkBreakpoints": "(entry: MemoryEntry, operation: string) => void",
+          "debugRetrieval": "(query: string, embedFn: (text: string) => Promise<number[]>, options?: RetrievalDebugOptions) => Promise<RetrievalDebugInfo>",
+          "getTraces": "(options?: { operation?: string; limit?: number; startTime?: number; endTime?: number; }) => DebugTrace[]",
+          "getOperationStats": "() => Map<string, { count: number; avgDuration: number; maxDuration: number; minDuration: number; }>",
+          "getBreakpoints": "() => Breakpoint[]",
+          "clearTraces": "() => void",
+          "clearBreakpoints": "() => void",
+          "createSnapshot": "() => { traces: DebugTrace[]; breakpoints: Array<{ id: string; enabled: boolean; hitCount: number; }>; stats: Map<string, { count: number; avgDuration: number; maxDuration: number; minDuration: number; }>; timestamp: number; }",
+          "eventNames": "() => (keyof DebuggerEvents)[]",
+          "listeners": "<T extends keyof DebuggerEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<DebuggerEvents>[Extract<T, keyof DebuggerEvents>]) => void)[]",
+          "listenerCount": "(event: keyof DebuggerEvents) => number",
+          "emit": "<T extends keyof DebuggerEvents>(event: T, ...args: EventEmitter.ArgumentMap<DebuggerEvents>[Extract<T, keyof DebuggerEvents>]) => boolean",
+          "on": "<T extends keyof DebuggerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<DebuggerEvents>[Extract<T, keyof DebuggerEvents>]) => void, context?: any) => Debugger",
+          "addListener": "<T extends keyof DebuggerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<DebuggerEvents>[Extract<T, keyof DebuggerEvents>]) => void, context?: any) => Debugger",
+          "once": "<T extends keyof DebuggerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<DebuggerEvents>[Extract<T, keyof DebuggerEvents>]) => void, context?: any) => Debugger",
+          "removeListener": "<T extends keyof DebuggerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<DebuggerEvents>[Extract<T, keyof DebuggerEvents>]) => void, context?: any, once?: boolean) => Debugger",
+          "off": "<T extends keyof DebuggerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<DebuggerEvents>[Extract<T, keyof DebuggerEvents>]) => void, context?: any, once?: boolean) => Debugger",
+          "removeAllListeners": "(event?: keyof DebuggerEvents) => Debugger"
+        },
+        "constructors": ["(store: MemoryStoreInterface) => Debugger"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "DebuggerEvents": {
+        "kind": "interface",
+        "members": {
+          "trace": "(trace: DebugTrace) => void",
+          "breakpointHit": "(breakpoint: Breakpoint, entry: MemoryEntry, operation: string) => void",
+          "warning": "(message: string, data?: unknown) => void"
+        }
+      },
+      "DebugTrace": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "operation": "string",
+          "timestamp": "number",
+          "duration": "number",
+          "input": "unknown",
+          "output": "unknown",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "EmbeddingFunction": {
+        "kind": "type",
+        "signature": "(text: string) => Promise<number[]>"
+      },
+      "EmbeddingProviderInterface": {
+        "kind": "interface",
+        "members": {
+          "embed": "(text: string) => Promise<number[]>",
+          "embedBatch": "(texts: string[]) => Promise<number[][]>",
+          "dimensions": "number"
+        }
+      },
+      "Episode": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "title?": "string",
+          "startTime": "number",
+          "endTime?": "number",
+          "events": "MemoryEntry[]",
+          "summary?": "string",
+          "participants?": "string[]",
+          "location?": "string",
+          "emotionalContext?": "string",
+          "metadata": "Record<string, unknown>"
+        }
+      },
+      "EpisodicMemory": {
+        "kind": "class",
+        "members": {
+          "recordEvent": "(entry: MemoryEntry) => Promise<Episode>",
+          "startEpisode": "(metadata?: Record<string, unknown>) => Episode",
+          "endCurrentEpisode": "() => Promise<Episode | null>",
+          "recall": "(options: { startTime?: number; endTime?: number; limit?: number; conversationId?: string; userId?: string; }) => Promise<MemoryEntry[]>",
+          "searchEpisodes": "(query: string, limit?: number) => Promise<Episode[]>",
+          "getEpisode": "(id: string) => Episode | undefined",
+          "getCurrentEpisode": "() => Episode | null",
+          "getEpisodesByTimeRange": "(startTime: number, endTime: number) => Episode[]",
+          "getRecentEpisodes": "(limit?: number) => Episode[]",
+          "findSimilarEpisodes": "(episode: Episode, embedFn: (text: string) => Promise<number[]>, limit?: number) => Promise<Array<{ episode: Episode; similarity: number; }>>",
+          "mergeEpisodes": "(episodeIds: string[], newTitle?: string) => Episode | null",
+          "getStats": "() => { totalEpisodes: number; currentEpisodeSize: number; totalEvents: number; avgEventsPerEpisode: number; }",
+          "eventNames": "() => (keyof EpisodicMemoryEvents)[]",
+          "listeners": "<T extends keyof EpisodicMemoryEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<EpisodicMemoryEvents>[Extract<T, keyof EpisodicMemoryEvents>]) => void)[]",
+          "listenerCount": "(event: keyof EpisodicMemoryEvents) => number",
+          "emit": "<T extends keyof EpisodicMemoryEvents>(event: T, ...args: EventEmitter.ArgumentMap<EpisodicMemoryEvents>[Extract<T, keyof EpisodicMemoryEvents>]) => boolean",
+          "on": "<T extends keyof EpisodicMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<EpisodicMemoryEvents>[Extract<T, keyof EpisodicMemoryEvents>]) => void, context?: any) => EpisodicMemory",
+          "addListener": "<T extends keyof EpisodicMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<EpisodicMemoryEvents>[Extract<T, keyof EpisodicMemoryEvents>]) => void, context?: any) => EpisodicMemory",
+          "once": "<T extends keyof EpisodicMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<EpisodicMemoryEvents>[Extract<T, keyof EpisodicMemoryEvents>]) => void, context?: any) => EpisodicMemory",
+          "removeListener": "<T extends keyof EpisodicMemoryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<EpisodicMemoryEvents>[Extract<T, keyof EpisodicMemoryEvents>]) => void, context?: any, once?: boolean) => EpisodicMemory",
+          "off": "<T extends keyof EpisodicMemoryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<EpisodicMemoryEvents>[Extract<T, keyof EpisodicMemoryEvents>]) => void, context?: any, once?: boolean) => EpisodicMemory",
+          "removeAllListeners": "(event?: keyof EpisodicMemoryEvents) => EpisodicMemory"
+        },
+        "constructors": [
+          "(store: MemoryStoreInterface, config?: EpisodicMemoryConfig) => EpisodicMemory"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "EpisodicMemoryConfig": {
+        "kind": "interface",
+        "members": {
+          "store?": "MemoryStoreInterface",
+          "consolidateAfter?": "number",
+          "summarizeThreshold?": "number",
+          "retentionDays?": "number",
+          "episodeTimeout?": "number",
+          "maxEpisodeLength?": "number",
+          "autoSummarize?": "boolean",
+          "minEventsForEpisode?": "number",
+          "emotionTracking?": "boolean"
+        }
+      },
+      "EpisodicMemoryEvents": {
+        "kind": "interface",
+        "members": {
+          "episodeStart": "(episode: Episode) => void",
+          "episodeEnd": "(episode: Episode) => void",
+          "eventAdded": "(event: MemoryEntry, episode: Episode) => void"
+        }
+      },
+      "Exporter": {
+        "kind": "class",
+        "members": {
+          "export": "(options?: ExportOptions) => Promise<ExportResult>",
+          "import": "(data: string, format?: ExportFormat, options?: { overwrite?: boolean; namespace?: string; validateOnly?: boolean; }) => Promise<ImportResult>",
+          "createBackup": "(name?: string) => Promise<{ name: string; data: ExportResult; createdAt: number; }>",
+          "restoreBackup": "(backup: { data: ExportResult; }, options?: { clearExisting?: boolean; }) => Promise<ImportResult>",
+          "estimateExportSize": "(options?: ExportOptions) => Promise<{ entryCount: number; estimatedSizeBytes: number; withEmbeddingsBytes?: number; }>",
+          "diffExports": "(export1: ExportResult, export2: ExportResult) => { added: string[]; removed: string[]; modified: string[]; unchanged: string[]; }"
+        },
+        "constructors": ["(store: MemoryStoreInterface) => Exporter"],
+        "statics": {}
+      },
+      "ExportFormat": {
+        "kind": "type",
+        "signature": "\"json\" | \"jsonl\" | \"csv\" | \"training\""
+      },
+      "ExportOptions": {
+        "kind": "interface",
+        "members": {
+          "format?": "ExportFormat$1",
+          "includeEmbeddings?": "boolean",
+          "includeMetadata?": "boolean",
+          "filter?": "{ types?: MemoryType[]; namespaces?: string[]; timeRange?: { start?: number; end?: number; }; }",
+          "namespace?": "string",
+          "types?": "string[]",
+          "startTime?": "number",
+          "endTime?": "number",
+          "ids?": "string[]",
+          "pretty?": "boolean"
+        }
+      },
+      "ExportResult": {
+        "kind": "interface",
+        "members": {
+          "data": "string",
+          "format": "ExportFormat",
+          "entryCount": "number",
+          "exportedAt": "number",
+          "checksum": "string"
+        }
+      },
+      "ExtractedEntity": {
+        "kind": "interface",
+        "members": {
+          "text": "string",
+          "type": "\"number\" | \"person\" | \"organization\" | \"location\" | \"date\" | \"concept\" | \"other\"",
+          "confidence": "number",
+          "position": "{ start: number; end: number; }",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "ExtractedRelation": {
+        "kind": "interface",
+        "members": {
+          "subject": "string",
+          "predicate": "string",
+          "object": "string",
+          "confidence": "number",
+          "sourceText": "string"
+        }
+      },
+      "ExtractionFunction": {
+        "kind": "type",
+        "signature": "(content: string, options?: { extractRelations?: boolean; extractSentiment?: boolean; }) => Promise<ExtractionResult>"
+      },
+      "ExtractionResult": {
+        "kind": "interface",
+        "members": {
+          "entities": "ExtractedEntity[]",
+          "relations": "ExtractedRelation[]",
+          "keywords": "string[]",
+          "sentiment?": "{ score: number; label: \"positive\" | \"negative\" | \"neutral\"; }",
+          "topics?": "string[]"
+        }
+      },
+      "Extractor": {
+        "kind": "class",
+        "members": {
+          "setExtractionFunction": "(fn: ExtractionFunction) => void",
+          "extract": "(entry: MemoryEntry) => Promise<ExtractionResult>",
+          "extractBatch": "(entries: MemoryEntry[]) => Promise<Map<string, ExtractionResult>>",
+          "extractAggregate": "(entries: MemoryEntry[]) => Promise<{ allEntities: Map<string, { entity: ExtractedEntity; count: number; }>; allRelations: ExtractedRelation[]; topKeywords: Array<{ keyword: string; count: number; }>; avgSentiment: number | null; }>",
+          "configure": "(config: Partial<ExtractorConfig>) => void"
+        },
+        "constructors": ["(config?: ExtractorConfig) => Extractor"],
+        "statics": {}
+      },
+      "ExtractorConfig": {
+        "kind": "interface",
+        "members": {
+          "provider?": "LLMProviderInterface",
+          "model?": "string",
+          "extractTypes?": "ExtractionType[]",
+          "customPrompt?": "string",
+          "confidence?": "number",
+          "extractEntities?": "boolean",
+          "extractRelations?": "boolean",
+          "extractKeywords?": "boolean",
+          "extractSentiment?": "boolean",
+          "minConfidence?": "number",
+          "maxEntitiesPerEntry?": "number"
+        }
+      },
+      "Forgetter": {
+        "kind": "class",
+        "members": {
+          "calculateRetention": "(entry: MemoryEntry, now?: number) => RetentionScore",
+          "applyForgetting": "(store: MemoryStoreInterface) => Promise<ForgettingResult>",
+          "simulateForgetting": "(entries: MemoryEntry[], timePeriodMs: number, steps?: number) => Array<{ time: number; avgRetention: number; forgottenCount: number; }>",
+          "getAtRiskMemories": "(store: MemoryStoreInterface, threshold?: number) => Promise<Array<{ entry: MemoryEntry; retention: number; }>>",
+          "reinforce": "(store: MemoryStoreInterface, id: string, boost?: number) => Promise<boolean>",
+          "reinforceBatch": "(store: MemoryStoreInterface, ids: string[], boost?: number) => Promise<number>",
+          "calculateReviewSchedule": "(entry: MemoryEntry, targetRetention?: number) => number[]",
+          "getRetentionStats": "(store: MemoryStoreInterface) => Promise<{ avgRetention: number; atRiskCount: number; forgettableCount: number; healthyCount: number; distribution: Record<string, number>; }>",
+          "configure": "(config: Partial<ForgetterConfig>) => void"
+        },
+        "constructors": ["(config?: ForgetterConfig) => Forgetter"],
+        "statics": {}
+      },
+      "ForgetterConfig": {
+        "kind": "interface",
+        "members": {
+          "retentionPolicy?": "RetentionPolicy",
+          "importanceThreshold?": "number",
+          "maxAge?": "number",
+          "preserveTypes?": "string[]",
+          "curve?": "\"exponential\" | \"power\" | \"ebbinghaus\"",
+          "halfLife?": "number",
+          "minRetention?": "number",
+          "accessBoost?": "number",
+          "importanceWeight?": "number",
+          "forgetThreshold?": "number"
+        }
+      },
+      "ForgettingCurve": {
+        "kind": "type",
+        "signature": "\"exponential\" | \"power\" | \"ebbinghaus\""
+      },
+      "ForgettingResult": {
+        "kind": "interface",
+        "members": {
+          "forgotten": "string[]",
+          "decayed": "{ id: string; oldImportance: number; newImportance: number; }[]",
+          "retained": "string[]",
+          "avgRetention": "number"
+        }
+      },
+      "HealthIssue": {
+        "kind": "interface",
+        "members": {
+          "type": "\"warning\" | \"error\" | \"info\"",
+          "message": "string",
+          "affectedEntries?": "number",
+          "suggestion?": "string"
+        }
+      },
+      "HealthReport": {
+        "kind": "interface",
+        "members": {
+          "score": "number",
+          "issues": "HealthIssue[]",
+          "recommendations": "string[]"
+        }
+      },
+      "HierarchicalMemory": {
+        "kind": "class",
+        "members": {
+          "setEmbeddingFunction": "(fn: (text: string) => Promise<number[]>) => void",
+          "add": "(entry: MemoryEntry) => Promise<MemoryLayer>",
+          "addToLayer": "(entry: MemoryEntry, layer: MemoryLayer) => Promise<void>",
+          "search": "(query: string, options?: { layers?: MemoryLayer[]; topK?: number; minScore?: number; }) => Promise<HierarchicalSearchResult[]>",
+          "getWorkingContext": "() => MemoryEntry[]",
+          "promote": "(entryId: string, from: MemoryLayer, to: MemoryLayer) => Promise<boolean>",
+          "consolidate": "(from: MemoryLayer, to: MemoryLayer) => Promise<number>",
+          "route": "(entry: MemoryEntry) => MemoryLayer",
+          "getStats": "() => Promise<{ working: ReturnType<WorkingMemory[\"getSummary\"]>; episodic: ReturnType<EpisodicMemory[\"getStats\"]>; semantic: ReturnType<SemanticMemory[\"getStats\"]>; longterm: Awaited<ReturnType<LongTermMemory[\"getStats\"]>>; }>",
+          "layers": "{ working: WorkingMemory; episodic: EpisodicMemory; semantic: SemanticMemory; longterm: LongTermMemory; }",
+          "eventNames": "() => (keyof HierarchicalMemoryEvents)[]",
+          "listeners": "<T extends keyof HierarchicalMemoryEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<HierarchicalMemoryEvents>[Extract<T, keyof HierarchicalMemoryEvents>]) => void)[]",
+          "listenerCount": "(event: keyof HierarchicalMemoryEvents) => number",
+          "emit": "<T extends keyof HierarchicalMemoryEvents>(event: T, ...args: EventEmitter.ArgumentMap<HierarchicalMemoryEvents>[Extract<T, keyof HierarchicalMemoryEvents>]) => boolean",
+          "on": "<T extends keyof HierarchicalMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<HierarchicalMemoryEvents>[Extract<T, keyof HierarchicalMemoryEvents>]) => void, context?: any) => HierarchicalMemory",
+          "addListener": "<T extends keyof HierarchicalMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<HierarchicalMemoryEvents>[Extract<T, keyof HierarchicalMemoryEvents>]) => void, context?: any) => HierarchicalMemory",
+          "once": "<T extends keyof HierarchicalMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<HierarchicalMemoryEvents>[Extract<T, keyof HierarchicalMemoryEvents>]) => void, context?: any) => HierarchicalMemory",
+          "removeListener": "<T extends keyof HierarchicalMemoryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<HierarchicalMemoryEvents>[Extract<T, keyof HierarchicalMemoryEvents>]) => void, context?: any, once?: boolean) => HierarchicalMemory",
+          "off": "<T extends keyof HierarchicalMemoryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<HierarchicalMemoryEvents>[Extract<T, keyof HierarchicalMemoryEvents>]) => void, context?: any, once?: boolean) => HierarchicalMemory",
+          "removeAllListeners": "(event?: keyof HierarchicalMemoryEvents) => HierarchicalMemory"
+        },
+        "constructors": [
+          "(stores: { working: MemoryStoreInterface; episodic: MemoryStoreInterface; semantic: MemoryStoreInterface; longterm: MemoryStoreInterface; }, config?: HierarchicalMemoryConfig) => HierarchicalMemory"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "HierarchicalMemoryConfig": {
+        "kind": "interface",
+        "members": {
+          "working?": "WorkingMemoryConfig",
+          "episodic?": "EpisodicMemoryConfig",
+          "semantic?": "SemanticMemoryConfig",
+          "longTerm?": "LongTermMemoryConfig",
+          "routing?": "MemoryRoutingConfig",
+          "routingStrategy?": "\"recency\" | \"hybrid\" | \"type\" | \"importance\" | \"auto\" | \"manual\"",
+          "consolidationInterval?": "number",
+          "workingMemorySize?": "number",
+          "promotionThreshold?": "number"
+        }
+      },
+      "HierarchicalMemoryEvents": {
+        "kind": "interface",
+        "members": {
+          "routed": "(entry: MemoryEntry, layer: MemoryLayer) => void",
+          "promoted": "(entry: MemoryEntry, from: MemoryLayer, to: MemoryLayer) => void",
+          "consolidated": "(from: MemoryLayer, to: MemoryLayer, count: number) => void",
+          "retrieved": "(entries: MemoryEntry[], layers: MemoryLayer[]) => void"
+        }
+      },
+      "HierarchicalSearchResult": {
+        "kind": "interface",
+        "members": {
+          "entry": "MemoryEntry",
+          "score": "number",
+          "layer": "MemoryLayer"
+        }
+      },
+      "HybridRetrieval": {
+        "kind": "class",
+        "members": {
+          "retrieve": "(options: HybridRetrievalOptions) => Promise<RetrievalResult>",
+          "retrieveWithExplanation": "(options: HybridRetrievalOptions) => Promise<RetrievalResult & { explanations: string[]; }>",
+          "configure": "(config: Partial<HybridRetrievalConfig>) => void",
+          "getConfig": "() => HybridRetrievalConfig"
+        },
+        "constructors": [
+          "(store: MemoryStoreInterface, embedFn: EmbeddingFunction, config?: HybridRetrievalConfig) => HybridRetrieval"
+        ],
+        "statics": {}
+      },
+      "HybridRetrievalConfig": {
+        "kind": "interface",
+        "members": {
+          "semanticWeight?": "number",
+          "keywordWeight?": "number",
+          "topK?": "number",
+          "minScore?": "number",
+          "fusionMethod?": "\"rrf\" | \"weighted-sum\" | \"max\" | \"reciprocal-rank\"",
+          "semantic?": "{ weight: number; config?: SemanticRetrievalConfig; }",
+          "keyword?": "{ weight: number; config?: KeywordRetrievalConfig; }",
+          "fusion?": "\"weighted-sum\" | \"max\" | \"reciprocal-rank\""
+        }
+      },
+      "HybridRetrievalOptions": {
+        "kind": "interface",
+        "members": {
+          "query": "string",
+          "topK?": "number",
+          "minScore?": "number",
+          "namespace?": "string",
+          "filter?": "Record<string, unknown>",
+          "semanticWeight?": "number",
+          "keywordWeight?": "number"
+        }
+      },
+      "ImportResult": {
+        "kind": "interface",
+        "members": {
+          "imported": "number",
+          "skipped": "number",
+          "errors": "{ entry: unknown; error: string; }[]"
+        }
+      },
+      "InMemoryStore": {
+        "kind": "class",
+        "members": {
+          "add": "(entry: MemoryEntry) => Promise<string>",
+          "get": "(id: string) => Promise<MemoryEntry | null>",
+          "update": "(id: string, updates: MemoryUpdateInput) => Promise<boolean>",
+          "delete": "(id: string) => Promise<boolean>",
+          "query": "(options: MemoryQueryOptions) => Promise<MemoryQueryResult>",
+          "search": "(embedding: number[], options: VectorSearchOptions) => Promise<ScoredMemory[]>",
+          "clear": "(options?: { namespace?: string; userId?: string; }) => Promise<number>",
+          "count": "(options?: MemoryQueryOptions) => Promise<number>",
+          "close": "() => Promise<void>",
+          "getAllEntries": "() => MemoryEntry[]",
+          "size": "number"
+        },
+        "constructors": ["(config?: InMemoryStoreConfig) => InMemoryStore"],
+        "statics": {}
+      },
+      "InMemoryStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "maxSize?": "number",
+          "ttl?": "number"
+        }
+      },
+      "InspectionResult": {
+        "kind": "interface",
+        "members": {
+          "entry": "MemoryEntry",
+          "analysis": "{ contentLength: number; wordCount: number; hasEmbedding: boolean; embeddingDimensions?: number; metadataKeys: string[]; age: number; accessRate: number; isExpired: boolean; importancePercentile?: number; }"
+        }
+      },
+      "Inspector": {
+        "kind": "class",
+        "members": {
+          "getStats": "() => Promise<MemoryStats>",
+          "inspect": "(id: string) => Promise<InspectionResult | null>",
+          "getHealthReport": "() => Promise<HealthReport>",
+          "findDuplicates": "(threshold?: number) => Promise<Array<[MemoryEntry, MemoryEntry]>>",
+          "findOrphans": "() => Promise<MemoryEntry[]>",
+          "findLowValueEntries": "(options?: { maxImportance?: number; maxAccessCount?: number; minAge?: number; }) => Promise<MemoryEntry[]>",
+          "getTimeDistribution": "(bucketSize?: \"hour\" | \"day\" | \"week\" | \"month\") => Promise<Map<string, number>>"
+        },
+        "constructors": [
+          "(store: MemoryStoreInterface, config?: InspectorConfig) => Inspector"
+        ],
+        "statics": {}
+      },
+      "InspectorConfig": {
+        "kind": "interface",
+        "members": {
+          "includeEmbeddings?": "boolean",
+          "samplingRate?": "number",
+          "maxEntriesForAnalysis?": "number",
+          "warningThresholds?": "WarningThresholds"
+        }
+      },
+      "LongTermMemory": {
+        "kind": "class",
+        "members": {
+          "store_memory": "(entry: MemoryEntry) => Promise<string>",
+          "retrieve": "(embedding: number[], options?: { topK?: number; minScore?: number; includeConsolidated?: boolean; }) => Promise<ScoredMemory[]>",
+          "query": "(options: { query?: string; types?: string[]; namespace?: string; userId?: string; minImportance?: number; startTime?: number; endTime?: number; limit?: number; }) => Promise<MemoryEntry[]>",
+          "consolidateOldMemories": "(options?: { olderThan?: number; groupBy?: \"day\" | \"week\" | \"topic\"; summarizeFn?: (entries: MemoryEntry[]) => Promise<string>; }) => Promise<ConsolidatedMemory[]>",
+          "prune": "(options?: { maxAge?: number; maxImportance?: number; maxCount?: number; }) => Promise<number>",
+          "reinforce": "(id: string, amount?: number) => Promise<boolean>",
+          "getConsolidated": "(id: string) => ConsolidatedMemory | undefined",
+          "getAllConsolidated": "() => ConsolidatedMemory[]",
+          "expandConsolidated": "(id: string) => MemoryEntry[] | null",
+          "getStats": "() => Promise<{ totalMemories: number; consolidatedCount: number; avgImportance: number; oldestMemory: number | null; newestMemory: number | null; }>",
+          "eventNames": "() => (keyof LongTermMemoryEvents)[]",
+          "listeners": "<T extends keyof LongTermMemoryEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<LongTermMemoryEvents>[Extract<T, keyof LongTermMemoryEvents>]) => void)[]",
+          "listenerCount": "(event: keyof LongTermMemoryEvents) => number",
+          "emit": "<T extends keyof LongTermMemoryEvents>(event: T, ...args: EventEmitter.ArgumentMap<LongTermMemoryEvents>[Extract<T, keyof LongTermMemoryEvents>]) => boolean",
+          "on": "<T extends keyof LongTermMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<LongTermMemoryEvents>[Extract<T, keyof LongTermMemoryEvents>]) => void, context?: any) => LongTermMemory",
+          "addListener": "<T extends keyof LongTermMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<LongTermMemoryEvents>[Extract<T, keyof LongTermMemoryEvents>]) => void, context?: any) => LongTermMemory",
+          "once": "<T extends keyof LongTermMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<LongTermMemoryEvents>[Extract<T, keyof LongTermMemoryEvents>]) => void, context?: any) => LongTermMemory",
+          "removeListener": "<T extends keyof LongTermMemoryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<LongTermMemoryEvents>[Extract<T, keyof LongTermMemoryEvents>]) => void, context?: any, once?: boolean) => LongTermMemory",
+          "off": "<T extends keyof LongTermMemoryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<LongTermMemoryEvents>[Extract<T, keyof LongTermMemoryEvents>]) => void, context?: any, once?: boolean) => LongTermMemory",
+          "removeAllListeners": "(event?: keyof LongTermMemoryEvents) => LongTermMemory"
+        },
+        "constructors": [
+          "(store: MemoryStoreInterface, config?: LongTermMemoryConfig) => LongTermMemory"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "LongTermMemoryConfig": {
+        "kind": "interface",
+        "members": {
+          "store?": "MemoryStoreInterface",
+          "indexing?": "\"hybrid\" | \"vector\" | \"keyword\"",
+          "compression?": "boolean",
+          "compressionThreshold?": "number",
+          "consolidationThreshold?": "number",
+          "compressionRatio?": "number",
+          "minImportance?": "number",
+          "retentionPeriod?": "number",
+          "autoConsolidate?": "boolean",
+          "maxStorageSize?": "number"
+        }
+      },
+      "LongTermMemoryEvents": {
+        "kind": "interface",
+        "members": {
+          "consolidated": "(consolidated: ConsolidatedMemory, sources: MemoryEntry[]) => void",
+          "pruned": "(pruned: MemoryEntry[]) => void",
+          "retrieved": "(entries: MemoryEntry[]) => void"
+        }
+      },
+      "MemoryEntry": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "content": "string",
+          "embedding?": "number[]",
+          "type": "MemoryType",
+          "importance": "number",
+          "metadata": "MemoryMetadata",
+          "timestamp": "number",
+          "expiresAt?": "number",
+          "parentId?": "string",
+          "accessCount": "number",
+          "lastAccessedAt?": "number",
+          "createdAt": "number",
+          "updatedAt": "number"
+        }
+      },
+      "MemoryInput": {
+        "kind": "interface",
+        "members": {
+          "content": "string",
+          "type?": "MemoryType",
+          "importance?": "number",
+          "metadata?": "Partial<MemoryMetadata>",
+          "expiresAt?": "number",
+          "parentId?": "string"
+        }
+      },
+      "MemoryLayer": {
+        "kind": "type",
+        "signature": "\"semantic\" | \"working\" | \"episodic\" | \"longterm\""
+      },
+      "MemoryManager": {
+        "kind": "class",
+        "members": {
+          "add": "(input: MemoryInput) => Promise<string>",
+          "addBatch": "(inputs: MemoryInput[]) => Promise<string[]>",
+          "get": "(id: string) => Promise<MemoryEntry | null>",
+          "update": "(id: string, updates: MemoryUpdateInput) => Promise<boolean>",
+          "delete": "(id: string) => Promise<boolean>",
+          "retrieve": "(query: string, options?: RetrievalOptions) => Promise<ScoredMemory[]>",
+          "search": "(options: MemoryQueryOptions) => Promise<MemoryQueryResult>",
+          "query": "(options: MemoryQueryOptions) => Promise<MemoryQueryResult>",
+          "clear": "(options?: { namespace?: string; userId?: string; }) => Promise<number>",
+          "count": "(options?: MemoryQueryOptions) => Promise<number>",
+          "getStats": "() => Promise<MemoryStats>",
+          "setEmbedding": "(embedding: EmbeddingProviderInterface) => void",
+          "setRetrieval": "(retrieval: RetrievalStrategyInterface) => void",
+          "setImportanceCalculator": "(calculator: ImportanceCalculator) => void",
+          "getStore": "() => MemoryStoreInterface",
+          "close": "() => Promise<void>",
+          "eventNames": "() => (keyof MemoryManagerEvents)[]",
+          "listeners": "<T extends keyof MemoryManagerEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<MemoryManagerEvents>[Extract<T, keyof MemoryManagerEvents>]) => void)[]",
+          "listenerCount": "(event: keyof MemoryManagerEvents) => number",
+          "emit": "<T extends keyof MemoryManagerEvents>(event: T, ...args: EventEmitter.ArgumentMap<MemoryManagerEvents>[Extract<T, keyof MemoryManagerEvents>]) => boolean",
+          "on": "<T extends keyof MemoryManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<MemoryManagerEvents>[Extract<T, keyof MemoryManagerEvents>]) => void, context?: any) => MemoryManager",
+          "addListener": "<T extends keyof MemoryManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<MemoryManagerEvents>[Extract<T, keyof MemoryManagerEvents>]) => void, context?: any) => MemoryManager",
+          "once": "<T extends keyof MemoryManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<MemoryManagerEvents>[Extract<T, keyof MemoryManagerEvents>]) => void, context?: any) => MemoryManager",
+          "removeListener": "<T extends keyof MemoryManagerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<MemoryManagerEvents>[Extract<T, keyof MemoryManagerEvents>]) => void, context?: any, once?: boolean) => MemoryManager",
+          "off": "<T extends keyof MemoryManagerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<MemoryManagerEvents>[Extract<T, keyof MemoryManagerEvents>]) => void, context?: any, once?: boolean) => MemoryManager",
+          "removeAllListeners": "(event?: keyof MemoryManagerEvents) => MemoryManager"
+        },
+        "constructors": ["(config: MemoryManagerConfig) => MemoryManager"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "MemoryManagerConfig": {
+        "kind": "interface",
+        "members": {
+          "store": "MemoryStoreInterface",
+          "embedding?": "EmbeddingProviderInterface",
+          "retrieval?": "RetrievalStrategyInterface",
+          "defaultNamespace?": "string",
+          "autoEmbed?": "boolean",
+          "importanceCalculator?": "ImportanceCalculator"
+        }
+      },
+      "MemoryMetadata": {
+        "kind": "interface",
+        "members": {
+          "userId?": "string",
+          "agentId?": "string",
+          "conversationId?": "string",
+          "sessionId?": "string",
+          "source": "MemorySource",
+          "confidence": "number",
+          "entities?": "Entity[]",
+          "relations?": "Relation[]",
+          "tags?": "string[]",
+          "namespace?": "string"
+        }
+      },
+      "MemoryQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "query?": "string",
+          "userId?": "string",
+          "agentId?": "string",
+          "conversationId?": "string",
+          "sessionId?": "string",
+          "namespace?": "string",
+          "types?": "MemoryType[]",
+          "tags?": "string[]",
+          "minImportance?": "number",
+          "startTime?": "number",
+          "endTime?": "number",
+          "limit?": "number",
+          "offset?": "number",
+          "includeExpired?": "boolean"
+        }
+      },
+      "MemoryQueryResult": {
+        "kind": "interface",
+        "members": {
+          "entries": "MemoryEntry[]",
+          "total": "number",
+          "hasMore": "boolean"
+        }
+      },
+      "MemoryStats": {
+        "kind": "interface",
+        "members": {
+          "totalEntries": "number",
+          "totalSize": "number",
+          "avgContentLength": "number",
+          "avgImportance": "number",
+          "avgAccessCount": "number",
+          "typeDistribution": "Record<string, number>",
+          "namespaceDistribution": "Record<string, number>",
+          "timeRange": "{ oldest: number; newest: number; }",
+          "entriesWithEmbeddings": "number",
+          "expiredEntries": "number"
+        }
+      },
+      "MemoryStoreInterface": {
+        "kind": "interface",
+        "members": {
+          "add": "(entry: MemoryEntry) => Promise<string>",
+          "get": "(id: string) => Promise<MemoryEntry | null>",
+          "update": "(id: string, updates: MemoryUpdateInput) => Promise<boolean>",
+          "delete": "(id: string) => Promise<boolean>",
+          "query": "(options: MemoryQueryOptions) => Promise<MemoryQueryResult>",
+          "search": "(embedding: number[], options: VectorSearchOptions) => Promise<ScoredMemory[]>",
+          "clear": "(options?: { namespace?: string; userId?: string; }) => Promise<number>",
+          "count": "(options?: MemoryQueryOptions) => Promise<number>",
+          "close?": "() => Promise<void>"
+        }
+      },
+      "MemoryType": {
+        "kind": "type",
+        "signature": "\"fact\" | \"preference\" | \"event\" | \"context\" | \"summary\" | \"entity\" | \"relation\" | \"conversation\" | \"custom\""
+      },
+      "MemoryUpdateInput": {
+        "kind": "interface",
+        "members": {
+          "content?": "string",
+          "type?": "MemoryType",
+          "importance?": "number",
+          "metadata?": "Partial<MemoryMetadata>",
+          "expiresAt?": "number",
+          "lastAccessedAt?": "number",
+          "accessCount?": "number"
+        }
+      },
+      "NamespaceConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description?": "string",
+          "visibility?": "MemoryVisibility",
+          "allowedAgents?": "string[]",
+          "maxSize?": "number",
+          "retentionDays?": "number"
+        }
+      },
+      "NamespaceEvents": {
+        "kind": "interface",
+        "members": {
+          "created": "(namespace: NamespaceMetadata) => void",
+          "deleted": "(name: string) => void",
+          "updated": "(namespace: NamespaceMetadata) => void",
+          "entryAdded": "(namespace: string, entry: MemoryEntry) => void",
+          "accessDenied": "(namespace: string, agentId: string, action: string) => void"
+        }
+      },
+      "NamespaceManager": {
+        "kind": "class",
+        "members": {
+          "createNamespace": "(name: string, options?: { description?: string; owner?: string; tags?: string[]; settings?: Partial<NamespaceSettings>; }) => NamespaceMetadata",
+          "deleteNamespace": "(name: string, deleteEntries?: boolean) => Promise<boolean>",
+          "getNamespace": "(name: string) => NamespaceMetadata | undefined",
+          "listNamespaces": "() => NamespaceMetadata[]",
+          "updateNamespace": "(name: string, updates: Partial<Omit<NamespaceMetadata, \"name\" | \"createdAt\">>) => NamespaceMetadata | null",
+          "canAccess": "(name: string, agentId: string, action?: \"read\" | \"write\") => boolean",
+          "addEntry": "(namespace: string, entry: Omit<MemoryEntry, \"metadata\"> & { metadata?: Record<string, unknown>; }, agentId: string) => Promise<string | null>",
+          "queryEntries": "(namespace: string, agentId: string, options?: { query?: string; limit?: number; types?: string[]; }) => Promise<MemoryEntry[]>",
+          "deleteEntry": "(namespace: string, entryId: string, agentId: string) => Promise<boolean>",
+          "moveEntries": "(fromNamespace: string, toNamespace: string, entryIds: string[], agentId: string) => Promise<number>",
+          "copyEntries": "(fromNamespace: string, toNamespace: string, entryIds: string[], agentId: string) => Promise<number>",
+          "grantAccess": "(namespace: string, agentId: string) => boolean",
+          "revokeAccess": "(namespace: string, agentId: string) => boolean",
+          "setDefaultNamespace": "(name: string) => boolean",
+          "getDefaultNamespace": "() => string",
+          "getNamespaceStats": "(name: string) => Promise<{ entryCount: number; totalSize: number; oldestEntry: number | null; newestEntry: number | null; typeDistribution: Record<string, number>; } | null>",
+          "eventNames": "() => (keyof NamespaceEvents)[]",
+          "listeners": "<T extends keyof NamespaceEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<NamespaceEvents>[Extract<T, keyof NamespaceEvents>]) => void)[]",
+          "listenerCount": "(event: keyof NamespaceEvents) => number",
+          "emit": "<T extends keyof NamespaceEvents>(event: T, ...args: EventEmitter.ArgumentMap<NamespaceEvents>[Extract<T, keyof NamespaceEvents>]) => boolean",
+          "on": "<T extends keyof NamespaceEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<NamespaceEvents>[Extract<T, keyof NamespaceEvents>]) => void, context?: any) => NamespaceManager",
+          "addListener": "<T extends keyof NamespaceEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<NamespaceEvents>[Extract<T, keyof NamespaceEvents>]) => void, context?: any) => NamespaceManager",
+          "once": "<T extends keyof NamespaceEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<NamespaceEvents>[Extract<T, keyof NamespaceEvents>]) => void, context?: any) => NamespaceManager",
+          "removeListener": "<T extends keyof NamespaceEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<NamespaceEvents>[Extract<T, keyof NamespaceEvents>]) => void, context?: any, once?: boolean) => NamespaceManager",
+          "off": "<T extends keyof NamespaceEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<NamespaceEvents>[Extract<T, keyof NamespaceEvents>]) => void, context?: any, once?: boolean) => NamespaceManager",
+          "removeAllListeners": "(event?: keyof NamespaceEvents) => NamespaceManager"
+        },
+        "constructors": [
+          "(store: MemoryStoreInterface, _config?: NamespaceConfig) => NamespaceManager"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "NamespaceMetadata": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description?": "string",
+          "owner?": "string",
+          "createdAt": "number",
+          "updatedAt": "number",
+          "entryCount": "number",
+          "tags?": "string[]",
+          "settings": "NamespaceSettings"
+        }
+      },
+      "NamespaceSettings": {
+        "kind": "interface",
+        "members": {
+          "maxEntries?": "number",
+          "ttl?": "number",
+          "accessLevel": "\"public\" | \"private\" | \"restricted\"",
+          "allowedAgents?": "string[]",
+          "readOnly?": "boolean"
+        }
+      },
+      "Permission": {
+        "kind": "type",
+        "signature": "\"none\" | \"read\" | \"write\" | \"admin\""
+      },
+      "PermissionCondition": {
+        "kind": "interface",
+        "members": {
+          "type": "\"custom\" | \"importance\" | \"time-range\" | \"entry-type\"",
+          "value": "unknown"
+        }
+      },
+      "PermissionRule": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "agentId": "string",
+          "resource": "string",
+          "permission": "Permission",
+          "conditions?": "PermissionCondition[]",
+          "expiresAt?": "number",
+          "createdBy": "string",
+          "createdAt": "number"
+        }
+      },
+      "PineconeStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "apiKey": "string",
+          "environment?": "string",
+          "indexName": "string",
+          "namespace?": "string",
+          "dimension?": "number"
+        }
+      },
+      "PipelineBuilder": {
+        "kind": "class",
+        "members": {
+          "filter": "(filters: Record<string, unknown>) => PipelineBuilder",
+          "boost": "(boosts: Array<{ field: string; value: unknown; factor: number; }>) => PipelineBuilder",
+          "rerank": "(weights: Record<string, number>) => PipelineBuilder",
+          "dedupe": "(field?: string, similarity?: number) => PipelineBuilder",
+          "diversify": "(field?: string, maxPerCategory?: number) => PipelineBuilder",
+          "truncate": "(limit: number) => PipelineBuilder",
+          "enrich": "(enrichFn: (entry: MemoryEntry) => Promise<Record<string, unknown>>) => PipelineBuilder",
+          "custom": "(name: string, stage: PipelineStage, params?: Record<string, unknown>) => PipelineBuilder",
+          "withMaxCandidates": "(max: number) => PipelineBuilder",
+          "withMinScore": "(min: number) => PipelineBuilder",
+          "withTimeout": "(ms: number) => PipelineBuilder",
+          "build": "() => RetrievalPipeline"
+        },
+        "constructors": ["() => PipelineBuilder"],
+        "statics": {}
+      },
+      "PipelineConfig": {
+        "kind": "interface",
+        "members": {
+          "stages": "StageConfig[]",
+          "maxCandidates?": "number",
+          "minScore?": "number",
+          "timeout?": "number"
+        }
+      },
+      "PipelineContext": {
+        "kind": "interface",
+        "members": {
+          "query": "string",
+          "candidates": "ScoredMemory[]",
+          "metadata": "Record<string, unknown>",
+          "timing": "Record<string, number>"
+        }
+      },
+      "PipelineStage": {
+        "kind": "type",
+        "signature": "(input: PipelineContext, config: StageConfig) => Promise<PipelineContext>"
+      },
+      "PostgresStore": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "add": "(entry: MemoryEntry) => Promise<string>",
+          "get": "(id: string) => Promise<MemoryEntry | null>",
+          "update": "(id: string, updates: MemoryUpdateInput) => Promise<boolean>",
+          "delete": "(id: string) => Promise<boolean>",
+          "query": "(options: MemoryQueryOptions) => Promise<MemoryQueryResult>",
+          "search": "(embedding: number[], options: VectorSearchOptions) => Promise<ScoredMemory[]>",
+          "clear": "(options?: { namespace?: string; userId?: string; }) => Promise<number>",
+          "count": "(options?: MemoryQueryOptions) => Promise<number>",
+          "close": "() => Promise<void>"
+        },
+        "constructors": ["(config: PostgresStoreConfig) => PostgresStore"],
+        "statics": {}
+      },
+      "PostgresStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "connectionString?": "string",
+          "host?": "string",
+          "port?": "number",
+          "database?": "string",
+          "user?": "string",
+          "password?": "string",
+          "tableName?": "string",
+          "vectorDimensions?": "number",
+          "ssl?": "boolean | Record<string, unknown>",
+          "poolSize?": "number"
+        }
+      },
+      "RedisStore": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "add": "(entry: MemoryEntry) => Promise<string>",
+          "get": "(id: string) => Promise<MemoryEntry | null>",
+          "update": "(id: string, updates: MemoryUpdateInput) => Promise<boolean>",
+          "delete": "(id: string) => Promise<boolean>",
+          "query": "(options: MemoryQueryOptions) => Promise<MemoryQueryResult>",
+          "search": "(embedding: number[], options: VectorSearchOptions) => Promise<ScoredMemory[]>",
+          "clear": "(options?: { namespace?: string; userId?: string; }) => Promise<number>",
+          "count": "(options?: MemoryQueryOptions) => Promise<number>",
+          "close": "() => Promise<void>"
+        },
+        "constructors": ["(config: RedisStoreConfig) => RedisStore"],
+        "statics": {}
+      },
+      "RedisStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "host?": "string",
+          "port?": "number",
+          "password?": "string",
+          "db?": "number",
+          "keyPrefix?": "string",
+          "url?": "string",
+          "vectorDimensions?": "number",
+          "ttl?": "number"
+        }
+      },
+      "Relationship": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "sourceId": "string",
+          "targetId": "string",
+          "type": "string",
+          "weight": "number",
+          "metadata": "Record<string, unknown>",
+          "createdAt": "number"
+        }
+      },
+      "RetentionScore": {
+        "kind": "interface",
+        "members": {
+          "entryId": "string",
+          "retention": "number",
+          "ageMs": "number",
+          "accessCount": "number",
+          "importance": "number",
+          "shouldForget": "boolean"
+        }
+      },
+      "RetrievalDebugInfo": {
+        "kind": "interface",
+        "members": {
+          "query": "string",
+          "totalCandidates": "number",
+          "returnedCount": "number",
+          "strategyUsed": "string",
+          "filteringSteps": "{ name: string; inputCount: number; outputCount: number; durationMs: number; }[]",
+          "scoringDetails": "{ entryId: string; scores: Record<string, number>; finalScore: number; }[]",
+          "timing": "{ total: number; embedding?: number; search?: number; filtering?: number; ranking?: number; }"
+        }
+      },
+      "RetrievalDebugOptions": {
+        "kind": "interface",
+        "members": {
+          "query": "string",
+          "expectedMemories?": "string[]",
+          "context?": "Record<string, unknown>",
+          "verbose?": "boolean",
+          "candidateMultiplier?": "number",
+          "limit?": "number",
+          "types?": "string[]",
+          "namespace?": "string",
+          "minScore?": "number"
+        }
+      },
+      "RetrievalOptions": {
+        "kind": "interface",
+        "members": {
+          "userId?": "string",
+          "agentId?": "string",
+          "conversationId?": "string",
+          "namespace?": "string",
+          "limit?": "number",
+          "minScore?": "number",
+          "types?": "MemoryType[]",
+          "timeRange?": "{ start?: number; end?: number; }",
+          "filters?": "Record<string, unknown>"
+        }
+      },
+      "RetrievalPipeline": {
+        "kind": "class",
+        "members": {
+          "register": "(name: string, stage: PipelineStage) => void",
+          "execute": "(query: string, initialCandidates: ScoredMemory[]) => Promise<RetrievalResult>",
+          "addStage": "(config: StageConfig) => RetrievalPipeline",
+          "removeStage": "(name: string) => RetrievalPipeline",
+          "configure": "(config: Partial<PipelineConfig>) => void",
+          "getConfig": "() => PipelineConfig",
+          "getStageNames": "() => string[]"
+        },
+        "constructors": ["(config?: PipelineConfig) => RetrievalPipeline"],
+        "statics": {}
+      },
+      "RetrievalPipelineConfig": {
+        "kind": "interface",
+        "members": {
+          "stages": "RetrievalPipelineStage[]",
+          "fallback?": "\"error\" | \"previous-stage\" | \"empty\""
+        }
+      },
+      "RetrievalResultWithDebug": {
+        "kind": "interface",
+        "members": {
+          "results": "ScoredMemory[]",
+          "debug?": "{ queryEmbedding?: number[]; stages?: Array<{ name: string; inputCount: number; outputCount: number; durationMs: number; }>; totalDurationMs: number; }"
+        }
+      },
+      "RetrievalStrategyInterface": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "retrieve": "(query: string, store: MemoryStoreInterface, embedding: EmbeddingProviderInterface, options: RetrievalOptions) => Promise<ScoredMemory[]>"
+        }
+      },
+      "RoutingDecision": {
+        "kind": "interface",
+        "members": {
+          "layer": "MemoryLayer",
+          "confidence": "number",
+          "reason": "string"
+        }
+      },
+      "ScoredMemory": {
+        "kind": "interface",
+        "members": {
+          "entry": "MemoryEntry",
+          "score": "number",
+          "explanation?": "string"
+        }
+      },
+      "SemanticMemory": {
+        "kind": "class",
+        "members": {
+          "learnFact": "(content: string, metadata?: Record<string, unknown>) => Promise<MemoryEntry>",
+          "addConcept": "(concept: Omit<Concept, \"id\" | \"createdAt\" | \"updatedAt\">) => Concept",
+          "addRelationship": "(sourceId: string, targetId: string, type: string, metadata?: Record<string, unknown>) => Relationship | null",
+          "getConcept": "(idOrName: string) => Concept | undefined",
+          "getConceptsByCategory": "(category: string) => Concept[]",
+          "getRelationships": "(conceptId: string, direction?: \"outgoing\" | \"incoming\" | \"both\") => Relationship[]",
+          "getRelatedConcepts": "(conceptId: string, relationshipType?: string, maxDepth?: number) => Array<{ concept: Concept; path: Relationship[]; distance: number; }>",
+          "queryFacts": "(query: string, limit?: number) => Promise<MemoryEntry[]>",
+          "searchFacts": "(embedding: number[], options?: { topK?: number; minScore?: number; }) => Promise<Array<{ entry: MemoryEntry; score: number; }>>",
+          "findPath": "(sourceId: string, targetId: string, maxDepth?: number) => Relationship[] | null",
+          "inferRelationships": "() => Relationship[]",
+          "findConflicts": "(fact: MemoryEntry) => Promise<MemoryEntry[]>",
+          "resolveConflict": "(fact1: MemoryEntry, fact2: MemoryEntry) => MemoryEntry",
+          "exportGraph": "() => { concepts: Concept[]; relationships: Relationship[]; }",
+          "importGraph": "(data: { concepts: Concept[]; relationships: Relationship[]; }) => void",
+          "getStats": "() => { conceptCount: number; relationshipCount: number; categoryCount: number; avgRelationshipsPerConcept: number; }",
+          "eventNames": "() => (keyof SemanticMemoryEvents)[]",
+          "listeners": "<T extends keyof SemanticMemoryEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<SemanticMemoryEvents>[Extract<T, keyof SemanticMemoryEvents>]) => void)[]",
+          "listenerCount": "(event: keyof SemanticMemoryEvents) => number",
+          "emit": "<T extends keyof SemanticMemoryEvents>(event: T, ...args: EventEmitter.ArgumentMap<SemanticMemoryEvents>[Extract<T, keyof SemanticMemoryEvents>]) => boolean",
+          "on": "<T extends keyof SemanticMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<SemanticMemoryEvents>[Extract<T, keyof SemanticMemoryEvents>]) => void, context?: any) => SemanticMemory",
+          "addListener": "<T extends keyof SemanticMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<SemanticMemoryEvents>[Extract<T, keyof SemanticMemoryEvents>]) => void, context?: any) => SemanticMemory",
+          "once": "<T extends keyof SemanticMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<SemanticMemoryEvents>[Extract<T, keyof SemanticMemoryEvents>]) => void, context?: any) => SemanticMemory",
+          "removeListener": "<T extends keyof SemanticMemoryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<SemanticMemoryEvents>[Extract<T, keyof SemanticMemoryEvents>]) => void, context?: any, once?: boolean) => SemanticMemory",
+          "off": "<T extends keyof SemanticMemoryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<SemanticMemoryEvents>[Extract<T, keyof SemanticMemoryEvents>]) => void, context?: any, once?: boolean) => SemanticMemory",
+          "removeAllListeners": "(event?: keyof SemanticMemoryEvents) => SemanticMemory"
+        },
+        "constructors": [
+          "(store: MemoryStoreInterface, config?: SemanticMemoryConfig) => SemanticMemory"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "SemanticMemoryConfig": {
+        "kind": "interface",
+        "members": {
+          "store?": "MemoryStoreInterface",
+          "extractEntities?": "boolean",
+          "extractRelations?": "boolean",
+          "deduplication?": "boolean",
+          "deduplicationThreshold?": "number",
+          "maxConcepts?": "number",
+          "enableInference?": "boolean",
+          "conflictResolution?": "\"manual\" | \"newest\" | \"highest-confidence\" | \"merge\"",
+          "minConfidence?": "number"
+        }
+      },
+      "SemanticMemoryEvents": {
+        "kind": "interface",
+        "members": {
+          "conceptAdded": "(concept: Concept) => void",
+          "conceptUpdated": "(concept: Concept) => void",
+          "relationshipAdded": "(relationship: Relationship) => void",
+          "factLearned": "(fact: MemoryEntry) => void"
+        }
+      },
+      "SemanticRetrieval": {
+        "kind": "class",
+        "members": {
+          "retrieve": "(options: SemanticRetrievalOptions) => Promise<RetrievalResult>",
+          "retrieveWithContext": "(options: SemanticRetrievalOptions, contextWindow?: number) => Promise<RetrievalResult & { contextMemories: MemoryEntry[][]; }>",
+          "findSimilar": "(memory: MemoryEntry, options?: Partial<SemanticRetrievalOptions>) => Promise<ScoredMemory[]>",
+          "cluster": "(memories: MemoryEntry[], numClusters?: number) => Promise<Map<number, MemoryEntry[]>>",
+          "configure": "(config: Partial<SemanticRetrievalConfig>) => void",
+          "getConfig": "() => SemanticRetrievalConfig"
+        },
+        "constructors": [
+          "(store: MemoryStoreInterface, embedFn: EmbeddingFunction, config?: SemanticRetrievalConfig) => SemanticRetrieval"
+        ],
+        "statics": {}
+      },
+      "SemanticRetrievalConfig": {
+        "kind": "interface",
+        "members": {
+          "topK?": "number",
+          "minScore?": "number",
+          "reranking?": "boolean",
+          "rerankModel?": "string",
+          "maxCandidates?": "number",
+          "rerankFn?": "(query: string, results: ScoredMemory[]) => Promise<ScoredMemory[]>"
+        }
+      },
+      "SemanticRetrievalOptions": {
+        "kind": "interface",
+        "members": {
+          "query": "string",
+          "topK?": "number",
+          "minScore?": "number",
+          "namespace?": "string",
+          "filter?": "Record<string, unknown>",
+          "includeEmbeddings?": "boolean"
+        }
+      },
+      "SharedMemory": {
+        "kind": "class",
+        "members": {
+          "set": "(agentId: string, key: string, value: unknown) => Promise<boolean>",
+          "get": "<T = unknown>(agentId: string, key: string) => Promise<T | undefined>",
+          "delete": "(agentId: string, key: string) => Promise<boolean>",
+          "setAgentState": "(agentId: string, key: string, value: unknown) => void",
+          "getAgentState": "<T = unknown>(agentId: string, key: string) => T | undefined",
+          "getAllAgentState": "(agentId: string) => Map<string, unknown>",
+          "subscribe": "(agentId: string, key: string) => void",
+          "unsubscribe": "(agentId: string, key: string) => void",
+          "acquireLock": "(agentId: string, key: string) => boolean",
+          "releaseLock": "(agentId: string, key: string) => boolean",
+          "isLocked": "(key: string) => boolean",
+          "hasLock": "(key: string, agentId: string) => boolean",
+          "shareMemories": "(agentId: string, entries: MemoryEntry[]) => Promise<SyncResult>",
+          "getSharedMemories": "(_agentId: string) => MemoryEntry[]",
+          "sync": "() => Promise<void>",
+          "getSharedKeys": "() => string[]",
+          "getMetadata": "(key: string) => Omit<SharedValue, \"value\"> | undefined",
+          "getStats": "() => { sharedEntries: number; agentCount: number; activeLocks: number; totalSubscriptions: number; }",
+          "eventNames": "() => (keyof SharedMemoryEvents)[]",
+          "listeners": "<T extends keyof SharedMemoryEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<SharedMemoryEvents>[Extract<T, keyof SharedMemoryEvents>]) => void)[]",
+          "listenerCount": "(event: keyof SharedMemoryEvents) => number",
+          "emit": "<T extends keyof SharedMemoryEvents>(event: T, ...args: EventEmitter.ArgumentMap<SharedMemoryEvents>[Extract<T, keyof SharedMemoryEvents>]) => boolean",
+          "on": "<T extends keyof SharedMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<SharedMemoryEvents>[Extract<T, keyof SharedMemoryEvents>]) => void, context?: any) => SharedMemory",
+          "addListener": "<T extends keyof SharedMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<SharedMemoryEvents>[Extract<T, keyof SharedMemoryEvents>]) => void, context?: any) => SharedMemory",
+          "once": "<T extends keyof SharedMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<SharedMemoryEvents>[Extract<T, keyof SharedMemoryEvents>]) => void, context?: any) => SharedMemory",
+          "removeListener": "<T extends keyof SharedMemoryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<SharedMemoryEvents>[Extract<T, keyof SharedMemoryEvents>]) => void, context?: any, once?: boolean) => SharedMemory",
+          "off": "<T extends keyof SharedMemoryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<SharedMemoryEvents>[Extract<T, keyof SharedMemoryEvents>]) => void, context?: any, once?: boolean) => SharedMemory",
+          "removeAllListeners": "(event?: keyof SharedMemoryEvents) => SharedMemory"
+        },
+        "constructors": [
+          "(store: MemoryStoreInterface, config?: SharedMemoryConfig) => SharedMemory"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "SharedMemoryConfig": {
+        "kind": "interface",
+        "members": {
+          "conflictResolution?": "ConflictResolution",
+          "syncInterval?": "number",
+          "enableLocking?": "boolean",
+          "lockTimeout?": "number",
+          "maxSharedEntries?": "number"
+        }
+      },
+      "SharedMemoryEvents": {
+        "kind": "interface",
+        "members": {
+          "write": "(agentId: string, key: string, value: unknown) => void",
+          "read": "(agentId: string, key: string) => void",
+          "delete": "(agentId: string, key: string) => void",
+          "sync": "(agentId: string, entries: MemoryEntry[]) => void",
+          "conflict": "(key: string, agents: string[]) => void"
+        }
+      },
+      "SharedValue": {
+        "kind": "interface",
+        "members": {
+          "value": "T",
+          "writtenBy": "string",
+          "writtenAt": "number",
+          "version": "number",
+          "readers": "Set<string>"
+        }
+      },
+      "SQLiteStore": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "add": "(entry: MemoryEntry) => Promise<string>",
+          "get": "(id: string) => Promise<MemoryEntry | null>",
+          "update": "(id: string, updates: MemoryUpdateInput) => Promise<boolean>",
+          "delete": "(id: string) => Promise<boolean>",
+          "query": "(options: MemoryQueryOptions) => Promise<MemoryQueryResult>",
+          "search": "(embedding: number[], options: VectorSearchOptions) => Promise<ScoredMemory[]>",
+          "clear": "(options?: { namespace?: string; userId?: string; }) => Promise<number>",
+          "count": "(options?: MemoryQueryOptions) => Promise<number>",
+          "close": "() => Promise<void>"
+        },
+        "constructors": ["(config: SQLiteStoreConfig) => SQLiteStore"],
+        "statics": {}
+      },
+      "SQLiteStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "path": "string",
+          "tableName?": "string",
+          "enableWAL?": "boolean",
+          "vectorDimensions?": "number"
+        }
+      },
+      "StageConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "enabled?": "boolean",
+          "params?": "Record<string, unknown>"
+        }
+      },
+      "Summarizer": {
+        "kind": "class",
+        "members": {
+          "setSummaryFunction": "(fn: SummaryFunction) => void",
+          "summarize": "(entries: MemoryEntry[]) => Promise<SummaryResult>",
+          "summarizeByPeriod": "(entries: MemoryEntry[], period: \"hour\" | \"day\" | \"week\") => Promise<Map<string, SummaryResult>>",
+          "summarizeByTopic": "(entries: MemoryEntry[]) => Promise<Map<string, SummaryResult>>",
+          "incrementalSummarize": "(existingSummary: string, newEntries: MemoryEntry[]) => Promise<SummaryResult>",
+          "configure": "(config: Partial<SummarizerConfig>) => void"
+        },
+        "constructors": ["(config?: SummarizerConfig) => Summarizer"],
+        "statics": {}
+      },
+      "SummarizerConfig": {
+        "kind": "interface",
+        "members": {
+          "provider?": "LLMProviderInterface",
+          "model?": "string",
+          "strategy?": "SummarizationStrategy",
+          "maxLength?": "number",
+          "preserveEntities?": "boolean",
+          "focusPrompt?": "string",
+          "maxSummaryLength?": "number",
+          "minEntriesForSummary?": "number",
+          "preserveKeyEntities?": "boolean",
+          "summaryStyle?": "string"
+        }
+      },
+      "SummaryFunction": {
+        "kind": "type",
+        "signature": "(entries: MemoryEntry[], options?: { maxLength?: number; style?: string; }) => Promise<string>"
+      },
+      "SummaryResult": {
+        "kind": "interface",
+        "members": {
+          "summary": "string",
+          "keyPoints": "string[]",
+          "sourceCount": "number",
+          "compressionRatio": "number",
+          "metadata": "Record<string, unknown>"
+        }
+      },
+      "SyncManagerConfig": {
+        "kind": "interface",
+        "members": {
+          "strategy": "SyncStrategy",
+          "conflictResolution": "ConflictResolution",
+          "syncInterval?": "number",
+          "retryAttempts?": "number",
+          "retryDelay?": "number"
+        }
+      },
+      "SyncResult": {
+        "kind": "interface",
+        "members": {
+          "added": "number",
+          "updated": "number",
+          "conflicts": "number",
+          "timestamp": "number"
+        }
+      },
+      "TemporalPattern": {
+        "kind": "interface",
+        "members": {
+          "type": "\"custom\" | \"daily\" | \"weekly\" | \"monthly\"",
+          "interval": "number",
+          "peakHours?": "number[]",
+          "peakDays?": "number[]"
+        }
+      },
+      "TemporalRetrieval": {
+        "kind": "class",
+        "members": {
+          "retrieve": "(options: TemporalRetrievalOptions) => Promise<RetrievalResult>",
+          "retrieveFromWindows": "(windows: TimeWindow[], options?: Partial<TemporalRetrievalOptions>) => Promise<Map<string, RetrievalResult>>",
+          "retrieveRecent": "(period: \"hour\" | \"day\" | \"week\" | \"month\", options?: Partial<TemporalRetrievalOptions>) => Promise<RetrievalResult>",
+          "retrieveTrending": "(windowMs?: number, options?: Partial<TemporalRetrievalOptions>) => Promise<RetrievalResult>",
+          "retrieveByPattern": "(pattern: TemporalPattern, lookbackPeriods?: number, options?: Partial<TemporalRetrievalOptions>) => Promise<RetrievalResult>",
+          "getTimeline": "(options: { startTime: number; endTime: number; bucketSize: \"hour\" | \"day\" | \"week\"; namespace?: string; }) => Promise<Map<string, MemoryEntry[]>>",
+          "configure": "(config: Partial<TemporalRetrievalConfig>) => void",
+          "getConfig": "() => TemporalRetrievalConfig"
+        },
+        "constructors": [
+          "(store: MemoryStoreInterface, config?: TemporalRetrievalConfig) => TemporalRetrieval"
+        ],
+        "statics": {}
+      },
+      "TemporalRetrievalConfig": {
+        "kind": "interface",
+        "members": {
+          "decayFunction?": "TemporalDecayFunction",
+          "halfLife?": "number",
+          "customDecay?": "(ageMs: number) => number",
+          "boost?": "{ recent?: number; medium?: number; old?: number; }",
+          "recentThreshold?": "number",
+          "mediumThreshold?": "number",
+          "recencyWeight?": "number",
+          "importanceWeight?": "number",
+          "accessWeight?": "number",
+          "decayHalfLife?": "number",
+          "topK?": "number"
+        }
+      },
+      "TemporalRetrievalOptions": {
+        "kind": "interface",
+        "members": {
+          "startTime?": "number",
+          "endTime?": "number",
+          "topK?": "number",
+          "recencyWeight?": "number",
+          "importanceWeight?": "number",
+          "accessWeight?": "number",
+          "namespace?": "string",
+          "types?": "string[]",
+          "filter?": "Record<string, unknown>"
+        }
+      },
+      "Timeline": {
+        "kind": "class",
+        "members": {
+          "recordEvent": "(event: Omit<TimelineEvent, \"id\">) => void",
+          "addMarker": "(marker: Omit<TimelineMarker, \"timestamp\"> & { timestamp?: number; }) => void",
+          "getSegments": "(startTime: number, endTime: number) => Promise<TimelineSegment[]>",
+          "getEntryTimeline": "(entryId: string) => Promise<{ entry: MemoryEntry | null; events: TimelineEvent[]; createdAt: number; lastModified: number; accessHistory: number[]; }>",
+          "getActivityHeatmap": "(startTime: number, endTime: number, bucketSize?: \"hour\" | \"day\") => Promise<Map<string, { entries: number; events: number; }>>",
+          "getMarkers": "(startTime: number, endTime: number) => TimelineMarker[]",
+          "getRecentActivity": "(windowMs?: number) => { newEntries: number; updatedEntries: number; deletedEntries: number; totalAccesses: number; topAccessed: Array<{ entryId: string; accessCount: number; }>; }",
+          "getGrowthChart": "(startTime: number, endTime: number, bucketSize?: \"hour\" | \"day\" | \"week\") => Promise<Array<{ time: string; cumulativeCount: number; newCount: number; }>>",
+          "findGaps": "(startTime: number, endTime: number, minGapSize?: number) => Promise<Array<{ start: number; end: number; durationMs: number; }>>",
+          "clearEvents": "() => void",
+          "clearMarkers": "() => void",
+          "exportData": "() => { events: TimelineEvent[]; markers: TimelineMarker[]; exportedAt: number; }",
+          "importData": "(data: { events: TimelineEvent[]; markers: TimelineMarker[]; }) => void"
+        },
+        "constructors": [
+          "(store: MemoryStoreInterface, config?: TimelineConfig) => Timeline"
+        ],
+        "statics": {}
+      },
+      "TimelineConfig": {
+        "kind": "interface",
+        "members": {
+          "timeRange?": "{ start: number; end: number; }",
+          "groupBy?": "\"hour\" | \"day\" | \"week\" | \"month\"",
+          "showTypes?": "boolean",
+          "showNamespaces?": "boolean",
+          "maxEvents?": "number",
+          "autoTrack?": "boolean",
+          "segmentSize?": "\"hour\" | \"day\" | \"week\""
+        }
+      },
+      "TimelineEvent": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "type": "\"delete\" | \"add\" | \"update\" | \"access\" | \"consolidate\"",
+          "entryId": "string",
+          "timestamp": "number",
+          "details?": "Record<string, unknown>"
+        }
+      },
+      "TimelineMarker": {
+        "kind": "interface",
+        "members": {
+          "timestamp": "number",
+          "label": "string",
+          "type": "\"warning\" | \"milestone\" | \"annotation\"",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "TimelineSegment": {
+        "kind": "interface",
+        "members": {
+          "start": "number",
+          "end": "number",
+          "entries": "MemoryEntry[]",
+          "events": "TimelineEvent[]",
+          "summary?": "string"
+        }
+      },
+      "TimeWindow": {
+        "kind": "interface",
+        "members": {
+          "start": "number",
+          "end": "number",
+          "label?": "string"
+        }
+      },
+      "TimeWindows": {
+        "kind": "value",
+        "signature": "{ lastHour: () => TimeWindow; lastDay: () => TimeWindow; lastWeek: () => TimeWindow; lastMonth: () => TimeWindow; today: () => TimeWindow; yesterday: () => TimeWindow; custom: (startDate: Date, endDate: Date, label?: string) => TimeWindow; }"
+      },
+      "VectorSearchOptions": {
+        "kind": "interface",
+        "members": {
+          "topK": "number",
+          "minScore?": "number",
+          "filter?": "Record<string, unknown>",
+          "namespace?": "string"
+        }
+      },
+      "WorkingMemory": {
+        "kind": "class",
+        "members": {
+          "add": "(entry: MemoryEntry) => Promise<void>",
+          "getContext": "() => MemoryEntry[]",
+          "getContextWithAttention": "() => AttentionScore[]",
+          "attend": "(id: string) => void",
+          "setQuery": "(query: string) => void",
+          "decay": "() => void",
+          "getFocused": "(limit?: number) => MemoryEntry[]",
+          "clear": "() => void",
+          "remove": "(id: string) => boolean",
+          "size": "number",
+          "isFull": "boolean",
+          "consolidate": "(targetStore: MemoryStoreInterface) => Promise<number>",
+          "loadFromStore": "(options?: { namespace?: string; userId?: string; conversationId?: string; limit?: number; }) => Promise<void>",
+          "getSummary": "() => { size: number; maxSize: number; avgAttention: number; topTypes: Record<string, number>; }",
+          "eventNames": "() => (keyof WorkingMemoryEvents)[]",
+          "listeners": "<T extends keyof WorkingMemoryEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<WorkingMemoryEvents>[Extract<T, keyof WorkingMemoryEvents>]) => void)[]",
+          "listenerCount": "(event: keyof WorkingMemoryEvents) => number",
+          "emit": "<T extends keyof WorkingMemoryEvents>(event: T, ...args: EventEmitter.ArgumentMap<WorkingMemoryEvents>[Extract<T, keyof WorkingMemoryEvents>]) => boolean",
+          "on": "<T extends keyof WorkingMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<WorkingMemoryEvents>[Extract<T, keyof WorkingMemoryEvents>]) => void, context?: any) => WorkingMemory",
+          "addListener": "<T extends keyof WorkingMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<WorkingMemoryEvents>[Extract<T, keyof WorkingMemoryEvents>]) => void, context?: any) => WorkingMemory",
+          "once": "<T extends keyof WorkingMemoryEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<WorkingMemoryEvents>[Extract<T, keyof WorkingMemoryEvents>]) => void, context?: any) => WorkingMemory",
+          "removeListener": "<T extends keyof WorkingMemoryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<WorkingMemoryEvents>[Extract<T, keyof WorkingMemoryEvents>]) => void, context?: any, once?: boolean) => WorkingMemory",
+          "off": "<T extends keyof WorkingMemoryEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<WorkingMemoryEvents>[Extract<T, keyof WorkingMemoryEvents>]) => void, context?: any, once?: boolean) => WorkingMemory",
+          "removeAllListeners": "(event?: keyof WorkingMemoryEvents) => WorkingMemory"
+        },
+        "constructors": [
+          "(store: MemoryStoreInterface, config?: WorkingMemoryConfig) => WorkingMemory"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "WorkingMemoryConfig": {
+        "kind": "interface",
+        "members": {
+          "maxItems?": "number",
+          "maxSize?": "number",
+          "ttl?": "number",
+          "importance?": "ImportanceSource",
+          "onEvict?": "(entry: MemoryEntry) => void",
+          "attentionWindow?": "number",
+          "decayRate?": "number",
+          "relevanceThreshold?": "number",
+          "autoEvict?": "boolean"
+        }
+      },
+      "WorkingMemoryEvents": {
+        "kind": "interface",
+        "members": {
+          "overflow": "(evicted: MemoryEntry[]) => void",
+          "contextUpdate": "(context: MemoryEntry[]) => void",
+          "attention": "(entry: MemoryEntry, score: number) => void"
+        }
+      }
+    }
+  }
+}
