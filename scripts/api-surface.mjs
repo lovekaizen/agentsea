@@ -10,7 +10,12 @@
  *   removed export, changed kind or changed type   -> needs a major changeset
  *   added export or added member                    -> needs a minor (or major) changeset
  *
- *   node scripts/api-surface.mjs --check     compare built packages to snapshots (default)
+ * The level is judged against the snapshots at a base ref (origin/main by
+ * default; --base <ref> or API_SURFACE_BASE overrides), so regenerating a
+ * snapshot in the same change cannot hide an API change. The committed snapshot
+ * must also match the build.
+ *
+ *   node scripts/api-surface.mjs --check [--base <ref>]   the gate (default)
  *   node scripts/api-surface.mjs --update    rewrite snapshots from built packages
  *
  * Build the packages first. The comparison is by name, kind and printed type,
@@ -24,6 +29,7 @@ import {
   readdirSync,
   writeFileSync,
 } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -228,6 +234,59 @@ export function requiredLevel({ breaking, additions }) {
   return null;
 }
 
+/**
+ * The base ref whose snapshots the change is judged against. `--base <ref>`
+ * or API_SURFACE_BASE overrides the default, origin/main. Fails loudly when
+ * the ref does not exist, so a missing base can never pass silently.
+ */
+export function resolveBase(root, argv) {
+  const i = argv.indexOf('--base');
+  const ref =
+    (i >= 0 ? argv[i + 1] : undefined) ??
+    process.env.API_SURFACE_BASE ??
+    'origin/main';
+  try {
+    execFileSync(
+      'git',
+      ['-C', root, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`],
+      {
+        stdio: 'ignore',
+      },
+    );
+  } catch {
+    throw new Error(
+      `base ref "${ref}" not found. Fetch it (git fetch origin main) or pass --base <ref>.`,
+    );
+  }
+  return ref;
+}
+
+/** Whether the base ref has an api-surface/ directory at all. */
+export function hasSurface(root, ref) {
+  try {
+    execFileSync('git', ['-C', root, 'cat-file', '-e', `${ref}:api-surface`], {
+      stdio: 'ignore',
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Entries of the snapshot at a base ref, or null when the file is absent there. */
+export function baseEntries(root, ref, dir) {
+  try {
+    const text = execFileSync(
+      'git',
+      ['-C', root, 'show', `${ref}:api-surface/${dir}.json`],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    );
+    return JSON.parse(text).entries;
+  } catch {
+    return null;
+  }
+}
+
 function main(argv) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const snapDir = join(root, 'api-surface');
@@ -235,6 +294,23 @@ function main(argv) {
   const changesets = readChangesets(join(root, '.changeset'));
   const problems = [];
   let checked = 0;
+  let ref = null;
+  let bootstrap = false;
+  if (!update) {
+    try {
+      ref = resolveBase(root, argv);
+    } catch (e) {
+      console.error(`api-surface: ${e.message}`);
+      return 1;
+    }
+    // A base with no api-surface/ directory predates the gate: the first change
+    // that introduces it is a bootstrap, so nothing is judged against it.
+    bootstrap = !hasSurface(root, ref);
+    if (bootstrap)
+      console.log(
+        `api-surface: ${ref} has no api-surface/ yet; bootstrap, level not judged`,
+      );
+  }
 
   for (const dir of readdirSync(join(root, 'packages')).sort()) {
     const pkgDir = join(root, 'packages', dir);
@@ -265,36 +341,38 @@ function main(argv) {
       continue;
     }
 
-    if (!existsSync(snapPath)) {
-      problems.push(
-        `${name}: no snapshot. Run "node scripts/api-surface.mjs --update".`,
-      );
-      continue;
-    }
-    const recorded = JSON.parse(readFileSync(snapPath, 'utf8')).entries;
+    // The change is judged against the base branch's snapshot, so a PR cannot
+    // hide an API change by regenerating its own snapshot. A package absent at
+    // the base is new: every entry counts as an addition.
+    const base = bootstrap ? null : (baseEntries(root, ref, dir) ?? {});
     const all = { breaking: [], additions: [] };
     for (const sub of new Set([
-      ...Object.keys(recorded),
+      ...Object.keys(base ?? {}),
       ...Object.keys(current),
     ])) {
-      const d = diffSurface(recorded[sub] ?? {}, current[sub] ?? {});
+      const d = diffSurface((base ?? {})[sub] ?? {}, current[sub] ?? {});
       all.breaking.push(...d.breaking.map((x) => `${sub}: ${x}`));
       all.additions.push(...d.additions.map((x) => `${sub}: ${x}`));
     }
     checked++;
-    const need = requiredLevel(all);
-    if (!need) continue;
+    const need = bootstrap ? null : requiredLevel(all);
     const have = changesets[name];
-    if ((LEVELS[have] ?? 0) < LEVELS[need]) {
+    if (need && (LEVELS[have] ?? 0) < LEVELS[need]) {
       const lines = [...all.breaking, ...all.additions]
         .slice(0, 8)
         .map((l) => `    ${String(l)}`);
       problems.push(
-        `${name}: public API changed and needs a "${need}" changeset (found: ${have ?? 'none'}).\n${lines.join('\n')}\n    Add a changeset, then run "node scripts/api-surface.mjs --update" and commit api-surface/${dir}.json.`,
+        `${name}: public API changed since ${ref} and needs a "${need}" changeset (found: ${have ?? 'none'}).\n${lines.join('\n')}\n    Add a changeset under .changeset/.`,
       );
-    } else {
+    }
+
+    // The committed snapshot must describe the built surface, whatever the level.
+    const working = existsSync(snapPath)
+      ? JSON.parse(readFileSync(snapPath, 'utf8')).entries
+      : null;
+    if (JSON.stringify(working) !== JSON.stringify(current)) {
       problems.push(
-        `${name}: public API changed (covered by a ${have} changeset) but api-surface/${dir}.json is out of date. Run "node scripts/api-surface.mjs --update" and commit it.`,
+        `${name}: api-surface/${dir}.json is out of date. Run "node scripts/api-surface.mjs --update" and commit it.`,
       );
     }
   }
