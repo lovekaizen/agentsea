@@ -286,7 +286,7 @@ function main(argv) {
     if ((LEVELS[have] ?? 0) < LEVELS[need]) {
       const lines = [...all.breaking, ...all.additions]
         .slice(0, 8)
-        .map((l) => `    ${l}`);
+        .map((l) => `    ${String(l)}`);
       problems.push(
         `${name}: public API changed and needs a "${need}" changeset (found: ${have ?? 'none'}).\n${lines.join('\n')}\n    Add a changeset, then run "node scripts/api-surface.mjs --update" and commit api-surface/${dir}.json.`,
       );
