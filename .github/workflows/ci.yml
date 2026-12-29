@@ -32,7 +32,11 @@ jobs:
       PUPPETEER_SKIP_DOWNLOAD: 'true'
       PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: 'true'
     steps:
+      # The gate compares against origin/main's snapshots, so the history must be
+      # full, not the default shallow clone.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v2
         with:
           version: 8
