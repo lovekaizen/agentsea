@@ -1,0 +1,773 @@
+{
+  "package": "@lov3kaizen/agentsea-structured",
+  "entries": {
+    ".": {
+      "AgentSeaProviderType": {
+        "kind": "type",
+        "signature": "\"openai\" | \"anthropic\" | \"google\""
+      },
+      "analyzeSchema": {
+        "kind": "function",
+        "signature": "<T extends z.ZodType>(schema: T, opts: Required<SchemaPromptOptions>, path?: string) => FieldInfo[]"
+      },
+      "AnthropicAdapter": {
+        "kind": "class",
+        "members": {
+          "name": "\"anthropic\"",
+          "getCapabilities": "(model: string) => ProviderCapabilities",
+          "supportsJsonMode": "(_model: string) => boolean",
+          "supportsToolCalling": "(model: string) => boolean",
+          "createCompletion": "(request: ProviderRequest) => Promise<ProviderResponse>",
+          "createStreamingCompletion": "(request: ProviderRequest) => AsyncIterableIterator<ProviderStreamChunk>",
+          "formatMessages": "(messages: ChatMessage[]) => unknown",
+          "formatJsonSchema": "(schema: JsonSchema) => unknown",
+          "formatToolDefinition": "(tool: ToolDefinition) => unknown"
+        },
+        "constructors": [
+          "(client: AnthropicClient, options?: AnthropicOptions) => AnthropicAdapter"
+        ],
+        "statics": {}
+      },
+      "AnthropicOptions": {
+        "kind": "interface",
+        "members": {
+          "baseURL?": "string",
+          "metadata?": "{ user_id?: string; }"
+        }
+      },
+      "ChatMessage": {
+        "kind": "interface",
+        "members": {
+          "role": "MessageRole",
+          "content": "string",
+          "name?": "string"
+        }
+      },
+      "coerceToSchema": {
+        "kind": "function",
+        "signature": "<T extends z.ZodType>(schema: T, data: unknown) => SchemaValidationResult<z.infer<T>>"
+      },
+      "createAnthropicAdapter": {
+        "kind": "function",
+        "signature": "(client: AnthropicClient, options?: AnthropicOptions) => AnthropicAdapter"
+      },
+      "createGoogleAdapter": {
+        "kind": "function",
+        "signature": "(client: GoogleClient, options?: GoogleOptions) => GoogleAdapter"
+      },
+      "createOpenAIAdapter": {
+        "kind": "function",
+        "signature": "(client: OpenAIClient, options?: OpenAIOptions) => OpenAIAdapter"
+      },
+      "createStreamingResult": {
+        "kind": "function",
+        "signature": "<T extends z.ZodType>(_client: StructuredClient, provider: ProviderAdapter, options: StructuredRequestOptions<T>, streamingOptions?: StreamingOptions) => StreamingResult<z.infer<T>>"
+      },
+      "createStructuredClient": {
+        "kind": "function",
+        "signature": "(provider: ProviderAdapter, config?: Partial<StructuredClientConfig>) => StructuredClient"
+      },
+      "createStructuredProvider": {
+        "kind": "function",
+        "signature": "(options?: StructuredProviderOptions) => StructuredProvider"
+      },
+      "extractFieldInfo": {
+        "kind": "function",
+        "signature": "(name: string, schema: z.ZodType, path: string, opts: Required<SchemaPromptOptions>) => FieldInfo"
+      },
+      "ExtractionAttempt": {
+        "kind": "interface",
+        "members": {
+          "attempt": "number",
+          "mode": "ExtractionMode",
+          "success": "boolean",
+          "duration": "number",
+          "rawResponse?": "string",
+          "error?": "string",
+          "validationErrors?": "ValidationError[]"
+        }
+      },
+      "ExtractionMetadata": {
+        "kind": "interface",
+        "members": {
+          "totalAttempts": "number",
+          "totalDuration": "number",
+          "finalMode": "ExtractionMode",
+          "tokenUsage?": "TokenUsage",
+          "attempts": "ExtractionAttempt[]",
+          "model": "string"
+        }
+      },
+      "ExtractionMode": {
+        "kind": "type",
+        "signature": "\"json\" | \"tool\" | \"prompt\" | \"hybrid\""
+      },
+      "ExtractionModeConfig": {
+        "kind": "type",
+        "signature": "ExtractionMode | JsonModeConfig | ToolModeConfig | PromptModeConfig | HybridModeConfig"
+      },
+      "ExtractionResult": {
+        "kind": "interface",
+        "members": {
+          "success": "boolean",
+          "data?": "T",
+          "error?": "Error",
+          "raw?": "string",
+          "metadata": "ExtractionMetadata"
+        }
+      },
+      "Extractors": {
+        "kind": "value",
+        "signature": "{ list<T extends z.ZodType>(itemSchema: T, options?: { minItems?: number; maxItems?: number; }): z.ZodArray<T>; entity<T extends z.ZodRawShape>(shape: T): z.ZodObject<T>; classification<T extends [string, ...string[]]>(categories: T, options?: { confidence?: boolean; }): z.ZodType; sentiment(): z.ZodType; keyValue(): z.ZodType; summary(options?: { maxLength?: number; }): z.ZodType; }"
+      },
+      "FieldConstraint": {
+        "kind": "interface",
+        "members": {
+          "type": "string",
+          "value": "unknown",
+          "description": "string"
+        }
+      },
+      "FieldInfo": {
+        "kind": "interface",
+        "members": {
+          "path": "string",
+          "name": "string",
+          "zodType": "string",
+          "jsonType": "string",
+          "description?": "string",
+          "required": "boolean",
+          "hasDefault": "boolean",
+          "defaultValue?": "unknown",
+          "constraints": "FieldConstraint[]",
+          "children?": "FieldInfo[]"
+        }
+      },
+      "FieldParseUpdate": {
+        "kind": "interface",
+        "members": {
+          "path": "string[]",
+          "value": "unknown",
+          "complete": "boolean"
+        }
+      },
+      "FieldUpdate": {
+        "kind": "interface",
+        "members": {
+          "path": "string",
+          "value": "unknown",
+          "complete": "boolean",
+          "timestamp": "number"
+        }
+      },
+      "FixHintConfig": {
+        "kind": "interface",
+        "members": {
+          "includeErrors?": "boolean",
+          "includeExamples?": "boolean",
+          "suggestFixes?": "boolean",
+          "customHints?": "(errors: ValidationError[], schema: z.ZodType) => string"
+        }
+      },
+      "formatZodErrors": {
+        "kind": "function",
+        "signature": "(error: ZodError) => ValidationErrorDetail[]"
+      },
+      "generateExample": {
+        "kind": "function",
+        "signature": "(schema: JsonSchema, maxDepth: number, depth?: number) => unknown"
+      },
+      "GenericCompletionFn": {
+        "kind": "type",
+        "signature": "(messages: ChatMessage[], options: GenericCompletionOptions) => Promise<string>"
+      },
+      "GenericCompletionOptions": {
+        "kind": "interface",
+        "members": {
+          "model": "string",
+          "temperature?": "number",
+          "maxTokens?": "number",
+          "systemPrompt?": "string"
+        }
+      },
+      "getPartialState": {
+        "kind": "function",
+        "signature": "<T>(schema: z.ZodType<T>, partial: Partial<T>) => PartialState<T>"
+      },
+      "getValidationHints": {
+        "kind": "function",
+        "signature": "<T extends z.ZodType>(schema: T, data: unknown) => string[]"
+      },
+      "GoogleAdapter": {
+        "kind": "class",
+        "members": {
+          "name": "\"google\"",
+          "getCapabilities": "(model: string) => ProviderCapabilities",
+          "supportsJsonMode": "(model: string) => boolean",
+          "supportsToolCalling": "(model: string) => boolean",
+          "createCompletion": "(request: ProviderRequest) => Promise<ProviderResponse>",
+          "createStreamingCompletion": "(request: ProviderRequest) => AsyncIterableIterator<ProviderStreamChunk>",
+          "formatMessages": "(messages: ChatMessage[]) => unknown",
+          "formatJsonSchema": "(schema: JsonSchema) => unknown",
+          "formatToolDefinition": "(tool: ToolDefinition) => unknown"
+        },
+        "constructors": [
+          "(client: GoogleClient, options?: GoogleOptions) => GoogleAdapter"
+        ],
+        "statics": {}
+      },
+      "GoogleOptions": {
+        "kind": "interface",
+        "members": {
+          "generationConfig?": "{ responseMimeType?: \"application/json\"; responseSchema?: JsonSchema; }",
+          "safetySettings?": "unknown[]"
+        }
+      },
+      "HybridModeConfig": {
+        "kind": "interface",
+        "members": {
+          "mode": "\"hybrid\"",
+          "fallbackOrder?": "ExtractionMode[]"
+        }
+      },
+      "IncrementalJsonParser": {
+        "kind": "class",
+        "members": {
+          "feed": "(chunk: string) => FieldParseUpdate[]",
+          "getResult": "() => Record<string, unknown>",
+          "reset": "() => void"
+        },
+        "constructors": ["() => IncrementalJsonParser"],
+        "statics": {}
+      },
+      "JsonModeConfig": {
+        "kind": "interface",
+        "members": {
+          "mode": "\"json\"",
+          "strict?": "boolean"
+        }
+      },
+      "JsonSchema": {
+        "kind": "interface",
+        "members": {
+          "$schema?": "string",
+          "type?": "string | string[]",
+          "properties?": "Record<string, JsonSchema>",
+          "items?": "JsonSchema | JsonSchema[]",
+          "required?": "string[]",
+          "enum?": "unknown[]",
+          "const?": "unknown",
+          "anyOf?": "JsonSchema[]",
+          "oneOf?": "JsonSchema[]",
+          "allOf?": "JsonSchema[]",
+          "not?": "JsonSchema",
+          "if?": "JsonSchema",
+          "then?": "JsonSchema",
+          "else?": "JsonSchema",
+          "description?": "string",
+          "default?": "unknown",
+          "examples?": "unknown[]",
+          "minimum?": "number",
+          "maximum?": "number",
+          "exclusiveMinimum?": "number",
+          "exclusiveMaximum?": "number",
+          "minLength?": "number",
+          "maxLength?": "number",
+          "pattern?": "string",
+          "minItems?": "number",
+          "maxItems?": "number",
+          "uniqueItems?": "boolean",
+          "minProperties?": "number",
+          "maxProperties?": "number",
+          "additionalProperties?": "boolean | JsonSchema",
+          "format?": "string",
+          "$ref?": "string",
+          "$defs?": "Record<string, JsonSchema>"
+        }
+      },
+      "JsonToken": {
+        "kind": "interface",
+        "members": {
+          "type": "JsonTokenType",
+          "value": "string",
+          "path": "string[]",
+          "complete": "boolean"
+        }
+      },
+      "JsonTokenType": {
+        "kind": "type",
+        "signature": "\"string\" | \"number\" | \"boolean\" | \"object_start\" | \"object_end\" | \"array_start\" | \"array_end\" | \"key\" | \"null\" | \"colon\" | \"comma\""
+      },
+      "matchesSchema": {
+        "kind": "function",
+        "signature": "<T extends z.ZodType>(schema: T, data: unknown) => boolean"
+      },
+      "MessageRole": {
+        "kind": "type",
+        "signature": "\"system\" | \"user\" | \"assistant\""
+      },
+      "OpenAIAdapter": {
+        "kind": "class",
+        "members": {
+          "name": "\"openai\"",
+          "getCapabilities": "(model: string) => ProviderCapabilities",
+          "supportsJsonMode": "(model: string) => boolean",
+          "supportsToolCalling": "(model: string) => boolean",
+          "createCompletion": "(request: ProviderRequest) => Promise<ProviderResponse>",
+          "createStreamingCompletion": "(request: ProviderRequest) => AsyncIterableIterator<ProviderStreamChunk>",
+          "formatMessages": "(messages: ChatMessage[]) => unknown",
+          "formatJsonSchema": "(schema: JsonSchema) => unknown",
+          "formatToolDefinition": "(tool: ToolDefinition) => unknown"
+        },
+        "constructors": [
+          "(client: OpenAIClient, _options?: OpenAIOptions) => OpenAIAdapter"
+        ],
+        "statics": {}
+      },
+      "OpenAIOptions": {
+        "kind": "interface",
+        "members": {
+          "organization?": "string",
+          "baseURL?": "string",
+          "responseFormat?": "{ type: \"json_object\" | \"json_schema\"; json_schema?: { name: string; schema: JsonSchema; strict?: boolean; }; }"
+        }
+      },
+      "ParserState": {
+        "kind": "interface",
+        "members": {
+          "currentPath": "string[]",
+          "depth": "number",
+          "buffer": "string",
+          "partial": "Record<string, unknown>",
+          "inString": "boolean",
+          "inEscape": "boolean",
+          "currentString": "string",
+          "currentKey": "string",
+          "containerStack": "(\"object\" | \"array\")[]"
+        }
+      },
+      "PartialState": {
+        "kind": "interface",
+        "members": {
+          "data": "Partial<T>",
+          "completedFields": "string[]",
+          "inProgressFields": "string[]",
+          "completionPercent": "number",
+          "isValid": "boolean"
+        }
+      },
+      "PromptModeConfig": {
+        "kind": "interface",
+        "members": {
+          "mode": "\"prompt\"",
+          "format?": "\"json-schema\" | \"typescript\" | \"examples\"",
+          "position?": "\"system\" | \"user\" | \"suffix\"",
+          "includeExamples?": "boolean"
+        }
+      },
+      "ProviderAdapter": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "getCapabilities": "(model: string) => ProviderCapabilities",
+          "supportsJsonMode": "(model: string) => boolean",
+          "supportsToolCalling": "(model: string) => boolean",
+          "createCompletion": "(request: ProviderRequest) => Promise<ProviderResponse>",
+          "createStreamingCompletion": "(request: ProviderRequest) => AsyncIterableIterator<ProviderStreamChunk>",
+          "formatMessages": "(messages: ChatMessage[]) => unknown",
+          "formatJsonSchema": "(schema: JsonSchema) => unknown",
+          "formatToolDefinition": "(tool: ToolDefinition) => unknown"
+        }
+      },
+      "ProviderCapabilities": {
+        "kind": "interface",
+        "members": {
+          "jsonMode": "boolean",
+          "strictJsonMode": "boolean",
+          "toolCalling": "boolean",
+          "streaming": "boolean",
+          "systemMessages": "boolean",
+          "maxContextWindow?": "number",
+          "maxOutputTokens?": "number"
+        }
+      },
+      "ProviderFactoryOptions": {
+        "kind": "type",
+        "signature": "{ type: \"openai\"; client: unknown; options?: OpenAIOptions; } | { type: \"anthropic\"; client: unknown; options?: AnthropicOptions; } | { type: \"google\"; client: unknown; options?: GoogleOptions; } | { type: \"generic\"; completionFn: GenericCompletionFn; }"
+      },
+      "ProviderRequest": {
+        "kind": "interface",
+        "members": {
+          "model": "string",
+          "messages": "ChatMessage[]",
+          "mode": "ExtractionMode",
+          "jsonSchema?": "JsonSchema",
+          "toolDefinition?": "ToolDefinition",
+          "temperature?": "number",
+          "maxTokens?": "number",
+          "stream?": "boolean",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "ProviderResponse": {
+        "kind": "interface",
+        "members": {
+          "content": "string",
+          "usage?": "TokenUsage",
+          "finishReason?": "string",
+          "toolCalls?": "ProviderToolCall[]",
+          "raw?": "unknown"
+        }
+      },
+      "ProviderStreamChunk": {
+        "kind": "interface",
+        "members": {
+          "content": "string",
+          "isFinal": "boolean",
+          "finishReason?": "string",
+          "usage?": "TokenUsage",
+          "toolCallDeltas?": "ProviderToolCallDelta[]"
+        }
+      },
+      "ProviderToolCall": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "arguments": "string"
+        }
+      },
+      "ProviderToolCallDelta": {
+        "kind": "interface",
+        "members": {
+          "index": "number",
+          "id?": "string",
+          "name?": "string",
+          "arguments?": "string"
+        }
+      },
+      "RecoveryConfig": {
+        "kind": "interface",
+        "members": {
+          "repairJson?": "boolean",
+          "extractFromMarkdown?": "boolean",
+          "coerceTypes?": "boolean",
+          "usePartial?": "boolean"
+        }
+      },
+      "RetryCondition": {
+        "kind": "type",
+        "signature": "\"parse_error\" | \"validation_error\" | \"incomplete_response\" | \"empty_response\" | \"rate_limit\" | \"timeout\""
+      },
+      "RetryConfig": {
+        "kind": "interface",
+        "members": {
+          "maxAttempts": "number",
+          "backoffMultiplier": "number",
+          "initialDelay": "number",
+          "maxDelay": "number",
+          "retryOn": "RetryCondition[]",
+          "fixHints?": "FixHintConfig",
+          "recovery?": "RecoveryConfig"
+        }
+      },
+      "SchemaAnalysis": {
+        "kind": "interface",
+        "members": {
+          "rootType": "string",
+          "fieldPaths": "string[]",
+          "requiredFields": "string[]",
+          "optionalFields": "string[]",
+          "hasRecursion": "boolean",
+          "hasUnions": "boolean",
+          "hasArrays": "boolean",
+          "maxDepth": "number",
+          "complexity": "number"
+        }
+      },
+      "SchemaExample": {
+        "kind": "interface",
+        "members": {
+          "value": "unknown",
+          "description?": "string",
+          "isValid": "boolean"
+        }
+      },
+      "SchemaFormat": {
+        "kind": "type",
+        "signature": "\"json-schema\" | \"typescript\" | \"examples\" | \"natural\""
+      },
+      "SchemaPrompt": {
+        "kind": "interface",
+        "members": {
+          "text": "string",
+          "format": "SchemaFormat",
+          "jsonSchema?": "JsonSchema",
+          "typeScript?": "string"
+        }
+      },
+      "SchemaPromptGenerator": {
+        "kind": "value",
+        "signature": "{ toJsonSchema: <T extends z.ZodType>(schema: T, options?: SchemaPromptOptions) => SchemaPrompt; toTypeScript: <T extends z.ZodType>(schema: T, options?: SchemaPromptOptions) => SchemaPrompt; toNatural: <T extends z.ZodType>(schema: T, options?: SchemaPromptOptions) => SchemaPrompt; toExamples: <T extends z.ZodType>(schema: T, options?: SchemaPromptOptions) => SchemaPrompt; generateExample: typeof generateExample; }"
+      },
+      "SchemaPromptOptions": {
+        "kind": "interface",
+        "members": {
+          "format?": "SchemaFormat",
+          "includeDescriptions?": "boolean",
+          "includeExamples?": "boolean",
+          "includeConstraints?": "boolean",
+          "maxDepth?": "number",
+          "indent?": "number"
+        }
+      },
+      "schemaToPrompt": {
+        "kind": "function",
+        "signature": "<T extends z.ZodType>(schema: T, options?: SchemaPromptOptions) => SchemaPrompt"
+      },
+      "SchemaValidationResult": {
+        "kind": "interface",
+        "members": {
+          "success": "boolean",
+          "data?": "T",
+          "errors?": "ValidationErrorDetail[]"
+        }
+      },
+      "SchemaValidator": {
+        "kind": "value",
+        "signature": "{ validate: typeof validateSchema; validateOrThrow: typeof validateSchemaOrThrow; validatePartial: typeof validatePartial; matches: typeof matchesSchema; coerce: typeof coerceToSchema; getHints: typeof getValidationHints; formatErrors: typeof formatZodErrors; }"
+      },
+      "SchemaWithExamples": {
+        "kind": "interface",
+        "members": {
+          "schema": "T",
+          "examples": "z.TypeOf<T>[]"
+        }
+      },
+      "StreamChunk": {
+        "kind": "interface",
+        "members": {
+          "content": "string",
+          "isFinal": "boolean",
+          "usage?": "TokenUsage",
+          "index": "number"
+        }
+      },
+      "StreamingOptions": {
+        "kind": "interface",
+        "members": {
+          "yieldPartials?": "boolean",
+          "validatePartials?": "boolean",
+          "minFieldsBeforeYield?": "number",
+          "onFieldComplete?": "(path: string, value: unknown) => void",
+          "onPartial?": "(partial: unknown, path: string | null) => void",
+          "onError?": "(error: Error) => void"
+        }
+      },
+      "StreamingResult": {
+        "kind": "interface",
+        "members": {
+          "partials": "() => AsyncIterableIterator<Partial<T>>",
+          "fields": "() => AsyncIterableIterator<FieldUpdate>",
+          "final": "() => Promise<T>",
+          "onPartial": "(callback: (partial: Partial<T>, path: string | null) => void) => void",
+          "onField": "(callback: (path: string, value: unknown) => void) => void",
+          "onComplete": "(callback: (result: T) => void) => void",
+          "onError": "(callback: (error: Error) => void) => void",
+          "cancel": "() => void",
+          "isComplete": "boolean",
+          "current": "Partial<T>"
+        }
+      },
+      "StreamMetadata": {
+        "kind": "interface",
+        "members": {
+          "totalChunks": "number",
+          "totalChars": "number",
+          "startTime": "number",
+          "endTime?": "number",
+          "usage?": "TokenUsage",
+          "model?": "string"
+        }
+      },
+      "StructuredClient": {
+        "kind": "class",
+        "members": {
+          "extract": "<T extends z.ZodType>(options: StructuredRequestOptions<T>) => Promise<ExtractionResult<z.infer<T>>>",
+          "extractStream": "<T extends z.ZodType>(options: StructuredRequestOptions<T>, streamingOptions?: StreamingOptions) => Promise<StreamingResult<z.infer<T>>>",
+          "getProviderCapabilities": "(model: string) => ProviderCapabilities",
+          "supportsMode": "(mode: ExtractionMode, model: string) => boolean",
+          "eventNames": "() => (keyof StructuredClientEvents)[]",
+          "listeners": "<T extends keyof StructuredClientEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<StructuredClientEvents>[Extract<T, keyof StructuredClientEvents>]) => void)[]",
+          "listenerCount": "(event: keyof StructuredClientEvents) => number",
+          "emit": "<T extends keyof StructuredClientEvents>(event: T, ...args: EventEmitter.ArgumentMap<StructuredClientEvents>[Extract<T, keyof StructuredClientEvents>]) => boolean",
+          "on": "<T extends keyof StructuredClientEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<StructuredClientEvents>[Extract<T, keyof StructuredClientEvents>]) => void, context?: any) => StructuredClient",
+          "addListener": "<T extends keyof StructuredClientEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<StructuredClientEvents>[Extract<T, keyof StructuredClientEvents>]) => void, context?: any) => StructuredClient",
+          "once": "<T extends keyof StructuredClientEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<StructuredClientEvents>[Extract<T, keyof StructuredClientEvents>]) => void, context?: any) => StructuredClient",
+          "removeListener": "<T extends keyof StructuredClientEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<StructuredClientEvents>[Extract<T, keyof StructuredClientEvents>]) => void, context?: any, once?: boolean) => StructuredClient",
+          "off": "<T extends keyof StructuredClientEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<StructuredClientEvents>[Extract<T, keyof StructuredClientEvents>]) => void, context?: any, once?: boolean) => StructuredClient",
+          "removeAllListeners": "(event?: keyof StructuredClientEvents) => StructuredClient"
+        },
+        "constructors": [
+          "(provider: ProviderAdapter, config?: Partial<StructuredClientConfig>) => StructuredClient"
+        ],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "StructuredClientConfig": {
+        "kind": "interface",
+        "members": {
+          "defaultModel?": "string",
+          "defaultMode?": "ExtractionMode",
+          "defaultRetry?": "Partial<RetryConfig>",
+          "enableFixHints?": "boolean",
+          "validatePartials?": "boolean",
+          "providerOptions?": "Record<string, unknown>"
+        }
+      },
+      "StructuredError": {
+        "kind": "class",
+        "members": {
+          "code": "string",
+          "attempts": "ExtractionAttempt[]",
+          "validationErrors?": "ValidationError[]",
+          "partial?": "unknown",
+          "name": "string",
+          "message": "string",
+          "stack?": "string",
+          "cause?": "unknown"
+        },
+        "constructors": [
+          "(message: string, code: string, attempts: ExtractionAttempt[], validationErrors?: ValidationError[], partial?: unknown) => StructuredError"
+        ],
+        "statics": {}
+      },
+      "StructuredProvider": {
+        "kind": "class",
+        "members": {
+          "registerProvider": "(name: string, agentSeaClient: AgentSeaClient, setAsDefault?: boolean) => StructuredProvider",
+          "getClient": "(name?: string) => StructuredClient",
+          "extract": "<T extends z.ZodType>(schema: T, prompt: string | ChatMessage[], options?: { model?: string; provider?: string; mode?: ExtractionModeConfig; temperature?: number; maxTokens?: number; }) => Promise<ExtractionResult<z.infer<T>>>",
+          "extractStream": "<T extends z.ZodType>(schema: T, prompt: string | ChatMessage[], options?: { model?: string; provider?: string; mode?: ExtractionModeConfig; streaming?: StreamingOptions; }) => Promise<StreamingResult<z.infer<T>>>",
+          "createExtractor": "<T extends z.ZodType>(schema: T, options?: { model?: string; provider?: string; mode?: ExtractionModeConfig; }) => TypedExtractor<z.infer<T>>"
+        },
+        "constructors": [
+          "(options?: StructuredProviderOptions) => StructuredProvider"
+        ],
+        "statics": {}
+      },
+      "StructuredProviderOptions": {
+        "kind": "interface",
+        "members": {
+          "defaultModel?": "string",
+          "defaultMode?": "ExtractionModeConfig",
+          "enableFixHints?": "boolean",
+          "validatePartials?": "boolean",
+          "maxRetries?": "number"
+        }
+      },
+      "StructuredProviderType": {
+        "kind": "type",
+        "signature": "\"openai\" | \"anthropic\" | \"google\" | \"generic\""
+      },
+      "StructuredRequestOptions": {
+        "kind": "interface",
+        "members": {
+          "model": "string",
+          "messages": "ChatMessage[]",
+          "response_format": "T",
+          "mode?": "ExtractionModeConfig",
+          "retry?": "Partial<RetryConfig>",
+          "temperature?": "number",
+          "maxTokens?": "number",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "tokenizeJson": {
+        "kind": "function",
+        "signature": "(json: string) => JsonToken[]"
+      },
+      "TokenUsage": {
+        "kind": "interface",
+        "members": {
+          "promptTokens": "number",
+          "completionTokens": "number",
+          "totalTokens": "number"
+        }
+      },
+      "ToolCall": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "arguments": "unknown"
+        }
+      },
+      "ToolDefinition": {
+        "kind": "interface",
+        "members": {
+          "type": "\"function\"",
+          "function": "{ name: string; description: string; parameters: JsonSchema; strict?: boolean; }"
+        }
+      },
+      "ToolModeConfig": {
+        "kind": "interface",
+        "members": {
+          "mode": "\"tool\"",
+          "toolName?": "string",
+          "toolDescription?": "string"
+        }
+      },
+      "TypedExtractor": {
+        "kind": "class",
+        "members": {
+          "extract": "(prompt: string | ChatMessage[], overrideOptions?: { model?: string; temperature?: number; maxTokens?: number; }) => Promise<ExtractionResult<T>>",
+          "extractStream": "(prompt: string | ChatMessage[], streamingOptions?: StreamingOptions) => Promise<StreamingResult<T>>",
+          "getSchema": "() => z.ZodType<T>"
+        },
+        "constructors": [
+          "<T>(provider: StructuredProvider, schema: z.ZodType<T>, options?: { model?: string; provider?: string; mode?: ExtractionModeConfig; } | undefined) => TypedExtractor<T>"
+        ],
+        "statics": {}
+      },
+      "validatePartial": {
+        "kind": "function",
+        "signature": "<T extends z.ZodType>(schema: T, data: unknown, options?: { requiredFields?: string[]; }) => SchemaValidationResult<Partial<z.infer<T>>>"
+      },
+      "validateSchema": {
+        "kind": "function",
+        "signature": "<T extends z.ZodType>(schema: T, data: unknown) => SchemaValidationResult<z.infer<T>>"
+      },
+      "validateSchemaOrThrow": {
+        "kind": "function",
+        "signature": "<T extends z.ZodType>(schema: T, data: unknown) => z.infer<T>"
+      },
+      "ValidationError": {
+        "kind": "interface",
+        "members": {
+          "path": "(string | number)[]",
+          "message": "string",
+          "expected?": "string",
+          "received?": "unknown",
+          "code?": "string"
+        }
+      },
+      "ValidationErrorDetail": {
+        "kind": "interface",
+        "members": {
+          "path": "(string | number)[]",
+          "message": "string",
+          "expected?": "string",
+          "received?": "unknown",
+          "code": "string"
+        }
+      },
+      "zodToJsonSchema": {
+        "kind": "function",
+        "signature": "<T extends z.ZodType>(schema: T) => JsonSchema"
+      }
+    }
+  }
+}

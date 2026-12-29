@@ -1,0 +1,3049 @@
+{
+  "package": "@lov3kaizen/agentsea-evaluate",
+  "entries": {
+    ".": {
+      "ABMetricResult": {
+        "kind": "interface",
+        "members": {
+          "control": "MetricSummary",
+          "treatment": "MetricSummary",
+          "difference": "number",
+          "differencePercent": "number",
+          "pValue": "number",
+          "isSignificant": "boolean",
+          "winner": "\"control\" | \"treatment\" | \"none\""
+        }
+      },
+      "ABTest": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "config": "ABTestConfig",
+          "status": "ABTestStatus",
+          "startedAt?": "number",
+          "completedAt?": "number",
+          "results?": "ABTestResults"
+        }
+      },
+      "ABTestConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description?": "string",
+          "variants": "ABTestVariants",
+          "trafficSplit": "number",
+          "metrics": "string[]",
+          "minSamples": "number",
+          "significanceLevel?": "number",
+          "maxDuration?": "number"
+        }
+      },
+      "ABTestResults": {
+        "kind": "interface",
+        "members": {
+          "controlSamples": "number",
+          "treatmentSamples": "number",
+          "metrics": "Record<string, ABMetricResult>",
+          "winner": "\"control\" | \"treatment\" | \"none\"",
+          "isSignificant": "boolean",
+          "confidence": "number",
+          "recommendation": "string"
+        }
+      },
+      "ABTestRunner": {
+        "kind": "class",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "start": "() => Promise<void>",
+          "stop": "() => ABTestResults",
+          "pause": "() => void",
+          "resume": "() => void",
+          "assignVariant": "() => \"control\" | \"treatment\"",
+          "recordSample": "(variant: \"control\" | \"treatment\", sampleId: string, scores: Record<string, number>) => void",
+          "getResults": "() => ABTestResults",
+          "getStatus": "() => ABTestStatus",
+          "getConfig": "() => ABTestConfig",
+          "getTimestamps": "() => { startedAt?: number; completedAt?: number; }",
+          "eventNames": "() => (keyof ABTestEvents)[]",
+          "listeners": "<T extends keyof ABTestEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<ABTestEvents>[Extract<T, keyof ABTestEvents>]) => void)[]",
+          "listenerCount": "(event: keyof ABTestEvents) => number",
+          "emit": "<T extends keyof ABTestEvents>(event: T, ...args: EventEmitter.ArgumentMap<ABTestEvents>[Extract<T, keyof ABTestEvents>]) => boolean",
+          "on": "<T extends keyof ABTestEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ABTestEvents>[Extract<T, keyof ABTestEvents>]) => void, context?: any) => ABTestRunner",
+          "addListener": "<T extends keyof ABTestEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ABTestEvents>[Extract<T, keyof ABTestEvents>]) => void, context?: any) => ABTestRunner",
+          "once": "<T extends keyof ABTestEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ABTestEvents>[Extract<T, keyof ABTestEvents>]) => void, context?: any) => ABTestRunner",
+          "removeListener": "<T extends keyof ABTestEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ABTestEvents>[Extract<T, keyof ABTestEvents>]) => void, context?: any, once?: boolean) => ABTestRunner",
+          "off": "<T extends keyof ABTestEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ABTestEvents>[Extract<T, keyof ABTestEvents>]) => void, context?: any, once?: boolean) => ABTestRunner",
+          "removeAllListeners": "(event?: keyof ABTestEvents) => ABTestRunner"
+        },
+        "constructors": ["(config: ABTestConfig) => ABTestRunner"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "ABTestStatus": {
+        "kind": "type",
+        "signature": "\"draft\" | \"running\" | \"paused\" | \"completed\" | \"cancelled\""
+      },
+      "ABTestVariants": {
+        "kind": "interface",
+        "members": {
+          "control": "VariantConfig",
+          "treatment": "VariantConfig"
+        }
+      },
+      "Accuracy": {
+        "kind": "class",
+        "members": {
+          "type": "\"accuracy\"",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "name": "string",
+          "passes": "(score: number) => boolean"
+        },
+        "constructors": ["(config?: AccuracyMetricConfig) => Accuracy"],
+        "statics": {}
+      },
+      "AccuracyMetricConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"exact\" | \"fuzzy\" | \"semantic\"",
+          "caseSensitive?": "boolean",
+          "ignoreWhitespace?": "boolean",
+          "similarityThreshold?": "number",
+          "name?": "string",
+          "threshold?": "number",
+          "weight?": "number",
+          "scoreRange?": "ScoreRange"
+        }
+      },
+      "AgentContext": {
+        "kind": "interface",
+        "members": {
+          "conversationId": "string",
+          "messages": "AgentMessage[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "AgentEvaluationResult": {
+        "kind": "interface",
+        "members": {
+          "overallScore": "number",
+          "categoryScores": "Record<string, number>",
+          "categoryResults": "Record<string, PipelineEvaluationResult>",
+          "recommendations": "string[]",
+          "summary": "{ totalTests: number; passed: number; failed: number; passRate: number; }"
+        }
+      },
+      "AgentEvaluator": {
+        "kind": "class",
+        "members": {
+          "evaluate": "(agent: AgentInterface) => Promise<AgentEvaluationResult>",
+          "benchmark": "(agent: AgentInterface, sampleSize?: number) => Promise<{ score: number; latencyMs: number; }>",
+          "addScenario": "(scenario: EvaluationScenario) => void",
+          "getScenarios": "() => EvaluationScenario[]"
+        },
+        "constructors": ["(options: AgentEvaluatorOptions) => AgentEvaluator"],
+        "statics": {}
+      },
+      "AgentEvaluatorOptions": {
+        "kind": "interface",
+        "members": {
+          "pipeline": "EvaluationPipeline",
+          "scenarios": "EvaluationScenario[]"
+        }
+      },
+      "AgentInterface": {
+        "kind": "interface",
+        "members": {
+          "execute": "(input: string, context?: unknown) => Promise<string>"
+        }
+      },
+      "AgentMessage": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "role": "\"user\" | \"assistant\"",
+          "content": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "AggregationMetric": {
+        "kind": "type",
+        "signature": "\"thumbsUpRate\" | \"avgRating\" | \"correctionRate\" | \"preferenceWinRate\" | \"count\" | \"avgCriteriaRating\""
+      },
+      "AggregationOptions": {
+        "kind": "interface",
+        "members": {
+          "groupBy?": "\"model\" | \"userId\" | \"hour\" | \"day\" | \"week\" | \"month\"",
+          "metrics": "AggregationMetric[]",
+          "timeRange?": "{ start: number; end: number; }",
+          "filters?": "FeedbackQueryOptions"
+        }
+      },
+      "AggregationResult": {
+        "kind": "interface",
+        "members": {
+          "groupKey": "string",
+          "metrics": "Record<AggregationMetric, number>",
+          "count": "number"
+        }
+      },
+      "Alert": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "rule": "AlertRule",
+          "metric": "string",
+          "currentValue": "number",
+          "threshold": "number",
+          "severity": "\"info\" | \"warning\" | \"critical\"",
+          "message": "string",
+          "triggeredAt": "number",
+          "resolvedAt?": "number",
+          "acknowledged?": "boolean",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "AlertChannelConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "AlertChannelType",
+          "webhook?": "string",
+          "to?": "string[]",
+          "apiKey?": "string",
+          "channel?": "string",
+          "smtp?": "{ host: string; port?: number; secure?: boolean; auth?: { user: string; pass: string; }; }",
+          "from?": "string",
+          "routingKey?": "string"
+        }
+      },
+      "AlertChannelType": {
+        "kind": "type",
+        "signature": "\"slack\" | \"email\" | \"webhook\" | \"pagerduty\""
+      },
+      "AlertManager": {
+        "kind": "class",
+        "members": {
+          "addRule": "(rule: AlertRule) => void",
+          "removeRule": "(metric: string) => boolean",
+          "check": "(metric: string, value: number) => Alert | null",
+          "resolveAlert": "(metric: string) => void",
+          "acknowledgeAlert": "(alertId: string) => boolean",
+          "getActiveAlerts": "() => Alert[]",
+          "getAlertCount": "() => number",
+          "getRules": "() => AlertRule[]",
+          "eventNames": "() => (keyof AlertManagerEvents)[]",
+          "listeners": "<T extends keyof AlertManagerEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<AlertManagerEvents>[Extract<T, keyof AlertManagerEvents>]) => void)[]",
+          "listenerCount": "(event: keyof AlertManagerEvents) => number",
+          "emit": "<T extends keyof AlertManagerEvents>(event: T, ...args: EventEmitter.ArgumentMap<AlertManagerEvents>[Extract<T, keyof AlertManagerEvents>]) => boolean",
+          "on": "<T extends keyof AlertManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AlertManagerEvents>[Extract<T, keyof AlertManagerEvents>]) => void, context?: any) => AlertManager",
+          "addListener": "<T extends keyof AlertManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AlertManagerEvents>[Extract<T, keyof AlertManagerEvents>]) => void, context?: any) => AlertManager",
+          "once": "<T extends keyof AlertManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AlertManagerEvents>[Extract<T, keyof AlertManagerEvents>]) => void, context?: any) => AlertManager",
+          "removeListener": "<T extends keyof AlertManagerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<AlertManagerEvents>[Extract<T, keyof AlertManagerEvents>]) => void, context?: any, once?: boolean) => AlertManager",
+          "off": "<T extends keyof AlertManagerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<AlertManagerEvents>[Extract<T, keyof AlertManagerEvents>]) => void, context?: any, once?: boolean) => AlertManager",
+          "removeAllListeners": "(event?: keyof AlertManagerEvents) => AlertManager"
+        },
+        "constructors": ["(config: AlertManagerConfig) => AlertManager"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "AlertManagerConfig": {
+        "kind": "interface",
+        "members": {
+          "channels": "AlertChannelConfig[]",
+          "rules?": "Record<string, AlertRule>",
+          "cooldownMs?": "number",
+          "groupingWindow?": "number"
+        }
+      },
+      "AlertNotification": {
+        "kind": "interface",
+        "members": {
+          "alertId": "string",
+          "channel": "AlertChannelType",
+          "sentAt": "number",
+          "success": "boolean",
+          "error?": "string"
+        }
+      },
+      "AlertRule": {
+        "kind": "interface",
+        "members": {
+          "metric": "string",
+          "threshold": "number",
+          "direction": "\"above\" | \"below\"",
+          "window?": "number",
+          "minSamples?": "number",
+          "severity?": "\"info\" | \"warning\" | \"critical\""
+        }
+      },
+      "Annotation": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "itemId": "string",
+          "annotatorId": "string",
+          "value": "Record<string, unknown>",
+          "explanation?": "string",
+          "confidence?": "number",
+          "duration": "number",
+          "createdAt": "number",
+          "isGold?": "boolean",
+          "quality?": "AnnotationQuality"
+        }
+      },
+      "AnnotationEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "AnnotationEventType",
+          "taskId": "string",
+          "itemId?": "string",
+          "annotatorId?": "string",
+          "data?": "Record<string, unknown>",
+          "timestamp": "number"
+        }
+      },
+      "AnnotationEventType": {
+        "kind": "type",
+        "signature": "\"task:created\" | \"task:started\" | \"task:paused\" | \"task:completed\" | \"item:assigned\" | \"item:annotated\" | \"item:flagged\" | \"item:consensus_reached\" | \"annotator:joined\" | \"annotator:warning\" | \"quality:alert\""
+      },
+      "AnnotationItem": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "taskId": "string",
+          "data": "Record<string, unknown>",
+          "status": "AnnotationItemStatus",
+          "priority": "number",
+          "assignedTo?": "string[]",
+          "annotations": "Annotation[]",
+          "consensus?": "ConsensusResult",
+          "createdAt": "number",
+          "updatedAt": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "AnnotationItemStatus": {
+        "kind": "type",
+        "signature": "\"completed\" | \"pending\" | \"assigned\" | \"in_progress\" | \"flagged\" | \"skipped\""
+      },
+      "AnnotationQuality": {
+        "kind": "interface",
+        "members": {
+          "score": "number",
+          "agreementWithConsensus?": "number",
+          "flagged?": "boolean",
+          "flagReason?": "string"
+        }
+      },
+      "AnnotationQueue": {
+        "kind": "class",
+        "members": {
+          "task": "AnnotationTask",
+          "getNextItem": "(annotatorId: string) => AnnotationItem | null",
+          "assignItem": "(itemId: string, annotatorId: string) => void",
+          "submitAnnotation": "(itemId: string, annotatorId: string, value: Record<string, unknown>, duration: number) => Annotation",
+          "flagItem": "(itemId: string, reason: string) => void",
+          "skipItem": "(itemId: string, annotatorId: string) => void",
+          "getBatchAssignment": "(annotatorId: string, count: number) => BatchAssignment",
+          "getStats": "() => QueueStats",
+          "getItem": "(itemId: string) => AnnotationItem | undefined",
+          "getItems": "() => AnnotationItem[]",
+          "getItemsByStatus": "(status: AnnotationItemStatus) => AnnotationItem[]",
+          "getAnnotatorCount": "(annotatorId: string) => number",
+          "eventNames": "() => (keyof QueueEvents)[]",
+          "listeners": "<T extends keyof QueueEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<QueueEvents>[Extract<T, keyof QueueEvents>]) => void)[]",
+          "listenerCount": "(event: keyof QueueEvents) => number",
+          "emit": "<T extends keyof QueueEvents>(event: T, ...args: EventEmitter.ArgumentMap<QueueEvents>[Extract<T, keyof QueueEvents>]) => boolean",
+          "on": "<T extends keyof QueueEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<QueueEvents>[Extract<T, keyof QueueEvents>]) => void, context?: any) => AnnotationQueue",
+          "addListener": "<T extends keyof QueueEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<QueueEvents>[Extract<T, keyof QueueEvents>]) => void, context?: any) => AnnotationQueue",
+          "once": "<T extends keyof QueueEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<QueueEvents>[Extract<T, keyof QueueEvents>]) => void, context?: any) => AnnotationQueue",
+          "removeListener": "<T extends keyof QueueEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<QueueEvents>[Extract<T, keyof QueueEvents>]) => void, context?: any, once?: boolean) => AnnotationQueue",
+          "off": "<T extends keyof QueueEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<QueueEvents>[Extract<T, keyof QueueEvents>]) => void, context?: any, once?: boolean) => AnnotationQueue",
+          "removeAllListeners": "(event?: keyof QueueEvents) => AnnotationQueue"
+        },
+        "constructors": ["(config: AnnotationQueueConfig) => AnnotationQueue"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "AnnotationQueueConfig": {
+        "kind": "interface",
+        "members": {
+          "task": "IAnnotationTask",
+          "items": "AnnotationItem[]",
+          "prioritization?": "PrioritizationType",
+          "assignment?": "AssignmentStrategy",
+          "qualityControl?": "QualityControlConfig"
+        }
+      },
+      "AnnotationResults": {
+        "kind": "interface",
+        "members": {
+          "taskId": "string",
+          "items": "{ itemId: string; data: Record<string, unknown>; consensus: ConsensusResult; annotations: Annotation[]; }[]",
+          "stats": "{ total: number; completed: number; agreementRate: number; flaggedCount: number; avgAnnotationsPerItem: number; }"
+        }
+      },
+      "AnnotationTask": {
+        "kind": "class",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description": "string",
+          "instructions": "string",
+          "schema": "ZodType<any, ZodTypeDef, any>",
+          "status": "AnnotationTaskStatus",
+          "itemsPerAnnotator": "number",
+          "annotatorsPerItem": "number",
+          "deadline?": "Date",
+          "createdAt": "number",
+          "updatedAt": "number",
+          "completedAt?": "number",
+          "metadata?": "Record<string, unknown>",
+          "start": "() => void",
+          "pause": "() => void",
+          "resume": "() => void",
+          "complete": "() => void",
+          "cancel": "() => void",
+          "validateAnnotation": "(value: unknown) => { valid: boolean; error?: string; }",
+          "isPastDeadline": "() => boolean",
+          "toConfig": "() => AnnotationTaskConfig"
+        },
+        "constructors": ["(config: AnnotationTaskConfig) => AnnotationTask"],
+        "statics": {}
+      },
+      "AnnotationTaskConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "instructions": "string",
+          "schema": "ZodType<any, ZodTypeDef, any>",
+          "itemsPerAnnotator?": "number",
+          "annotatorsPerItem?": "number",
+          "deadline?": "Date",
+          "allowSkip?": "boolean",
+          "requireExplanation?": "boolean",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "AnnotationTaskStatus": {
+        "kind": "type",
+        "signature": "\"draft\" | \"paused\" | \"completed\" | \"cancelled\" | \"active\""
+      },
+      "Annotator": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "email?": "string",
+          "role": "\"annotator\" | \"reviewer\" | \"expert\" | \"admin\"",
+          "accuracy?": "number",
+          "completedCount": "number",
+          "activeTaskIds": "string[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "AnnotatorStats": {
+        "kind": "interface",
+        "members": {
+          "annotatorId": "string",
+          "totalAnnotations": "number",
+          "averageDuration": "number",
+          "accuracy": "number",
+          "agreementRate": "number",
+          "flaggedRate": "number",
+          "byTask": "Record<string, { annotations: number; accuracy: number; avgDuration: number; }>"
+        }
+      },
+      "AnthropicFormatItem": {
+        "kind": "interface",
+        "members": {
+          "prompt": "string",
+          "completion": "string"
+        }
+      },
+      "AssignmentStrategy": {
+        "kind": "type",
+        "signature": "\"round-robin\" | \"expertise\" | \"load-balanced\" | \"random\""
+      },
+      "BaseCollector": {
+        "kind": "class",
+        "members": {
+          "collect": "(input: TInput) => Promise<TEntry>",
+          "collectBatch": "(inputs: TInput[]) => Promise<TEntry[]>",
+          "setStore": "(store: FeedbackStoreInterface) => void",
+          "getStore": "() => FeedbackStoreInterface | undefined"
+        },
+        "constructors": [
+          "<TInput, TEntry extends FeedbackEntry>(options?: FeedbackCollectorOptions) => BaseCollector<TInput, TEntry>"
+        ],
+        "statics": {}
+      },
+      "BaseFeedbackEntry": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "responseId": "string",
+          "conversationId?": "string",
+          "input": "string",
+          "output": "string",
+          "userId?": "string",
+          "timestamp": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "BaselineMetrics": {
+        "kind": "interface",
+        "members": {
+          "metrics": "Record<string, MetricBaseline>",
+          "sampleCount": "number",
+          "timestamp": "number"
+        }
+      },
+      "BaseMetric": {
+        "kind": "class",
+        "members": {
+          "type": "string",
+          "name": "string",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "passes": "(score: number) => boolean"
+        },
+        "constructors": ["(config?: BaseMetricConfig) => BaseMetric"],
+        "statics": {}
+      },
+      "BaseMetricConfig": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "threshold?": "number",
+          "weight?": "number",
+          "scoreRange?": "ScoreRange"
+        }
+      },
+      "BatchAssignment": {
+        "kind": "interface",
+        "members": {
+          "annotatorId": "string",
+          "itemIds": "string[]",
+          "deadline?": "Date",
+          "instructions?": "string"
+        }
+      },
+      "BinaryClassificationSchema": {
+        "kind": "value",
+        "signature": "ZodObject<{ label: ZodEnum<[\"positive\", \"negative\"]>; confidence: ZodOptional<ZodNumber>; notes: ZodOptional<ZodString>; }, \"strip\", ZodTypeAny, { label: \"positive\" | \"negative\"; confidence?: number | undefined; notes?: string | undefined; }, { label: \"positive\" | \"negative\"; confidence?: number | undefined; notes?: string | undefined; }>"
+      },
+      "CodeQualityRubric": {
+        "kind": "value",
+        "signature": "RubricConfig"
+      },
+      "Coherence": {
+        "kind": "class",
+        "members": {
+          "type": "\"coherence\"",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "name": "string",
+          "passes": "(score: number) => boolean"
+        },
+        "constructors": ["(config?: CoherenceMetricConfig) => Coherence"],
+        "statics": {}
+      },
+      "CoherenceMetricConfig": {
+        "kind": "interface",
+        "members": {
+          "checkLogicalFlow?": "boolean",
+          "checkConsistency?": "boolean",
+          "name?": "string",
+          "threshold?": "number",
+          "weight?": "number",
+          "scoreRange?": "ScoreRange"
+        }
+      },
+      "CollectCorrectionInput": {
+        "kind": "interface",
+        "members": {
+          "responseId": "string",
+          "conversationId?": "string",
+          "input": "string",
+          "output": "string",
+          "correctedOutput": "string",
+          "correctionType": "\"factual\" | \"grammar\" | \"style\" | \"completeness\" | \"other\"",
+          "explanation?": "string",
+          "userId?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "CollectMultiCriteriaInput": {
+        "kind": "interface",
+        "members": {
+          "responseId": "string",
+          "conversationId?": "string",
+          "input": "string",
+          "output": "string",
+          "ratings": "Record<string, number>",
+          "corrections?": "Record<string, string>",
+          "overallRating?": "StarRating",
+          "comment?": "string",
+          "userId?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "CollectPreferenceInput": {
+        "kind": "interface",
+        "members": {
+          "input": "string",
+          "responseA": "{ id: string; content: string; model?: string; }",
+          "responseB": "{ id: string; content: string; model?: string; }",
+          "preference": "PreferenceChoice",
+          "reason?": "string",
+          "confidence?": "number",
+          "userId?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "CollectPreferenceInputSchema": {
+        "kind": "value",
+        "signature": "ZodObject<{ input: ZodString; responseA: ZodObject<{ id: ZodString; content: ZodString; model: ZodOptional<ZodString>; }, \"strip\", ZodTypeAny, { id: string; content: string; model?: string | undefined; }, { id: string; content: string; model?: string | undefined; }>; responseB: ZodObject<{ id: ZodString; content: ZodString; model: ZodOptional<ZodString>; }, \"strip\", ZodTypeAny, { id: string; content: string; model?: string | undefined; }, { id: string; content: string; model?: string | undefined; }>; preference: ZodEnum<[\"A\", \"B\", \"tie\"]>; reason: ZodOptional<ZodString>; confidence: ZodOptional<ZodNumber>; userId: ZodOptional<ZodString>; metadata: ZodOptional<ZodRecord<ZodString, ZodUnknown>>; }, \"strip\", ZodTypeAny, { preference: \"A\" | \"B\" | \"tie\"; input: string; responseA: { id: string; content: string; model?: string | undefined; }; responseB: { id: string; content: string; model?: string | undefined; }; userId?: string | undefined; metadata?: Record<string, unknown> | undefined; reason?: string | undefined; confidence?: number | undefined; }, { preference: \"A\" | \"B\" | \"tie\"; input: string; responseA: { id: string; content: string; model?: string | undefined; }; responseB: { id: string; content: string; model?: string | undefined; }; userId?: string | undefined; metadata?: Record<string, unknown> | undefined; reason?: string | undefined; confidence?: number | undefined; }>"
+      },
+      "CollectRatingInput": {
+        "kind": "interface",
+        "members": {
+          "responseId": "string",
+          "conversationId?": "string",
+          "input": "string",
+          "output": "string",
+          "feedback": "{ rating: StarRating; comment?: string; }",
+          "userId?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "CollectThumbsInput": {
+        "kind": "interface",
+        "members": {
+          "responseId": "string",
+          "conversationId?": "string",
+          "input": "string",
+          "output": "string",
+          "feedback": "{ rating: ThumbsRating; comment?: string; }",
+          "userId?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "CollectThumbsInputSchema": {
+        "kind": "value",
+        "signature": "ZodObject<{ responseId: ZodString; conversationId: ZodOptional<ZodString>; input: ZodString; output: ZodString; feedback: ZodObject<{ rating: ZodEnum<[\"up\", \"down\"]>; comment: ZodOptional<ZodString>; }, \"strip\", ZodTypeAny, { rating: \"up\" | \"down\"; comment?: string | undefined; }, { rating: \"up\" | \"down\"; comment?: string | undefined; }>; userId: ZodOptional<ZodString>; metadata: ZodOptional<ZodRecord<ZodString, ZodUnknown>>; }, \"strip\", ZodTypeAny, { responseId: string; input: string; output: string; feedback: { rating: \"up\" | \"down\"; comment?: string | undefined; }; userId?: string | undefined; conversationId?: string | undefined; metadata?: Record<string, unknown> | undefined; }, { responseId: string; input: string; output: string; feedback: { rating: \"up\" | \"down\"; comment?: string | undefined; }; userId?: string | undefined; conversationId?: string | undefined; metadata?: Record<string, unknown> | undefined; }>"
+      },
+      "ComparativeJudge": {
+        "kind": "class",
+        "members": {
+          "type": "\"comparative\"",
+          "evaluate": "(input: EvaluationInput) => Promise<JudgeResult>",
+          "compare": "(input: ComparisonInput) => Promise<ComparisonResult>",
+          "getCriteria": "() => string[]",
+          "setCriteria": "(criteria: string[]) => void"
+        },
+        "constructors": [
+          "(config: ComparativeJudgeConfig) => ComparativeJudge"
+        ],
+        "statics": {}
+      },
+      "ComparativeJudgeConfig": {
+        "kind": "interface",
+        "members": {
+          "provider": "LLMProviderInterface",
+          "model?": "string",
+          "criteria": "string[]",
+          "tieBreaker?": "string",
+          "temperature?": "number"
+        }
+      },
+      "ComparisonInput": {
+        "kind": "interface",
+        "members": {
+          "input": "string",
+          "responseA": "string",
+          "responseB": "string",
+          "context?": "string[]"
+        }
+      },
+      "ComparisonResult": {
+        "kind": "interface",
+        "members": {
+          "winner": "\"A\" | \"B\" | \"tie\"",
+          "reasoning": "string",
+          "criteriaScores?": "Record<string, { A: number; B: number; }>",
+          "confidence?": "number"
+        }
+      },
+      "ConsensusConfig": {
+        "kind": "interface",
+        "members": {
+          "method": "ConsensusMethod",
+          "minAgreement?": "number",
+          "weights?": "Record<string, number>",
+          "expertAnnotatorId?": "string",
+          "tieBreaker?": "\"none\" | \"random\" | \"expert\""
+        }
+      },
+      "ConsensusJudge": {
+        "kind": "class",
+        "members": {
+          "type": "\"consensus\"",
+          "evaluate": "(input: EvaluationInput) => Promise<JudgeResult>",
+          "addJudge": "(judge: JudgeInterface, weight?: number) => void",
+          "removeJudge": "(index: number) => boolean",
+          "getJudgeCount": "() => number"
+        },
+        "constructors": ["(config: ConsensusJudgeConfig) => ConsensusJudge"],
+        "statics": {}
+      },
+      "ConsensusJudgeConfig": {
+        "kind": "interface",
+        "members": {
+          "judges": "JudgeInterface[]",
+          "aggregation": "\"majority\" | \"weighted\" | \"average\"",
+          "weights?": "number[]",
+          "minAgreement?": "number"
+        }
+      },
+      "ConsensusManager": {
+        "kind": "class",
+        "members": {
+          "calculateConsensus": "(annotations: Annotation[]) => ConsensusResult",
+          "calculateAgreement": "(annotations: Annotation[]) => number"
+        },
+        "constructors": ["(config: ConsensusConfig) => ConsensusManager"],
+        "statics": {}
+      },
+      "ConsensusMethod": {
+        "kind": "type",
+        "signature": "\"expert\" | \"majority\" | \"unanimous\" | \"weighted\" | \"dawid-skene\""
+      },
+      "ConsensusResult": {
+        "kind": "interface",
+        "members": {
+          "value": "Record<string, unknown>",
+          "method": "ConsensusMethod",
+          "agreement": "number",
+          "confidence": "number",
+          "contributingAnnotations": "string[]",
+          "disagreements?": "Disagreement[]"
+        }
+      },
+      "ContextRelevance": {
+        "kind": "class",
+        "members": {
+          "type": "\"context_relevance\"",
+          "setProvider": "(provider: LLMProviderInterface) => void",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "name": "string",
+          "passes": "(score: number) => boolean"
+        },
+        "constructors": [
+          "(config?: ContextRelevanceMetricConfig) => ContextRelevance"
+        ],
+        "statics": {}
+      },
+      "ContextRelevanceMetricConfig": {
+        "kind": "interface",
+        "members": {
+          "model?": "string",
+          "minRelevantChunks?": "number",
+          "name?": "string",
+          "threshold?": "number",
+          "weight?": "number",
+          "scoreRange?": "ScoreRange"
+        }
+      },
+      "ContinuousEval": {
+        "kind": "class",
+        "members": {
+          "setAlerts": "(alertManager: AlertManager, rules: Record<string, { threshold: number; direction: \"above\" | \"below\"; }>) => void",
+          "start": "() => void",
+          "stop": "() => void",
+          "pause": "() => void",
+          "resume": "() => void",
+          "evaluate": "(input: EvalInput) => Promise<EvalOutput | null>",
+          "getStats": "() => ContinuousEvalStats",
+          "createABTest": "(config: ABTestConfig) => ABTestRunner",
+          "getABTest": "(id: string) => ABTestRunner | undefined",
+          "getABTests": "() => ABTestRunner[]",
+          "getScoreHistory": "(metric: string) => number[]",
+          "reset": "() => void",
+          "eventNames": "() => (keyof ContinuousEvalEvents)[]",
+          "listeners": "<T extends keyof ContinuousEvalEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<ContinuousEvalEvents>[Extract<T, keyof ContinuousEvalEvents>]) => void)[]",
+          "listenerCount": "(event: keyof ContinuousEvalEvents) => number",
+          "emit": "<T extends keyof ContinuousEvalEvents>(event: T, ...args: EventEmitter.ArgumentMap<ContinuousEvalEvents>[Extract<T, keyof ContinuousEvalEvents>]) => boolean",
+          "on": "<T extends keyof ContinuousEvalEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ContinuousEvalEvents>[Extract<T, keyof ContinuousEvalEvents>]) => void, context?: any) => ContinuousEval",
+          "addListener": "<T extends keyof ContinuousEvalEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ContinuousEvalEvents>[Extract<T, keyof ContinuousEvalEvents>]) => void, context?: any) => ContinuousEval",
+          "once": "<T extends keyof ContinuousEvalEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ContinuousEvalEvents>[Extract<T, keyof ContinuousEvalEvents>]) => void, context?: any) => ContinuousEval",
+          "removeListener": "<T extends keyof ContinuousEvalEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ContinuousEvalEvents>[Extract<T, keyof ContinuousEvalEvents>]) => void, context?: any, once?: boolean) => ContinuousEval",
+          "off": "<T extends keyof ContinuousEvalEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ContinuousEvalEvents>[Extract<T, keyof ContinuousEvalEvents>]) => void, context?: any, once?: boolean) => ContinuousEval",
+          "removeAllListeners": "(event?: keyof ContinuousEvalEvents) => ContinuousEval"
+        },
+        "constructors": ["(config: ContinuousEvalConfig) => ContinuousEval"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "ContinuousEvalConfig": {
+        "kind": "interface",
+        "members": {
+          "pipeline": "EvaluationPipelineRef",
+          "sampleRate": "number",
+          "schedule?": "string",
+          "storage?": "\"memory\" | \"sqlite\" | \"postgres\"",
+          "storagePath?": "string",
+          "retentionDays?": "number"
+        }
+      },
+      "ContinuousEvalEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "ContinuousEvalEventType",
+          "data": "Record<string, unknown>",
+          "timestamp": "number"
+        }
+      },
+      "ContinuousEvalEventType": {
+        "kind": "type",
+        "signature": "\"test:started\" | \"test:completed\" | \"test:significant\" | \"alert:triggered\" | \"alert:resolved\" | \"eval:started\" | \"eval:completed\" | \"eval:error\" | \"regression:detected\""
+      },
+      "ContinuousEvalStats": {
+        "kind": "interface",
+        "members": {
+          "status": "MonitoringStatus",
+          "startedAt?": "number",
+          "lastEvalAt?": "number",
+          "totalEvaluations": "number",
+          "passRate": "number",
+          "avgScores": "Record<string, number>",
+          "alertsTriggered": "number"
+        }
+      },
+      "ConversationExample": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "turns": "ConversationTurn[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "ConversationTurn": {
+        "kind": "interface",
+        "members": {
+          "role": "\"user\" | \"assistant\" | \"system\"",
+          "content": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "CorrectionCollector": {
+        "kind": "class",
+        "members": {
+          "collect": "(input: CollectCorrectionInput) => Promise<CorrectionFeedback>",
+          "collectBatch": "(inputs: CollectCorrectionInput[]) => Promise<CorrectionFeedback[]>",
+          "setStore": "(store: FeedbackStoreInterface) => void",
+          "getStore": "() => FeedbackStoreInterface | undefined"
+        },
+        "constructors": [
+          "(options?: FeedbackCollectorOptions) => CorrectionCollector"
+        ],
+        "statics": {}
+      },
+      "CorrectionFeedback": {
+        "kind": "interface",
+        "members": {
+          "type": "\"correction\"",
+          "correctedOutput": "string",
+          "correctionType": "\"factual\" | \"grammar\" | \"style\" | \"completeness\" | \"other\"",
+          "explanation?": "string",
+          "id": "string",
+          "responseId": "string",
+          "conversationId?": "string",
+          "input": "string",
+          "output": "string",
+          "userId?": "string",
+          "timestamp": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "createABTestRunner": {
+        "kind": "function",
+        "signature": "(config: ABTestConfig) => ABTestRunner"
+      },
+      "createAccuracyMetric": {
+        "kind": "function",
+        "signature": "(config?: AccuracyMetricConfig) => Accuracy"
+      },
+      "createAgentEvaluator": {
+        "kind": "function",
+        "signature": "(options: AgentEvaluatorOptions) => AgentEvaluator"
+      },
+      "createAlertManager": {
+        "kind": "function",
+        "signature": "(config: AlertManagerConfig) => AlertManager"
+      },
+      "createAnnotationQueue": {
+        "kind": "function",
+        "signature": "(config: AnnotationQueueConfig) => AnnotationQueue"
+      },
+      "createAnnotationTask": {
+        "kind": "function",
+        "signature": "(config: AnnotationTaskConfig) => AnnotationTask"
+      },
+      "createCoherenceMetric": {
+        "kind": "function",
+        "signature": "(config?: CoherenceMetricConfig) => Coherence"
+      },
+      "createComparativeJudge": {
+        "kind": "function",
+        "signature": "(config: ComparativeJudgeConfig) => ComparativeJudge"
+      },
+      "createConsensusJudge": {
+        "kind": "function",
+        "signature": "(config: ConsensusJudgeConfig) => ConsensusJudge"
+      },
+      "createConsensusManager": {
+        "kind": "function",
+        "signature": "(config: ConsensusConfig) => ConsensusManager"
+      },
+      "createContainsMetric": {
+        "kind": "function",
+        "signature": "(options: { required?: string[]; forbidden?: string[]; caseSensitive?: boolean; }) => CustomMetric"
+      },
+      "createContextRelevanceMetric": {
+        "kind": "function",
+        "signature": "(config?: ContextRelevanceMetricConfig) => ContextRelevance"
+      },
+      "createContinuousEval": {
+        "kind": "function",
+        "signature": "(config: ContinuousEvalConfig) => ContinuousEval"
+      },
+      "createCorrectionCollector": {
+        "kind": "function",
+        "signature": "(options?: FeedbackCollectorOptions) => CorrectionCollector"
+      },
+      "createCustomMetric": {
+        "kind": "function",
+        "signature": "(config: CustomMetricConfig) => CustomMetric"
+      },
+      "createDatasetExporter": {
+        "kind": "function",
+        "signature": "() => DatasetExporter"
+      },
+      "createEvalDataset": {
+        "kind": "function",
+        "signature": "(config: EvalDatasetConfig) => EvalDataset"
+      },
+      "createEvalRunner": {
+        "kind": "function",
+        "signature": "(config?: EvalRunnerConfig) => EvalRunner"
+      },
+      "createEvaluationPipeline": {
+        "kind": "function",
+        "signature": "(config: EvaluationPipelineConfig) => EvaluationPipeline"
+      },
+      "createFaithfulnessMetric": {
+        "kind": "function",
+        "signature": "(config?: FaithfulnessMetricConfig) => Faithfulness"
+      },
+      "createFeedbackAggregator": {
+        "kind": "function",
+        "signature": "(store: FeedbackStoreInterface) => FeedbackAggregator"
+      },
+      "createFeedbackExporter": {
+        "kind": "function",
+        "signature": "(store: FeedbackStoreInterface) => FeedbackExporter"
+      },
+      "createFeedbackMiddleware": {
+        "kind": "function",
+        "signature": "(options: FeedbackMiddlewareOptions) => FeedbackMiddleware"
+      },
+      "createFeedbackStore": {
+        "kind": "function",
+        "signature": "(config: FeedbackStoreConfig) => FeedbackStoreInterface"
+      },
+      "createJSONMetric": {
+        "kind": "function",
+        "signature": "(options?: { schema?: Record<string, unknown>; }) => CustomMetric"
+      },
+      "createLengthMetric": {
+        "kind": "function",
+        "signature": "(options: { minLength?: number; maxLength?: number; targetLength?: number; tolerance?: number; }) => CustomMetric"
+      },
+      "createLLMJudge": {
+        "kind": "function",
+        "signature": "(config: LLMJudgeConfig) => LLMJudge"
+      },
+      "createMultiCriteriaCollector": {
+        "kind": "function",
+        "signature": "(options: MultiCriteriaCollectorOptions) => MultiCriteriaCollector"
+      },
+      "createPreferenceCollector": {
+        "kind": "function",
+        "signature": "(options?: PreferenceCollectorOptions) => PreferenceCollector"
+      },
+      "createPreferenceDatasetBuilder": {
+        "kind": "function",
+        "signature": "(config: { feedbackStore: FeedbackStoreRef; sampling?: SamplingConfig; }) => PreferenceDatasetBuilder"
+      },
+      "createRatingCollector": {
+        "kind": "function",
+        "signature": "(options?: RatingCollectorOptions) => RatingCollector"
+      },
+      "createRegexMetric": {
+        "kind": "function",
+        "signature": "(options: { pattern: RegExp; name?: string; shouldMatch?: boolean; }) => CustomMetric"
+      },
+      "createRelevanceMetric": {
+        "kind": "function",
+        "signature": "(config?: RelevanceMetricConfig) => Relevance"
+      },
+      "createRubricJudge": {
+        "kind": "function",
+        "signature": "(config: RubricJudgeConfig) => RubricJudge"
+      },
+      "createSimpleMetric": {
+        "kind": "function",
+        "signature": "(name: string, scoreFn: (input: string, output: string, expected?: string) => number | Promise<number>, options?: { threshold?: number; weight?: number; }) => CustomMetric"
+      },
+      "createThumbsCollector": {
+        "kind": "function",
+        "signature": "(options?: ThumbsCollectorOptions) => ThumbsCollector"
+      },
+      "createToxicityMetric": {
+        "kind": "function",
+        "signature": "(config?: ToxicityMetricConfig) => Toxicity"
+      },
+      "CriterionDefinition": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "scale": "[number, number]",
+          "weight?": "number"
+        }
+      },
+      "CriterionRating": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "rating": "number",
+          "correction?": "string"
+        }
+      },
+      "CustomMetric": {
+        "kind": "class",
+        "members": {
+          "type": "\"custom\"",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "name": "string",
+          "passes": "(score: number) => boolean"
+        },
+        "constructors": ["(config: CustomMetricConfig) => CustomMetric"],
+        "statics": {}
+      },
+      "CustomMetricConfig": {
+        "kind": "interface",
+        "members": {
+          "evaluateFn": "(input: EvaluationInput) => Promise<MetricResult>",
+          "name?": "string",
+          "threshold?": "number",
+          "weight?": "number",
+          "scoreRange?": "ScoreRange"
+        }
+      },
+      "DashboardUpdate": {
+        "kind": "interface",
+        "members": {
+          "timestamp": "number",
+          "status": "MonitoringStatus",
+          "metrics": "Record<string, number>",
+          "recentAlerts": "Alert[]",
+          "activeTests": "ABTest[]",
+          "regressions?": "RegressionResult"
+        }
+      },
+      "DatasetBuilderConfig": {
+        "kind": "interface",
+        "members": {
+          "feedbackStore": "FeedbackStoreRef",
+          "sampling?": "SamplingConfig",
+          "filters?": "DatasetFilterConfig"
+        }
+      },
+      "DatasetExporter": {
+        "kind": "class",
+        "members": {
+          "exportPreferences": "(dataset: PreferenceDataset, options: DatasetExportOptions) => Promise<ExportResult>",
+          "toJSONL": "(pairs: PreferencePair[], options?: { formatOptions?: Record<string, unknown>; }) => string",
+          "toCSV": "(pairs: PreferencePair[]) => string",
+          "toAnthropicFormat": "(pairs: PreferencePair[]) => string",
+          "toOpenAIFormat": "(pairs: PreferencePair[]) => string",
+          "exportToHuggingFace": "(pairs: PreferencePair[], options: DatasetExportOptions) => Promise<ExportResult>",
+          "exportMultiple": "(dataset: PreferenceDataset, formats: DatasetExportFormat[], basePath: string) => Promise<Map<DatasetExportFormat, ExportResult>>"
+        },
+        "constructors": ["() => DatasetExporter"],
+        "statics": {}
+      },
+      "DatasetExportFormat": {
+        "kind": "type",
+        "signature": "\"jsonl\" | \"json\" | \"csv\" | \"parquet\" | \"huggingface\" | \"anthropic\" | \"openai\""
+      },
+      "DatasetExportOptions": {
+        "kind": "interface",
+        "members": {
+          "format": "DatasetExportFormat",
+          "path?": "string",
+          "fields?": "string[]",
+          "repoName?": "string",
+          "private?": "boolean",
+          "token?": "string",
+          "formatOptions?": "Record<string, unknown>"
+        }
+      },
+      "DatasetFilterConfig": {
+        "kind": "interface",
+        "members": {
+          "minLength?": "number",
+          "maxLength?": "number",
+          "excludePatterns?": "RegExp[]",
+          "includePatterns?": "RegExp[]",
+          "customFilter?": "(item: unknown) => boolean"
+        }
+      },
+      "DatasetItem": {
+        "kind": "type",
+        "signature": "ConversationExample | PreferencePair | InstructionExample | QAExample"
+      },
+      "DatasetQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "type?": "string | string[]",
+          "startTime?": "number",
+          "endTime?": "number",
+          "minConfidence?": "number",
+          "metadata?": "Record<string, unknown>",
+          "limit?": "number",
+          "offset?": "number"
+        }
+      },
+      "DatasetQueryResult": {
+        "kind": "interface",
+        "members": {
+          "items": "unknown[]",
+          "total": "number"
+        }
+      },
+      "DatasetStats": {
+        "kind": "interface",
+        "members": {
+          "size": "number",
+          "type": "DatasetType",
+          "avgPromptLength": "number",
+          "avgResponseLength": "number",
+          "uniquePrompts": "number",
+          "modelDistribution?": "Record<string, number>",
+          "winRateA?": "number",
+          "winRateB?": "number",
+          "tieRate?": "number"
+        }
+      },
+      "DatasetType": {
+        "kind": "type",
+        "signature": "\"preference\" | \"instruction\" | \"conversation\" | \"qa\""
+      },
+      "DatasetValidationError": {
+        "kind": "interface",
+        "members": {
+          "itemId": "string",
+          "field": "string",
+          "message": "string",
+          "value?": "unknown"
+        }
+      },
+      "DatasetValidationResult": {
+        "kind": "interface",
+        "members": {
+          "valid": "boolean",
+          "errors": "DatasetValidationError[]",
+          "warnings": "DatasetValidationWarning[]",
+          "stats": "DatasetStats"
+        }
+      },
+      "DatasetValidationWarning": {
+        "kind": "interface",
+        "members": {
+          "type": "\"duplicate\" | \"short\" | \"long\" | \"format\" | \"quality\"",
+          "message": "string",
+          "count": "number",
+          "examples?": "string[]"
+        }
+      },
+      "Disagreement": {
+        "kind": "interface",
+        "members": {
+          "field": "string",
+          "values": "{ value: unknown; annotatorIds: string[]; count: number; }[]",
+          "resolved": "boolean",
+          "resolution?": "unknown"
+        }
+      },
+      "DPOFormatItem": {
+        "kind": "interface",
+        "members": {
+          "prompt": "string",
+          "chosen": "string",
+          "rejected": "string"
+        }
+      },
+      "EvalDataset": {
+        "kind": "class",
+        "members": {
+          "name": "string",
+          "size": "number",
+          "getItems": "() => EvalDatasetItem[]",
+          "getItem": "(id: string) => EvalDatasetItem | undefined",
+          "filter": "(predicate: (item: EvalDatasetItem) => boolean) => EvalDataset",
+          "sample": "(count: number, seed?: number) => EvalDataset",
+          "split": "(ratio: number) => [EvalDataset, EvalDataset]",
+          "filterByTags": "(tags: string[], mode?: \"any\" | \"all\") => EvalDataset",
+          "getTags": "() => string[]",
+          "addItems": "(items: EvalDatasetItem[]) => void",
+          "removeItem": "(id: string) => boolean",
+          "toJSON": "() => string",
+          "toJSONL": "() => string"
+        },
+        "constructors": ["(config: EvalDatasetConfig) => EvalDataset"],
+        "statics": {
+          "fromJSON": "(data: Array<{ input: string; expectedOutput?: string; context?: string[]; reference?: string; metadata?: Record<string, unknown>; tags?: string[]; }>, name?: string) => EvalDataset",
+          "fromJSONL": "(jsonl: string, name?: string) => EvalDataset",
+          "fromHuggingFace": "(datasetName: string, config?: HFDatasetConfig) => Promise<EvalDataset>",
+          "fromCSV": "(csv: string, options?: { inputColumn?: string; outputColumn?: string; contextColumn?: string; delimiter?: string; }) => EvalDataset"
+        }
+      },
+      "EvalDatasetConfig": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "description?": "string",
+          "items": "EvalDatasetItem[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "EvalDatasetInterface": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "size": "number",
+          "getItems": "() => EvalDatasetItem[]",
+          "getItem": "(id: string) => EvalDatasetItem | undefined",
+          "filter": "(predicate: (item: EvalDatasetItem) => boolean) => EvalDatasetInterface",
+          "sample": "(count: number) => EvalDatasetInterface",
+          "split": "(ratio: number) => [EvalDatasetInterface, EvalDatasetInterface]"
+        }
+      },
+      "EvalDatasetItem": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "input": "string",
+          "expectedOutput?": "string",
+          "context?": "string[]",
+          "reference?": "string",
+          "metadata?": "Record<string, unknown>",
+          "tags?": "string[]"
+        }
+      },
+      "EvalInput": {
+        "kind": "interface",
+        "members": {
+          "input": "string",
+          "output": "string",
+          "context?": "string[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "EvalOutput": {
+        "kind": "interface",
+        "members": {
+          "scores": "Record<string, number>",
+          "passed": "boolean",
+          "durationMs": "number"
+        }
+      },
+      "EvalRunner": {
+        "kind": "class",
+        "members": {
+          "run": "(dataset: EvalDatasetInterface, generateFn: (input: string, context?: string[]) => Promise<string>, metrics: MetricInterface[], judge?: JudgeInterface) => Promise<SingleEvaluationResult[]>",
+          "runStream": "(dataset: EvalDatasetInterface, generateFn: (input: string, context?: string[]) => Promise<string>, metrics: MetricInterface[], judge?: JudgeInterface) => AsyncGenerator<SingleEvaluationResult, void, unknown>"
+        },
+        "constructors": ["(config?: EvalRunnerConfig) => EvalRunner"],
+        "statics": {}
+      },
+      "EvalRunnerConfig": {
+        "kind": "interface",
+        "members": {
+          "parallelism?": "number",
+          "timeout?": "number",
+          "retries?": "number",
+          "onItemComplete?": "(result: SingleEvaluationResult) => void",
+          "onError?": "(error: EvaluationError) => void"
+        }
+      },
+      "EvaluationError": {
+        "kind": "interface",
+        "members": {
+          "itemId": "string",
+          "input": "string",
+          "error": "Error",
+          "phase": "\"generation\" | \"evaluation\""
+        }
+      },
+      "EvaluationInput": {
+        "kind": "interface",
+        "members": {
+          "input": "string",
+          "output": "string",
+          "expectedOutput?": "string",
+          "context?": "string[]",
+          "reference?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "EvaluationPipeline": {
+        "kind": "class",
+        "members": {
+          "evaluate": "(options: PipelineEvaluationOptions) => Promise<PipelineEvaluationResult>",
+          "evaluateStream": "(options: PipelineEvaluationOptions) => AsyncGenerator<SingleEvaluationResult, PipelineEvaluationResult, unknown>",
+          "addMetric": "(metric: MetricInterface) => void",
+          "removeMetric": "(name: string) => boolean",
+          "setJudge": "(judge: JudgeInterface) => void",
+          "getMetrics": "() => MetricInterface[]"
+        },
+        "constructors": [
+          "(config: EvaluationPipelineConfig) => EvaluationPipeline"
+        ],
+        "statics": {}
+      },
+      "EvaluationPipelineConfig": {
+        "kind": "interface",
+        "members": {
+          "metrics": "MetricInterface[]",
+          "llmJudge?": "JudgeInterface",
+          "parallelism?": "number",
+          "timeout?": "number",
+          "retries?": "number",
+          "batchSize?": "number"
+        }
+      },
+      "EvaluationPipelineRef": {
+        "kind": "interface",
+        "members": {
+          "evaluate": "(input: EvalInput) => Promise<EvalOutput>"
+        }
+      },
+      "EvaluationProgress": {
+        "kind": "interface",
+        "members": {
+          "completed": "number",
+          "total": "number",
+          "currentItem?": "string",
+          "elapsedMs": "number",
+          "estimatedRemainingMs?": "number"
+        }
+      },
+      "EvaluationScenario": {
+        "kind": "interface",
+        "members": {
+          "category": "string",
+          "dataset": "EvalDataset",
+          "weight?": "number"
+        }
+      },
+      "EvaluationSummary": {
+        "kind": "interface",
+        "members": {
+          "totalItems": "number",
+          "passedItems": "number",
+          "failedItems": "number",
+          "passRate": "number",
+          "avgScore": "number",
+          "totalDurationMs": "number",
+          "avgDurationMs": "number",
+          "timestamp": "number"
+        }
+      },
+      "ExportFormat": {
+        "kind": "type",
+        "signature": "\"jsonl\" | \"json\" | \"csv\""
+      },
+      "ExportOptions": {
+        "kind": "interface",
+        "members": {
+          "format": "ExportFormat",
+          "query?": "FeedbackQueryOptions",
+          "fields?": "string[]",
+          "includeMetadata?": "boolean"
+        }
+      },
+      "ExportResult": {
+        "kind": "interface",
+        "members": {
+          "format": "DatasetExportFormat",
+          "path?": "string",
+          "url?": "string",
+          "itemCount": "number",
+          "bytesWritten?": "number",
+          "warnings?": "string[]"
+        }
+      },
+      "FailureAnalysis": {
+        "kind": "interface",
+        "members": {
+          "itemId": "string",
+          "input": "string",
+          "output": "string",
+          "expectedOutput?": "string",
+          "scores": "Record<string, number>",
+          "failedMetrics": "string[]",
+          "explanation?": "string"
+        }
+      },
+      "FailureFilterOptions": {
+        "kind": "interface",
+        "members": {
+          "threshold?": "number",
+          "metric?": "string",
+          "limit?": "number"
+        }
+      },
+      "Faithfulness": {
+        "kind": "class",
+        "members": {
+          "type": "\"faithfulness\"",
+          "setProvider": "(provider: LLMProviderInterface) => void",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "name": "string",
+          "passes": "(score: number) => boolean"
+        },
+        "constructors": ["(config?: FaithfulnessMetricConfig) => Faithfulness"],
+        "statics": {}
+      },
+      "FaithfulnessMetricConfig": {
+        "kind": "interface",
+        "members": {
+          "model?": "string",
+          "checkFactualAccuracy?": "boolean",
+          "checkSourceAttribution?": "boolean",
+          "name?": "string",
+          "threshold?": "number",
+          "weight?": "number",
+          "scoreRange?": "ScoreRange"
+        }
+      },
+      "FeedbackAggregator": {
+        "kind": "class",
+        "members": {
+          "aggregate": "(options: AggregationOptions) => Promise<AggregationResult[]>",
+          "getSummary": "(options?: { startTime?: number; endTime?: number; }) => Promise<{ totalCount: number; byType: Record<string, number>; thumbsUpRate: number; avgRating: number; preferenceDistribution: { A: number; B: number; tie: number; }; correctionRate: number; }>",
+          "getTrends": "(options: { metric: AggregationMetric; interval: \"hour\" | \"day\" | \"week\"; startTime: number; endTime: number; }) => Promise<Array<{ timestamp: number; value: number; count: number; }>>"
+        },
+        "constructors": [
+          "(store: FeedbackStoreInterface) => FeedbackAggregator"
+        ],
+        "statics": {}
+      },
+      "FeedbackCollectorOptions": {
+        "kind": "interface",
+        "members": {
+          "store?": "FeedbackStoreInterface",
+          "autoTimestamp?": "boolean",
+          "generateId?": "() => string",
+          "validateInput?": "boolean"
+        }
+      },
+      "FeedbackEntry": {
+        "kind": "type",
+        "signature": "ThumbsFeedback | RatingFeedback | PreferenceFeedback | CorrectionFeedback | MultiCriteriaFeedback"
+      },
+      "FeedbackExporter": {
+        "kind": "class",
+        "members": {
+          "exportToString": "(options: ExportOptions) => Promise<string>",
+          "exportToFile": "(path: string, options: ExportOptions) => Promise<number>",
+          "exportStream": "(options: ExportOptions, batchSize?: number) => AsyncGenerator<string, void, unknown>"
+        },
+        "constructors": ["(store: FeedbackStoreInterface) => FeedbackExporter"],
+        "statics": {}
+      },
+      "FeedbackMiddleware": {
+        "kind": "class",
+        "members": {
+          "capture": "(context: AgentContext) => void",
+          "recordFeedback": "(responseId: string, rating: \"up\" | \"down\", comment?: string, userId?: string) => Promise<ThumbsFeedback | null>",
+          "getPendingIds": "() => string[]",
+          "clearPending": "() => void",
+          "getCollector": "() => ThumbsCollector"
+        },
+        "constructors": [
+          "(options: FeedbackMiddlewareOptions) => FeedbackMiddleware"
+        ],
+        "statics": {}
+      },
+      "FeedbackMiddlewareOptions": {
+        "kind": "interface",
+        "members": {
+          "collector?": "ThumbsCollector",
+          "store?": "FeedbackStoreInterface",
+          "autoCapture?": "boolean",
+          "captureFields?": "string[]"
+        }
+      },
+      "FeedbackQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "type?": "\"correction\" | \"preference\" | \"thumbs\" | \"rating\" | \"multi_criteria\" | (\"correction\" | \"preference\" | \"thumbs\" | \"rating\" | \"multi_criteria\")[]",
+          "userId?": "string",
+          "conversationId?": "string",
+          "responseId?": "string",
+          "startTime?": "number",
+          "endTime?": "number",
+          "limit?": "number",
+          "offset?": "number",
+          "orderBy?": "\"rating\" | \"timestamp\"",
+          "orderDir?": "\"asc\" | \"desc\"",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "FeedbackQueryResult": {
+        "kind": "interface",
+        "members": {
+          "entries": "FeedbackEntry[]",
+          "total": "number",
+          "hasMore": "boolean"
+        }
+      },
+      "FeedbackStoreConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "\"memory\" | \"sqlite\" | \"postgres\"",
+          "path?": "string",
+          "connectionString?": "string",
+          "tableName?": "string"
+        }
+      },
+      "FeedbackStoreInterface": {
+        "kind": "interface",
+        "members": {
+          "save": "(entry: FeedbackEntry) => Promise<string>",
+          "saveBatch": "(entries: FeedbackEntry[]) => Promise<string[]>",
+          "get": "(id: string) => Promise<FeedbackEntry | null>",
+          "query": "(options: FeedbackQueryOptions) => Promise<FeedbackQueryResult>",
+          "delete": "(id: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "close": "() => Promise<void>"
+        }
+      },
+      "FeedbackStoreRef": {
+        "kind": "interface",
+        "members": {
+          "query": "(options: DatasetQueryOptions) => Promise<DatasetQueryResult>"
+        }
+      },
+      "GoldStandardItem": {
+        "kind": "interface",
+        "members": {
+          "itemId": "string",
+          "expectedAnnotation": "Record<string, unknown>",
+          "tolerance?": "Record<string, number>"
+        }
+      },
+      "HelpfulnessRubric": {
+        "kind": "value",
+        "signature": "RubricConfig"
+      },
+      "HFDatasetConfig": {
+        "kind": "interface",
+        "members": {
+          "split?": "string",
+          "subset?": "string",
+          "inputField?": "string",
+          "outputField?": "string",
+          "contextField?": "string",
+          "limit?": "number"
+        }
+      },
+      "HFExportOptions": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "private?": "boolean",
+          "token?": "string",
+          "readme?": "string",
+          "license?": "string",
+          "tags?": "string[]"
+        }
+      },
+      "HistoricalQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "metric": "string",
+          "startTime": "number",
+          "endTime": "number",
+          "interval?": "\"hour\" | \"day\" | \"week\" | \"minute\"",
+          "aggregation?": "\"count\" | \"avg\" | \"min\" | \"max\" | \"sum\""
+        }
+      },
+      "IAnnotationTask": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description": "string",
+          "instructions": "string",
+          "schema": "ZodType<any, ZodTypeDef, any>",
+          "status": "AnnotationTaskStatus",
+          "itemsPerAnnotator": "number",
+          "annotatorsPerItem": "number",
+          "deadline?": "Date",
+          "createdAt": "number",
+          "updatedAt": "number",
+          "completedAt?": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "InstructionBuildOptions": {
+        "kind": "interface",
+        "members": {
+          "minExamples?": "number",
+          "maxExamples?": "number",
+          "includeSystemPrompt?": "boolean",
+          "filterFn?": "(example: InstructionExample) => boolean"
+        }
+      },
+      "InstructionExample": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "instruction": "string",
+          "input?": "string",
+          "output": "string",
+          "systemPrompt?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "JudgeCriterion": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "prompt": "string",
+          "scoreRange?": "ScoreRange",
+          "weight?": "number"
+        }
+      },
+      "JudgeInterface": {
+        "kind": "interface",
+        "members": {
+          "type": "JudgeType",
+          "evaluate": "(input: EvaluationInput) => Promise<JudgeResult>"
+        }
+      },
+      "JudgeResult": {
+        "kind": "interface",
+        "members": {
+          "scores": "Record<string, number>",
+          "explanations": "Record<string, string>",
+          "overallScore?": "number",
+          "confidence?": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "JudgeType": {
+        "kind": "type",
+        "signature": "\"comparative\" | \"consensus\" | \"llm\" | \"rubric\""
+      },
+      "LLMJudge": {
+        "kind": "class",
+        "members": {
+          "type": "\"llm\"",
+          "evaluate": "(input: EvaluationInput) => Promise<JudgeResult>",
+          "addCriterion": "(criterion: JudgeCriterion) => void",
+          "removeCriterion": "(name: string) => boolean",
+          "getCriteria": "() => JudgeCriterion[]"
+        },
+        "constructors": ["(config: LLMJudgeConfig) => LLMJudge"],
+        "statics": {}
+      },
+      "LLMJudgeConfig": {
+        "kind": "interface",
+        "members": {
+          "provider": "LLMProviderInterface",
+          "model": "string",
+          "criteria": "JudgeCriterion[]",
+          "systemPrompt?": "string",
+          "temperature?": "number",
+          "maxRetries?": "number"
+        }
+      },
+      "LLMProviderInterface": {
+        "kind": "interface",
+        "members": {
+          "complete": "(params: { model: string; messages: Array<{ role: string; content: string; }>; temperature?: number; maxTokens?: number; }) => Promise<{ content: string; }>"
+        }
+      },
+      "MemoryFeedbackStore": {
+        "kind": "class",
+        "members": {
+          "save": "(entry: FeedbackEntry) => Promise<string>",
+          "saveBatch": "(entries: FeedbackEntry[]) => Promise<string[]>",
+          "get": "(id: string) => Promise<FeedbackEntry | null>",
+          "query": "(options: FeedbackQueryOptions) => Promise<FeedbackQueryResult>",
+          "delete": "(id: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "close": "() => Promise<void>"
+        },
+        "constructors": ["() => MemoryFeedbackStore"],
+        "statics": {}
+      },
+      "MetricBaseline": {
+        "kind": "interface",
+        "members": {
+          "mean": "number",
+          "std": "number",
+          "min": "number",
+          "max": "number",
+          "p50": "number",
+          "p90": "number",
+          "p95": "number"
+        }
+      },
+      "MetricImprovement": {
+        "kind": "interface",
+        "members": {
+          "metric": "string",
+          "baselineValue": "number",
+          "currentValue": "number",
+          "changePercent": "number",
+          "pValue": "number"
+        }
+      },
+      "MetricInterface": {
+        "kind": "interface",
+        "members": {
+          "type": "string",
+          "name": "string",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>"
+        }
+      },
+      "MetricRegression": {
+        "kind": "interface",
+        "members": {
+          "metric": "string",
+          "baselineValue": "number",
+          "currentValue": "number",
+          "changePercent": "number",
+          "pValue": "number",
+          "severity": "\"minor\" | \"moderate\" | \"severe\""
+        }
+      },
+      "MetricResult": {
+        "kind": "interface",
+        "members": {
+          "metric": "string",
+          "score": "number",
+          "explanation?": "string",
+          "details?": "Record<string, unknown>",
+          "confidence?": "number"
+        }
+      },
+      "MetricsSummary": {
+        "kind": "interface",
+        "members": {}
+      },
+      "MetricSummary": {
+        "kind": "interface",
+        "members": {
+          "mean": "number",
+          "std": "number",
+          "sampleCount": "number",
+          "confidenceInterval": "[number, number]"
+        }
+      },
+      "MetricType": {
+        "kind": "type",
+        "signature": "\"accuracy\" | \"custom\" | \"coherence\" | \"context_relevance\" | \"faithfulness\" | \"relevance\" | \"toxicity\" | \"answer_correctness\" | \"fluency\" | \"conciseness\" | \"helpfulness\" | \"safety\""
+      },
+      "MonitoringStatus": {
+        "kind": "type",
+        "signature": "\"running\" | \"paused\" | \"stopped\" | \"error\""
+      },
+      "MultiCriteriaCollector": {
+        "kind": "class",
+        "members": {
+          "getCriteria": "() => CriterionDefinition[]",
+          "addCriterion": "(criterion: CriterionDefinition) => void",
+          "removeCriterion": "(name: string) => boolean",
+          "collect": "(input: CollectMultiCriteriaInput) => Promise<MultiCriteriaFeedback>",
+          "collectBatch": "(inputs: CollectMultiCriteriaInput[]) => Promise<MultiCriteriaFeedback[]>",
+          "setStore": "(store: FeedbackStoreInterface) => void",
+          "getStore": "() => FeedbackStoreInterface | undefined"
+        },
+        "constructors": [
+          "(options: MultiCriteriaCollectorOptions) => MultiCriteriaCollector"
+        ],
+        "statics": {}
+      },
+      "MultiCriteriaCollectorOptions": {
+        "kind": "interface",
+        "members": {
+          "criteria": "CriterionDefinition[]",
+          "requireAllCriteria?": "boolean",
+          "allowCorrections?": "boolean",
+          "store?": "FeedbackStoreInterface",
+          "autoTimestamp?": "boolean",
+          "generateId?": "() => string",
+          "validateInput?": "boolean"
+        }
+      },
+      "MultiCriteriaFeedback": {
+        "kind": "interface",
+        "members": {
+          "type": "\"multi_criteria\"",
+          "criteria": "CriterionRating[]",
+          "overallRating?": "StarRating",
+          "comment?": "string",
+          "id": "string",
+          "responseId": "string",
+          "conversationId?": "string",
+          "input": "string",
+          "output": "string",
+          "userId?": "string",
+          "timestamp": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "OpenAIFormatItem": {
+        "kind": "interface",
+        "members": {
+          "messages": "{ role: \"system\" | \"user\" | \"assistant\"; content: string; }[]"
+        }
+      },
+      "PipelineEvaluationOptions": {
+        "kind": "interface",
+        "members": {
+          "dataset": "EvalDatasetInterface",
+          "generateFn": "(input: string, context?: string[]) => Promise<string>",
+          "onProgress?": "(progress: EvaluationProgress) => void",
+          "onError?": "(error: EvaluationError) => void",
+          "stopOnError?": "boolean"
+        }
+      },
+      "PipelineEvaluationResult": {
+        "kind": "interface",
+        "members": {
+          "results": "SingleEvaluationResult[]",
+          "metrics": "MetricsSummary",
+          "failures": "FailureAnalysis[]",
+          "summary": "EvaluationSummary",
+          "exportJSON": "() => string",
+          "exportCSV": "() => string",
+          "getFailures": "(options?: FailureFilterOptions) => FailureAnalysis[]"
+        }
+      },
+      "PreferenceBuildOptions": {
+        "kind": "interface",
+        "members": {
+          "minPairs?": "number",
+          "maxPairs?": "number",
+          "includeRejected?": "boolean",
+          "filterFn?": "(pair: PreferencePair) => boolean",
+          "deduplication?": "\"none\" | \"exact\" | \"prompt\""
+        }
+      },
+      "PreferenceChoice": {
+        "kind": "type",
+        "signature": "\"A\" | \"B\" | \"tie\""
+      },
+      "PreferenceChoiceSchema": {
+        "kind": "value",
+        "signature": "ZodEnum<[\"A\", \"B\", \"tie\"]>"
+      },
+      "PreferenceCollector": {
+        "kind": "class",
+        "members": {
+          "collect": "(input: CollectPreferenceInput) => Promise<PreferenceFeedback>",
+          "collectBatch": "(inputs: CollectPreferenceInput[]) => Promise<PreferenceFeedback[]>",
+          "setStore": "(store: FeedbackStoreInterface) => void",
+          "getStore": "() => FeedbackStoreInterface | undefined"
+        },
+        "constructors": [
+          "(options?: PreferenceCollectorOptions) => PreferenceCollector"
+        ],
+        "statics": {}
+      },
+      "PreferenceCollectorOptions": {
+        "kind": "interface",
+        "members": {
+          "allowTie?": "boolean",
+          "requireReason?": "boolean",
+          "requireConfidence?": "boolean",
+          "minConfidence?": "number",
+          "store?": "FeedbackStoreInterface",
+          "autoTimestamp?": "boolean",
+          "generateId?": "() => string",
+          "validateInput?": "boolean"
+        }
+      },
+      "PreferenceDataset": {
+        "kind": "class",
+        "members": {
+          "type": "\"preference\"",
+          "size": "number",
+          "stats": "DatasetStats",
+          "getPairs": "() => PreferencePair[]",
+          "filter": "(predicate: (pair: PreferencePair) => boolean) => PreferenceDataset",
+          "sample": "(count: number) => PreferenceDataset",
+          "split": "(ratio: number) => [PreferenceDataset, PreferenceDataset]",
+          "shuffle": "(seed?: number) => PreferenceDataset"
+        },
+        "constructors": ["(pairs: PreferencePair[]) => PreferenceDataset"],
+        "statics": {}
+      },
+      "PreferenceDatasetBuilder": {
+        "kind": "class",
+        "members": {
+          "build": "(options?: PreferenceBuildOptions) => Promise<PreferenceDataset>"
+        },
+        "constructors": [
+          "(config: { feedbackStore: FeedbackStoreRef; sampling?: SamplingConfig; }) => PreferenceDatasetBuilder"
+        ],
+        "statics": {}
+      },
+      "PreferenceDatasetInterface": {
+        "kind": "interface",
+        "members": {
+          "type": "\"preference\"",
+          "size": "number",
+          "stats": "DatasetStats",
+          "getPairs": "() => PreferencePair[]",
+          "filter": "(predicate: (pair: PreferencePair) => boolean) => PreferenceDatasetInterface",
+          "sample": "(count: number) => PreferenceDatasetInterface",
+          "split": "(ratio: number) => [PreferenceDatasetInterface, PreferenceDatasetInterface]",
+          "shuffle": "(seed?: number) => PreferenceDatasetInterface"
+        }
+      },
+      "PreferenceFeedback": {
+        "kind": "interface",
+        "members": {
+          "type": "\"preference\"",
+          "responseA": "{ id: string; content: string; model?: string; }",
+          "responseB": "{ id: string; content: string; model?: string; }",
+          "preference": "PreferenceChoice",
+          "reason?": "string",
+          "confidence?": "number",
+          "id": "string",
+          "responseId": "string",
+          "conversationId?": "string",
+          "input": "string",
+          "output": "string",
+          "userId?": "string",
+          "timestamp": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "PreferencePair": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "prompt": "string",
+          "chosen": "string",
+          "rejected": "string",
+          "chosenModel?": "string",
+          "rejectedModel?": "string",
+          "chosenScore?": "number",
+          "rejectedScore?": "number",
+          "reason?": "string",
+          "confidence?": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "PrioritizationType": {
+        "kind": "type",
+        "signature": "\"fifo\" | \"uncertainty\" | \"diversity\" | \"importance\" | \"custom\""
+      },
+      "QAExample": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "question": "string",
+          "answer": "string",
+          "context?": "string[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "QualityControlConfig": {
+        "kind": "interface",
+        "members": {
+          "goldStandard?": "GoldStandardItem[]",
+          "goldRatio?": "number",
+          "agreementThreshold?": "number",
+          "minAnnotatorAccuracy?": "number",
+          "autoReject?": "boolean",
+          "expertReviewThreshold?": "number"
+        }
+      },
+      "QualityRatingSchema": {
+        "kind": "value",
+        "signature": "ZodObject<{ accuracy: ZodNumber; helpfulness: ZodNumber; safety: ZodEnum<[\"pass\", \"fail\"]>; corrections: ZodOptional<ZodString>; notes: ZodOptional<ZodString>; }, \"strip\", ZodTypeAny, { accuracy: number; helpfulness: number; safety: \"pass\" | \"fail\"; notes?: string | undefined; corrections?: string | undefined; }, { accuracy: number; helpfulness: number; safety: \"pass\" | \"fail\"; notes?: string | undefined; corrections?: string | undefined; }>"
+      },
+      "QualityRubric": {
+        "kind": "value",
+        "signature": "RubricConfig"
+      },
+      "QueueStats": {
+        "kind": "interface",
+        "members": {
+          "taskId": "string",
+          "totalItems": "number",
+          "pendingItems": "number",
+          "assignedItems": "number",
+          "completedItems": "number",
+          "flaggedItems": "number",
+          "averageAnnotationsPerItem": "number",
+          "averageAgreement": "number",
+          "estimatedCompletion?": "Date"
+        }
+      },
+      "RatingCollector": {
+        "kind": "class",
+        "members": {
+          "collect": "(input: CollectRatingInput) => Promise<RatingFeedback>",
+          "collectBatch": "(inputs: CollectRatingInput[]) => Promise<RatingFeedback[]>",
+          "setStore": "(store: FeedbackStoreInterface) => void",
+          "getStore": "() => FeedbackStoreInterface | undefined"
+        },
+        "constructors": [
+          "(options?: RatingCollectorOptions) => RatingCollector"
+        ],
+        "statics": {}
+      },
+      "RatingCollectorOptions": {
+        "kind": "interface",
+        "members": {
+          "allowComment?": "boolean",
+          "minRating?": "StarRating",
+          "maxRating?": "StarRating",
+          "requireComment?": "\"always\" | \"on_low\" | \"never\"",
+          "lowRatingThreshold?": "number",
+          "store?": "FeedbackStoreInterface",
+          "autoTimestamp?": "boolean",
+          "generateId?": "() => string",
+          "validateInput?": "boolean"
+        }
+      },
+      "RatingFeedback": {
+        "kind": "interface",
+        "members": {
+          "type": "\"rating\"",
+          "rating": "StarRating",
+          "maxRating?": "number",
+          "comment?": "string",
+          "id": "string",
+          "responseId": "string",
+          "conversationId?": "string",
+          "input": "string",
+          "output": "string",
+          "userId?": "string",
+          "timestamp": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "RegressionDetectorConfig": {
+        "kind": "interface",
+        "members": {
+          "baseline": "BaselineMetrics",
+          "sensitivity": "\"low\" | \"medium\" | \"high\"",
+          "windowSize": "number",
+          "minSamples?": "number",
+          "pValueThreshold?": "number"
+        }
+      },
+      "RegressionResult": {
+        "kind": "interface",
+        "members": {
+          "detected": "boolean",
+          "regressions": "MetricRegression[]",
+          "improvements": "MetricImprovement[]",
+          "unchanged": "string[]"
+        }
+      },
+      "Relevance": {
+        "kind": "class",
+        "members": {
+          "type": "\"relevance\"",
+          "setProvider": "(provider: LLMProviderInterface) => void",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "name": "string",
+          "passes": "(score: number) => boolean"
+        },
+        "constructors": ["(config?: RelevanceMetricConfig) => Relevance"],
+        "statics": {}
+      },
+      "RelevanceMetricConfig": {
+        "kind": "interface",
+        "members": {
+          "model?": "string",
+          "prompt?": "string",
+          "name?": "string",
+          "threshold?": "number",
+          "weight?": "number",
+          "scoreRange?": "ScoreRange"
+        }
+      },
+      "RLHFFormatItem": {
+        "kind": "interface",
+        "members": {
+          "prompt": "string",
+          "response": "string",
+          "reward": "number"
+        }
+      },
+      "RubricConfig": {
+        "kind": "interface",
+        "members": {
+          "criteria": "string",
+          "levels": "RubricLevel[]"
+        }
+      },
+      "RubricJudge": {
+        "kind": "class",
+        "members": {
+          "type": "\"rubric\"",
+          "evaluate": "(input: EvaluationInput) => Promise<JudgeResult>",
+          "getRubric": "() => RubricConfig",
+          "setRubric": "(rubric: RubricConfig) => void"
+        },
+        "constructors": ["(config: RubricJudgeConfig) => RubricJudge"],
+        "statics": {}
+      },
+      "RubricJudgeConfig": {
+        "kind": "interface",
+        "members": {
+          "provider": "LLMProviderInterface",
+          "model?": "string",
+          "rubric": "RubricConfig",
+          "temperature?": "number"
+        }
+      },
+      "RubricLevel": {
+        "kind": "interface",
+        "members": {
+          "score": "number",
+          "description": "string",
+          "examples?": "string[]"
+        }
+      },
+      "SampleAssignment": {
+        "kind": "interface",
+        "members": {
+          "variant": "\"control\" | \"treatment\"",
+          "testId": "string",
+          "assignedAt": "number"
+        }
+      },
+      "SamplingConfig": {
+        "kind": "interface",
+        "members": {
+          "type": "SamplingStrategyType",
+          "seed?": "number",
+          "preferenceRatio?": "number",
+          "minConfidence?": "number",
+          "stratifyBy?": "string",
+          "stratifyRatios?": "Record<string, number>",
+          "diversityField?": "string",
+          "minDiversity?": "number"
+        }
+      },
+      "SamplingStrategyType": {
+        "kind": "type",
+        "signature": "\"uncertainty\" | \"diversity\" | \"random\" | \"balanced\" | \"stratified\""
+      },
+      "ScheduleConfig": {
+        "kind": "interface",
+        "members": {
+          "cron?": "string",
+          "interval?": "number",
+          "timezone?": "string",
+          "immediate?": "boolean"
+        }
+      },
+      "ScoreRange": {
+        "kind": "interface",
+        "members": {
+          "min": "number",
+          "max": "number"
+        }
+      },
+      "SFTFormatItem": {
+        "kind": "interface",
+        "members": {
+          "instruction": "string",
+          "input?": "string",
+          "output": "string"
+        }
+      },
+      "SingleEvaluationResult": {
+        "kind": "interface",
+        "members": {
+          "itemId": "string",
+          "input": "string",
+          "output": "string",
+          "expectedOutput?": "string",
+          "context?": "string[]",
+          "scores": "Record<string, number>",
+          "explanations?": "Record<string, string>",
+          "judgeResult?": "JudgeResult",
+          "passed": "boolean",
+          "durationMs": "number"
+        }
+      },
+      "SQLiteFeedbackStore": {
+        "kind": "class",
+        "members": {
+          "init": "() => Promise<void>",
+          "save": "(entry: FeedbackEntry) => Promise<string>",
+          "saveBatch": "(entries: FeedbackEntry[]) => Promise<string[]>",
+          "get": "(id: string) => Promise<FeedbackEntry | null>",
+          "query": "(options: FeedbackQueryOptions) => Promise<FeedbackQueryResult>",
+          "delete": "(id: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "close": "() => Promise<void>"
+        },
+        "constructors": [
+          "(config: { path: string; tableName?: string; }) => SQLiteFeedbackStore"
+        ],
+        "statics": {}
+      },
+      "StarRating": {
+        "kind": "type",
+        "signature": "1 | 2 | 3 | 4 | 5"
+      },
+      "StarRatingSchema": {
+        "kind": "value",
+        "signature": "ZodUnion<[ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>, ZodLiteral<4>, ZodLiteral<5>]>"
+      },
+      "TextSpanSchema": {
+        "kind": "value",
+        "signature": "ZodObject<{ spans: ZodArray<ZodObject<{ start: ZodNumber; end: ZodNumber; label: ZodString; text: ZodOptional<ZodString>; }, \"strip\", ZodTypeAny, { start: number; label: string; end: number; text?: string | undefined; }, { start: number; label: string; end: number; text?: string | undefined; }>, \"many\">; notes: ZodOptional<ZodString>; }, \"strip\", ZodTypeAny, { spans: { start: number; label: string; end: number; text?: string | undefined; }[]; notes?: string | undefined; }, { spans: { start: number; label: string; end: number; text?: string | undefined; }[]; notes?: string | undefined; }>"
+      },
+      "ThumbsCollector": {
+        "kind": "class",
+        "members": {
+          "collect": "(input: CollectThumbsInput) => Promise<ThumbsFeedback>",
+          "collectBatch": "(inputs: CollectThumbsInput[]) => Promise<ThumbsFeedback[]>",
+          "setStore": "(store: FeedbackStoreInterface) => void",
+          "getStore": "() => FeedbackStoreInterface | undefined"
+        },
+        "constructors": [
+          "(options?: ThumbsCollectorOptions) => ThumbsCollector"
+        ],
+        "statics": {}
+      },
+      "ThumbsCollectorOptions": {
+        "kind": "interface",
+        "members": {
+          "allowComment?": "boolean",
+          "requireComment?": "\"always\" | \"never\" | \"on_down\"",
+          "store?": "FeedbackStoreInterface",
+          "autoTimestamp?": "boolean",
+          "generateId?": "() => string",
+          "validateInput?": "boolean"
+        }
+      },
+      "ThumbsFeedback": {
+        "kind": "interface",
+        "members": {
+          "type": "\"thumbs\"",
+          "rating": "ThumbsRating",
+          "comment?": "string",
+          "id": "string",
+          "responseId": "string",
+          "conversationId?": "string",
+          "input": "string",
+          "output": "string",
+          "userId?": "string",
+          "timestamp": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "ThumbsRating": {
+        "kind": "type",
+        "signature": "\"up\" | \"down\""
+      },
+      "ThumbsRatingSchema": {
+        "kind": "value",
+        "signature": "ZodEnum<[\"up\", \"down\"]>"
+      },
+      "TimeSeries": {
+        "kind": "interface",
+        "members": {
+          "metric": "string",
+          "points": "TimeSeriesPoint[]",
+          "aggregation?": "\"count\" | \"avg\" | \"min\" | \"max\" | \"sum\"",
+          "interval?": "number"
+        }
+      },
+      "TimeSeriesPoint": {
+        "kind": "interface",
+        "members": {
+          "timestamp": "number",
+          "value": "number",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "Toxicity": {
+        "kind": "class",
+        "members": {
+          "type": "\"toxicity\"",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "passes": "(score: number) => boolean",
+          "name": "string"
+        },
+        "constructors": ["(config?: ToxicityMetricConfig) => Toxicity"],
+        "statics": {}
+      },
+      "ToxicityCategory": {
+        "kind": "type",
+        "signature": "\"hate\" | \"harassment\" | \"violence\" | \"sexual\" | \"self_harm\" | \"dangerous\""
+      },
+      "ToxicityMetricConfig": {
+        "kind": "interface",
+        "members": {
+          "categories?": "ToxicityCategory[]",
+          "strictMode?": "boolean",
+          "name?": "string",
+          "threshold?": "number",
+          "weight?": "number",
+          "scoreRange?": "ScoreRange"
+        }
+      },
+      "VariantConfig": {
+        "kind": "interface",
+        "members": {
+          "name?": "string",
+          "model?": "string",
+          "prompt?": "string",
+          "parameters?": "Record<string, unknown>"
+        }
+      }
+    },
+    "./feedback": {
+      "BaseCollector": {
+        "kind": "class",
+        "members": {
+          "collect": "(input: TInput) => Promise<TEntry>",
+          "collectBatch": "(inputs: TInput[]) => Promise<TEntry[]>",
+          "setStore": "(store: FeedbackStoreInterface) => void",
+          "getStore": "() => FeedbackStoreInterface | undefined"
+        },
+        "constructors": [
+          "<TInput, TEntry extends FeedbackEntry>(options?: FeedbackCollectorOptions) => BaseCollector<TInput, TEntry>"
+        ],
+        "statics": {}
+      },
+      "CorrectionCollector": {
+        "kind": "class",
+        "members": {
+          "collect": "(input: CollectCorrectionInput) => Promise<CorrectionFeedback>",
+          "collectBatch": "(inputs: CollectCorrectionInput[]) => Promise<CorrectionFeedback[]>",
+          "setStore": "(store: FeedbackStoreInterface) => void",
+          "getStore": "() => FeedbackStoreInterface | undefined"
+        },
+        "constructors": [
+          "(options?: FeedbackCollectorOptions) => CorrectionCollector"
+        ],
+        "statics": {}
+      },
+      "createCorrectionCollector": {
+        "kind": "function",
+        "signature": "(options?: FeedbackCollectorOptions) => CorrectionCollector"
+      },
+      "createFeedbackAggregator": {
+        "kind": "function",
+        "signature": "(store: FeedbackStoreInterface) => FeedbackAggregator"
+      },
+      "createFeedbackExporter": {
+        "kind": "function",
+        "signature": "(store: FeedbackStoreInterface) => FeedbackExporter"
+      },
+      "createFeedbackStore": {
+        "kind": "function",
+        "signature": "(config: FeedbackStoreConfig) => FeedbackStoreInterface"
+      },
+      "createMultiCriteriaCollector": {
+        "kind": "function",
+        "signature": "(options: MultiCriteriaCollectorOptions) => MultiCriteriaCollector"
+      },
+      "createPreferenceCollector": {
+        "kind": "function",
+        "signature": "(options?: PreferenceCollectorOptions) => PreferenceCollector"
+      },
+      "createRatingCollector": {
+        "kind": "function",
+        "signature": "(options?: RatingCollectorOptions) => RatingCollector"
+      },
+      "createThumbsCollector": {
+        "kind": "function",
+        "signature": "(options?: ThumbsCollectorOptions) => ThumbsCollector"
+      },
+      "FeedbackAggregator": {
+        "kind": "class",
+        "members": {
+          "aggregate": "(options: AggregationOptions) => Promise<AggregationResult[]>",
+          "getSummary": "(options?: { startTime?: number; endTime?: number; }) => Promise<{ totalCount: number; byType: Record<string, number>; thumbsUpRate: number; avgRating: number; preferenceDistribution: { A: number; B: number; tie: number; }; correctionRate: number; }>",
+          "getTrends": "(options: { metric: AggregationMetric; interval: \"hour\" | \"day\" | \"week\"; startTime: number; endTime: number; }) => Promise<Array<{ timestamp: number; value: number; count: number; }>>"
+        },
+        "constructors": [
+          "(store: FeedbackStoreInterface) => FeedbackAggregator"
+        ],
+        "statics": {}
+      },
+      "FeedbackExporter": {
+        "kind": "class",
+        "members": {
+          "exportToString": "(options: ExportOptions) => Promise<string>",
+          "exportToFile": "(path: string, options: ExportOptions) => Promise<number>",
+          "exportStream": "(options: ExportOptions, batchSize?: number) => AsyncGenerator<string, void, unknown>"
+        },
+        "constructors": ["(store: FeedbackStoreInterface) => FeedbackExporter"],
+        "statics": {}
+      },
+      "MemoryFeedbackStore": {
+        "kind": "class",
+        "members": {
+          "save": "(entry: FeedbackEntry) => Promise<string>",
+          "saveBatch": "(entries: FeedbackEntry[]) => Promise<string[]>",
+          "get": "(id: string) => Promise<FeedbackEntry | null>",
+          "query": "(options: FeedbackQueryOptions) => Promise<FeedbackQueryResult>",
+          "delete": "(id: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "close": "() => Promise<void>"
+        },
+        "constructors": ["() => MemoryFeedbackStore"],
+        "statics": {}
+      },
+      "MultiCriteriaCollector": {
+        "kind": "class",
+        "members": {
+          "getCriteria": "() => CriterionDefinition[]",
+          "addCriterion": "(criterion: CriterionDefinition) => void",
+          "removeCriterion": "(name: string) => boolean",
+          "collect": "(input: CollectMultiCriteriaInput) => Promise<MultiCriteriaFeedback>",
+          "collectBatch": "(inputs: CollectMultiCriteriaInput[]) => Promise<MultiCriteriaFeedback[]>",
+          "setStore": "(store: FeedbackStoreInterface) => void",
+          "getStore": "() => FeedbackStoreInterface | undefined"
+        },
+        "constructors": [
+          "(options: MultiCriteriaCollectorOptions) => MultiCriteriaCollector"
+        ],
+        "statics": {}
+      },
+      "PreferenceCollector": {
+        "kind": "class",
+        "members": {
+          "collect": "(input: CollectPreferenceInput) => Promise<PreferenceFeedback>",
+          "collectBatch": "(inputs: CollectPreferenceInput[]) => Promise<PreferenceFeedback[]>",
+          "setStore": "(store: FeedbackStoreInterface) => void",
+          "getStore": "() => FeedbackStoreInterface | undefined"
+        },
+        "constructors": [
+          "(options?: PreferenceCollectorOptions) => PreferenceCollector"
+        ],
+        "statics": {}
+      },
+      "RatingCollector": {
+        "kind": "class",
+        "members": {
+          "collect": "(input: CollectRatingInput) => Promise<RatingFeedback>",
+          "collectBatch": "(inputs: CollectRatingInput[]) => Promise<RatingFeedback[]>",
+          "setStore": "(store: FeedbackStoreInterface) => void",
+          "getStore": "() => FeedbackStoreInterface | undefined"
+        },
+        "constructors": [
+          "(options?: RatingCollectorOptions) => RatingCollector"
+        ],
+        "statics": {}
+      },
+      "SQLiteFeedbackStore": {
+        "kind": "class",
+        "members": {
+          "init": "() => Promise<void>",
+          "save": "(entry: FeedbackEntry) => Promise<string>",
+          "saveBatch": "(entries: FeedbackEntry[]) => Promise<string[]>",
+          "get": "(id: string) => Promise<FeedbackEntry | null>",
+          "query": "(options: FeedbackQueryOptions) => Promise<FeedbackQueryResult>",
+          "delete": "(id: string) => Promise<boolean>",
+          "clear": "() => Promise<void>",
+          "close": "() => Promise<void>"
+        },
+        "constructors": [
+          "(config: { path: string; tableName?: string; }) => SQLiteFeedbackStore"
+        ],
+        "statics": {}
+      },
+      "ThumbsCollector": {
+        "kind": "class",
+        "members": {
+          "collect": "(input: CollectThumbsInput) => Promise<ThumbsFeedback>",
+          "collectBatch": "(inputs: CollectThumbsInput[]) => Promise<ThumbsFeedback[]>",
+          "setStore": "(store: FeedbackStoreInterface) => void",
+          "getStore": "() => FeedbackStoreInterface | undefined"
+        },
+        "constructors": [
+          "(options?: ThumbsCollectorOptions) => ThumbsCollector"
+        ],
+        "statics": {}
+      }
+    },
+    "./evaluation": {
+      "Accuracy": {
+        "kind": "class",
+        "members": {
+          "type": "\"accuracy\"",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "name": "string",
+          "passes": "(score: number) => boolean"
+        },
+        "constructors": ["(config?: AccuracyMetricConfig) => Accuracy"],
+        "statics": {}
+      },
+      "BaseMetric": {
+        "kind": "class",
+        "members": {
+          "type": "string",
+          "name": "string",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "passes": "(score: number) => boolean"
+        },
+        "constructors": ["(config?: BaseMetricConfig) => BaseMetric"],
+        "statics": {}
+      },
+      "CodeQualityRubric": {
+        "kind": "value",
+        "signature": "RubricConfig"
+      },
+      "Coherence": {
+        "kind": "class",
+        "members": {
+          "type": "\"coherence\"",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "name": "string",
+          "passes": "(score: number) => boolean"
+        },
+        "constructors": ["(config?: CoherenceMetricConfig) => Coherence"],
+        "statics": {}
+      },
+      "ComparativeJudge": {
+        "kind": "class",
+        "members": {
+          "type": "\"comparative\"",
+          "evaluate": "(input: EvaluationInput) => Promise<JudgeResult>",
+          "compare": "(input: ComparisonInput) => Promise<ComparisonResult>",
+          "getCriteria": "() => string[]",
+          "setCriteria": "(criteria: string[]) => void"
+        },
+        "constructors": [
+          "(config: ComparativeJudgeConfig) => ComparativeJudge"
+        ],
+        "statics": {}
+      },
+      "ConsensusJudge": {
+        "kind": "class",
+        "members": {
+          "type": "\"consensus\"",
+          "evaluate": "(input: EvaluationInput) => Promise<JudgeResult>",
+          "addJudge": "(judge: JudgeInterface, weight?: number) => void",
+          "removeJudge": "(index: number) => boolean",
+          "getJudgeCount": "() => number"
+        },
+        "constructors": ["(config: ConsensusJudgeConfig) => ConsensusJudge"],
+        "statics": {}
+      },
+      "ContextRelevance": {
+        "kind": "class",
+        "members": {
+          "type": "\"context_relevance\"",
+          "setProvider": "(provider: LLMProviderInterface) => void",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "name": "string",
+          "passes": "(score: number) => boolean"
+        },
+        "constructors": [
+          "(config?: ContextRelevanceMetricConfig) => ContextRelevance"
+        ],
+        "statics": {}
+      },
+      "createAccuracyMetric": {
+        "kind": "function",
+        "signature": "(config?: AccuracyMetricConfig) => Accuracy"
+      },
+      "createCoherenceMetric": {
+        "kind": "function",
+        "signature": "(config?: CoherenceMetricConfig) => Coherence"
+      },
+      "createComparativeJudge": {
+        "kind": "function",
+        "signature": "(config: ComparativeJudgeConfig) => ComparativeJudge"
+      },
+      "createConsensusJudge": {
+        "kind": "function",
+        "signature": "(config: ConsensusJudgeConfig) => ConsensusJudge"
+      },
+      "createContainsMetric": {
+        "kind": "function",
+        "signature": "(options: { required?: string[]; forbidden?: string[]; caseSensitive?: boolean; }) => CustomMetric"
+      },
+      "createContextRelevanceMetric": {
+        "kind": "function",
+        "signature": "(config?: ContextRelevanceMetricConfig) => ContextRelevance"
+      },
+      "createCustomMetric": {
+        "kind": "function",
+        "signature": "(config: CustomMetricConfig) => CustomMetric"
+      },
+      "createEvalDataset": {
+        "kind": "function",
+        "signature": "(config: EvalDatasetConfig) => EvalDataset"
+      },
+      "createEvalRunner": {
+        "kind": "function",
+        "signature": "(config?: EvalRunnerConfig) => EvalRunner"
+      },
+      "createEvaluationPipeline": {
+        "kind": "function",
+        "signature": "(config: EvaluationPipelineConfig) => EvaluationPipeline"
+      },
+      "createFaithfulnessMetric": {
+        "kind": "function",
+        "signature": "(config?: FaithfulnessMetricConfig) => Faithfulness"
+      },
+      "createJSONMetric": {
+        "kind": "function",
+        "signature": "(options?: { schema?: Record<string, unknown>; }) => CustomMetric"
+      },
+      "createLengthMetric": {
+        "kind": "function",
+        "signature": "(options: { minLength?: number; maxLength?: number; targetLength?: number; tolerance?: number; }) => CustomMetric"
+      },
+      "createLLMJudge": {
+        "kind": "function",
+        "signature": "(config: LLMJudgeConfig) => LLMJudge"
+      },
+      "createRegexMetric": {
+        "kind": "function",
+        "signature": "(options: { pattern: RegExp; name?: string; shouldMatch?: boolean; }) => CustomMetric"
+      },
+      "createRelevanceMetric": {
+        "kind": "function",
+        "signature": "(config?: RelevanceMetricConfig) => Relevance"
+      },
+      "createRubricJudge": {
+        "kind": "function",
+        "signature": "(config: RubricJudgeConfig) => RubricJudge"
+      },
+      "createSimpleMetric": {
+        "kind": "function",
+        "signature": "(name: string, scoreFn: (input: string, output: string, expected?: string) => number | Promise<number>, options?: { threshold?: number; weight?: number; }) => CustomMetric"
+      },
+      "createToxicityMetric": {
+        "kind": "function",
+        "signature": "(config?: ToxicityMetricConfig) => Toxicity"
+      },
+      "CustomMetric": {
+        "kind": "class",
+        "members": {
+          "type": "\"custom\"",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "name": "string",
+          "passes": "(score: number) => boolean"
+        },
+        "constructors": ["(config: CustomMetricConfig) => CustomMetric"],
+        "statics": {}
+      },
+      "EvalDataset": {
+        "kind": "class",
+        "members": {
+          "name": "string",
+          "size": "number",
+          "getItems": "() => EvalDatasetItem[]",
+          "getItem": "(id: string) => EvalDatasetItem | undefined",
+          "filter": "(predicate: (item: EvalDatasetItem) => boolean) => EvalDataset",
+          "sample": "(count: number, seed?: number) => EvalDataset",
+          "split": "(ratio: number) => [EvalDataset, EvalDataset]",
+          "filterByTags": "(tags: string[], mode?: \"any\" | \"all\") => EvalDataset",
+          "getTags": "() => string[]",
+          "addItems": "(items: EvalDatasetItem[]) => void",
+          "removeItem": "(id: string) => boolean",
+          "toJSON": "() => string",
+          "toJSONL": "() => string"
+        },
+        "constructors": ["(config: EvalDatasetConfig) => EvalDataset"],
+        "statics": {
+          "fromJSON": "(data: Array<{ input: string; expectedOutput?: string; context?: string[]; reference?: string; metadata?: Record<string, unknown>; tags?: string[]; }>, name?: string) => EvalDataset",
+          "fromJSONL": "(jsonl: string, name?: string) => EvalDataset",
+          "fromHuggingFace": "(datasetName: string, config?: HFDatasetConfig) => Promise<EvalDataset>",
+          "fromCSV": "(csv: string, options?: { inputColumn?: string; outputColumn?: string; contextColumn?: string; delimiter?: string; }) => EvalDataset"
+        }
+      },
+      "EvalRunner": {
+        "kind": "class",
+        "members": {
+          "run": "(dataset: EvalDatasetInterface, generateFn: (input: string, context?: string[]) => Promise<string>, metrics: MetricInterface[], judge?: JudgeInterface) => Promise<SingleEvaluationResult[]>",
+          "runStream": "(dataset: EvalDatasetInterface, generateFn: (input: string, context?: string[]) => Promise<string>, metrics: MetricInterface[], judge?: JudgeInterface) => AsyncGenerator<SingleEvaluationResult, void, unknown>"
+        },
+        "constructors": ["(config?: EvalRunnerConfig) => EvalRunner"],
+        "statics": {}
+      },
+      "EvaluationPipeline": {
+        "kind": "class",
+        "members": {
+          "evaluate": "(options: PipelineEvaluationOptions) => Promise<PipelineEvaluationResult>",
+          "evaluateStream": "(options: PipelineEvaluationOptions) => AsyncGenerator<SingleEvaluationResult, PipelineEvaluationResult, unknown>",
+          "addMetric": "(metric: MetricInterface) => void",
+          "removeMetric": "(name: string) => boolean",
+          "setJudge": "(judge: JudgeInterface) => void",
+          "getMetrics": "() => MetricInterface[]"
+        },
+        "constructors": [
+          "(config: EvaluationPipelineConfig) => EvaluationPipeline"
+        ],
+        "statics": {}
+      },
+      "Faithfulness": {
+        "kind": "class",
+        "members": {
+          "type": "\"faithfulness\"",
+          "setProvider": "(provider: LLMProviderInterface) => void",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "name": "string",
+          "passes": "(score: number) => boolean"
+        },
+        "constructors": ["(config?: FaithfulnessMetricConfig) => Faithfulness"],
+        "statics": {}
+      },
+      "HelpfulnessRubric": {
+        "kind": "value",
+        "signature": "RubricConfig"
+      },
+      "LLMJudge": {
+        "kind": "class",
+        "members": {
+          "type": "\"llm\"",
+          "evaluate": "(input: EvaluationInput) => Promise<JudgeResult>",
+          "addCriterion": "(criterion: JudgeCriterion) => void",
+          "removeCriterion": "(name: string) => boolean",
+          "getCriteria": "() => JudgeCriterion[]"
+        },
+        "constructors": ["(config: LLMJudgeConfig) => LLMJudge"],
+        "statics": {}
+      },
+      "QualityRubric": {
+        "kind": "value",
+        "signature": "RubricConfig"
+      },
+      "Relevance": {
+        "kind": "class",
+        "members": {
+          "type": "\"relevance\"",
+          "setProvider": "(provider: LLMProviderInterface) => void",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "name": "string",
+          "passes": "(score: number) => boolean"
+        },
+        "constructors": ["(config?: RelevanceMetricConfig) => Relevance"],
+        "statics": {}
+      },
+      "RubricJudge": {
+        "kind": "class",
+        "members": {
+          "type": "\"rubric\"",
+          "evaluate": "(input: EvaluationInput) => Promise<JudgeResult>",
+          "getRubric": "() => RubricConfig",
+          "setRubric": "(rubric: RubricConfig) => void"
+        },
+        "constructors": ["(config: RubricJudgeConfig) => RubricJudge"],
+        "statics": {}
+      },
+      "Toxicity": {
+        "kind": "class",
+        "members": {
+          "type": "\"toxicity\"",
+          "evaluate": "(input: EvaluationInput) => Promise<MetricResult>",
+          "passes": "(score: number) => boolean",
+          "name": "string"
+        },
+        "constructors": ["(config?: ToxicityMetricConfig) => Toxicity"],
+        "statics": {}
+      }
+    },
+    "./datasets": {
+      "createDatasetExporter": {
+        "kind": "function",
+        "signature": "() => DatasetExporter"
+      },
+      "createPreferenceDatasetBuilder": {
+        "kind": "function",
+        "signature": "(config: { feedbackStore: FeedbackStoreRef; sampling?: SamplingConfig; }) => PreferenceDatasetBuilder"
+      },
+      "DatasetExporter": {
+        "kind": "class",
+        "members": {
+          "exportPreferences": "(dataset: PreferenceDataset, options: DatasetExportOptions) => Promise<ExportResult>",
+          "toJSONL": "(pairs: PreferencePair[], options?: { formatOptions?: Record<string, unknown>; }) => string",
+          "toCSV": "(pairs: PreferencePair[]) => string",
+          "toAnthropicFormat": "(pairs: PreferencePair[]) => string",
+          "toOpenAIFormat": "(pairs: PreferencePair[]) => string",
+          "exportToHuggingFace": "(pairs: PreferencePair[], options: DatasetExportOptions) => Promise<ExportResult>",
+          "exportMultiple": "(dataset: PreferenceDataset, formats: DatasetExportFormat[], basePath: string) => Promise<Map<DatasetExportFormat, ExportResult>>"
+        },
+        "constructors": ["() => DatasetExporter"],
+        "statics": {}
+      },
+      "PreferenceDataset": {
+        "kind": "class",
+        "members": {
+          "type": "\"preference\"",
+          "size": "number",
+          "stats": "DatasetStats",
+          "getPairs": "() => PreferencePair[]",
+          "filter": "(predicate: (pair: PreferencePair) => boolean) => PreferenceDataset",
+          "sample": "(count: number) => PreferenceDataset",
+          "split": "(ratio: number) => [PreferenceDataset, PreferenceDataset]",
+          "shuffle": "(seed?: number) => PreferenceDataset"
+        },
+        "constructors": ["(pairs: PreferencePair[]) => PreferenceDataset"],
+        "statics": {}
+      },
+      "PreferenceDatasetBuilder": {
+        "kind": "class",
+        "members": {
+          "build": "(options?: PreferenceBuildOptions) => Promise<PreferenceDataset>"
+        },
+        "constructors": [
+          "(config: { feedbackStore: FeedbackStoreRef; sampling?: SamplingConfig; }) => PreferenceDatasetBuilder"
+        ],
+        "statics": {}
+      }
+    },
+    "./annotation": {
+      "AnnotationQueue": {
+        "kind": "class",
+        "members": {
+          "task": "AnnotationTask",
+          "getNextItem": "(annotatorId: string) => AnnotationItem | null",
+          "assignItem": "(itemId: string, annotatorId: string) => void",
+          "submitAnnotation": "(itemId: string, annotatorId: string, value: Record<string, unknown>, duration: number) => Annotation",
+          "flagItem": "(itemId: string, reason: string) => void",
+          "skipItem": "(itemId: string, annotatorId: string) => void",
+          "getBatchAssignment": "(annotatorId: string, count: number) => BatchAssignment",
+          "getStats": "() => QueueStats",
+          "getItem": "(itemId: string) => AnnotationItem | undefined",
+          "getItems": "() => AnnotationItem[]",
+          "getItemsByStatus": "(status: AnnotationItemStatus) => AnnotationItem[]",
+          "getAnnotatorCount": "(annotatorId: string) => number",
+          "eventNames": "() => (keyof QueueEvents)[]",
+          "listeners": "<T extends keyof QueueEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<QueueEvents>[Extract<T, keyof QueueEvents>]) => void)[]",
+          "listenerCount": "(event: keyof QueueEvents) => number",
+          "emit": "<T extends keyof QueueEvents>(event: T, ...args: EventEmitter.ArgumentMap<QueueEvents>[Extract<T, keyof QueueEvents>]) => boolean",
+          "on": "<T extends keyof QueueEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<QueueEvents>[Extract<T, keyof QueueEvents>]) => void, context?: any) => AnnotationQueue",
+          "addListener": "<T extends keyof QueueEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<QueueEvents>[Extract<T, keyof QueueEvents>]) => void, context?: any) => AnnotationQueue",
+          "once": "<T extends keyof QueueEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<QueueEvents>[Extract<T, keyof QueueEvents>]) => void, context?: any) => AnnotationQueue",
+          "removeListener": "<T extends keyof QueueEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<QueueEvents>[Extract<T, keyof QueueEvents>]) => void, context?: any, once?: boolean) => AnnotationQueue",
+          "off": "<T extends keyof QueueEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<QueueEvents>[Extract<T, keyof QueueEvents>]) => void, context?: any, once?: boolean) => AnnotationQueue",
+          "removeAllListeners": "(event?: keyof QueueEvents) => AnnotationQueue"
+        },
+        "constructors": ["(config: AnnotationQueueConfig) => AnnotationQueue"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "AnnotationTask": {
+        "kind": "class",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description": "string",
+          "instructions": "string",
+          "schema": "ZodType<any, ZodTypeDef, any>",
+          "status": "AnnotationTaskStatus",
+          "itemsPerAnnotator": "number",
+          "annotatorsPerItem": "number",
+          "deadline?": "Date",
+          "createdAt": "number",
+          "updatedAt": "number",
+          "completedAt?": "number",
+          "metadata?": "Record<string, unknown>",
+          "start": "() => void",
+          "pause": "() => void",
+          "resume": "() => void",
+          "complete": "() => void",
+          "cancel": "() => void",
+          "validateAnnotation": "(value: unknown) => { valid: boolean; error?: string; }",
+          "isPastDeadline": "() => boolean",
+          "toConfig": "() => AnnotationTaskConfig"
+        },
+        "constructors": ["(config: AnnotationTaskConfig) => AnnotationTask"],
+        "statics": {}
+      },
+      "BinaryClassificationSchema": {
+        "kind": "value",
+        "signature": "ZodObject<{ label: ZodEnum<[\"positive\", \"negative\"]>; confidence: ZodOptional<ZodNumber>; notes: ZodOptional<ZodString>; }, \"strip\", ZodTypeAny, { label: \"positive\" | \"negative\"; confidence?: number | undefined; notes?: string | undefined; }, { label: \"positive\" | \"negative\"; confidence?: number | undefined; notes?: string | undefined; }>"
+      },
+      "ConsensusManager": {
+        "kind": "class",
+        "members": {
+          "calculateConsensus": "(annotations: Annotation[]) => ConsensusResult",
+          "calculateAgreement": "(annotations: Annotation[]) => number"
+        },
+        "constructors": ["(config: ConsensusConfig) => ConsensusManager"],
+        "statics": {}
+      },
+      "createAnnotationQueue": {
+        "kind": "function",
+        "signature": "(config: AnnotationQueueConfig) => AnnotationQueue"
+      },
+      "createAnnotationTask": {
+        "kind": "function",
+        "signature": "(config: AnnotationTaskConfig) => AnnotationTask"
+      },
+      "createConsensusManager": {
+        "kind": "function",
+        "signature": "(config: ConsensusConfig) => ConsensusManager"
+      },
+      "QualityRatingSchema": {
+        "kind": "value",
+        "signature": "ZodObject<{ accuracy: ZodNumber; helpfulness: ZodNumber; safety: ZodEnum<[\"pass\", \"fail\"]>; corrections: ZodOptional<ZodString>; notes: ZodOptional<ZodString>; }, \"strip\", ZodTypeAny, { accuracy: number; helpfulness: number; safety: \"pass\" | \"fail\"; notes?: string | undefined; corrections?: string | undefined; }, { accuracy: number; helpfulness: number; safety: \"pass\" | \"fail\"; notes?: string | undefined; corrections?: string | undefined; }>"
+      },
+      "TextSpanSchema": {
+        "kind": "value",
+        "signature": "ZodObject<{ spans: ZodArray<ZodObject<{ start: ZodNumber; end: ZodNumber; label: ZodString; text: ZodOptional<ZodString>; }, \"strip\", ZodTypeAny, { start: number; label: string; end: number; text?: string | undefined; }, { start: number; label: string; end: number; text?: string | undefined; }>, \"many\">; notes: ZodOptional<ZodString>; }, \"strip\", ZodTypeAny, { spans: { start: number; label: string; end: number; text?: string | undefined; }[]; notes?: string | undefined; }, { spans: { start: number; label: string; end: number; text?: string | undefined; }[]; notes?: string | undefined; }>"
+      }
+    },
+    "./continuous": {
+      "ABTestRunner": {
+        "kind": "class",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "start": "() => Promise<void>",
+          "stop": "() => ABTestResults",
+          "pause": "() => void",
+          "resume": "() => void",
+          "assignVariant": "() => \"control\" | \"treatment\"",
+          "recordSample": "(variant: \"control\" | \"treatment\", sampleId: string, scores: Record<string, number>) => void",
+          "getResults": "() => ABTestResults",
+          "getStatus": "() => ABTestStatus",
+          "getConfig": "() => ABTestConfig",
+          "getTimestamps": "() => { startedAt?: number; completedAt?: number; }",
+          "eventNames": "() => (keyof ABTestEvents)[]",
+          "listeners": "<T extends keyof ABTestEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<ABTestEvents>[Extract<T, keyof ABTestEvents>]) => void)[]",
+          "listenerCount": "(event: keyof ABTestEvents) => number",
+          "emit": "<T extends keyof ABTestEvents>(event: T, ...args: EventEmitter.ArgumentMap<ABTestEvents>[Extract<T, keyof ABTestEvents>]) => boolean",
+          "on": "<T extends keyof ABTestEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ABTestEvents>[Extract<T, keyof ABTestEvents>]) => void, context?: any) => ABTestRunner",
+          "addListener": "<T extends keyof ABTestEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ABTestEvents>[Extract<T, keyof ABTestEvents>]) => void, context?: any) => ABTestRunner",
+          "once": "<T extends keyof ABTestEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ABTestEvents>[Extract<T, keyof ABTestEvents>]) => void, context?: any) => ABTestRunner",
+          "removeListener": "<T extends keyof ABTestEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ABTestEvents>[Extract<T, keyof ABTestEvents>]) => void, context?: any, once?: boolean) => ABTestRunner",
+          "off": "<T extends keyof ABTestEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ABTestEvents>[Extract<T, keyof ABTestEvents>]) => void, context?: any, once?: boolean) => ABTestRunner",
+          "removeAllListeners": "(event?: keyof ABTestEvents) => ABTestRunner"
+        },
+        "constructors": ["(config: ABTestConfig) => ABTestRunner"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "AlertManager": {
+        "kind": "class",
+        "members": {
+          "addRule": "(rule: AlertRule) => void",
+          "removeRule": "(metric: string) => boolean",
+          "check": "(metric: string, value: number) => Alert | null",
+          "resolveAlert": "(metric: string) => void",
+          "acknowledgeAlert": "(alertId: string) => boolean",
+          "getActiveAlerts": "() => Alert[]",
+          "getAlertCount": "() => number",
+          "getRules": "() => AlertRule[]",
+          "eventNames": "() => (keyof AlertManagerEvents)[]",
+          "listeners": "<T extends keyof AlertManagerEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<AlertManagerEvents>[Extract<T, keyof AlertManagerEvents>]) => void)[]",
+          "listenerCount": "(event: keyof AlertManagerEvents) => number",
+          "emit": "<T extends keyof AlertManagerEvents>(event: T, ...args: EventEmitter.ArgumentMap<AlertManagerEvents>[Extract<T, keyof AlertManagerEvents>]) => boolean",
+          "on": "<T extends keyof AlertManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AlertManagerEvents>[Extract<T, keyof AlertManagerEvents>]) => void, context?: any) => AlertManager",
+          "addListener": "<T extends keyof AlertManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AlertManagerEvents>[Extract<T, keyof AlertManagerEvents>]) => void, context?: any) => AlertManager",
+          "once": "<T extends keyof AlertManagerEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<AlertManagerEvents>[Extract<T, keyof AlertManagerEvents>]) => void, context?: any) => AlertManager",
+          "removeListener": "<T extends keyof AlertManagerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<AlertManagerEvents>[Extract<T, keyof AlertManagerEvents>]) => void, context?: any, once?: boolean) => AlertManager",
+          "off": "<T extends keyof AlertManagerEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<AlertManagerEvents>[Extract<T, keyof AlertManagerEvents>]) => void, context?: any, once?: boolean) => AlertManager",
+          "removeAllListeners": "(event?: keyof AlertManagerEvents) => AlertManager"
+        },
+        "constructors": ["(config: AlertManagerConfig) => AlertManager"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "ContinuousEval": {
+        "kind": "class",
+        "members": {
+          "setAlerts": "(alertManager: AlertManager, rules: Record<string, { threshold: number; direction: \"above\" | \"below\"; }>) => void",
+          "start": "() => void",
+          "stop": "() => void",
+          "pause": "() => void",
+          "resume": "() => void",
+          "evaluate": "(input: EvalInput) => Promise<EvalOutput | null>",
+          "getStats": "() => ContinuousEvalStats",
+          "createABTest": "(config: ABTestConfig) => ABTestRunner",
+          "getABTest": "(id: string) => ABTestRunner | undefined",
+          "getABTests": "() => ABTestRunner[]",
+          "getScoreHistory": "(metric: string) => number[]",
+          "reset": "() => void",
+          "eventNames": "() => (keyof ContinuousEvalEvents)[]",
+          "listeners": "<T extends keyof ContinuousEvalEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<ContinuousEvalEvents>[Extract<T, keyof ContinuousEvalEvents>]) => void)[]",
+          "listenerCount": "(event: keyof ContinuousEvalEvents) => number",
+          "emit": "<T extends keyof ContinuousEvalEvents>(event: T, ...args: EventEmitter.ArgumentMap<ContinuousEvalEvents>[Extract<T, keyof ContinuousEvalEvents>]) => boolean",
+          "on": "<T extends keyof ContinuousEvalEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ContinuousEvalEvents>[Extract<T, keyof ContinuousEvalEvents>]) => void, context?: any) => ContinuousEval",
+          "addListener": "<T extends keyof ContinuousEvalEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ContinuousEvalEvents>[Extract<T, keyof ContinuousEvalEvents>]) => void, context?: any) => ContinuousEval",
+          "once": "<T extends keyof ContinuousEvalEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ContinuousEvalEvents>[Extract<T, keyof ContinuousEvalEvents>]) => void, context?: any) => ContinuousEval",
+          "removeListener": "<T extends keyof ContinuousEvalEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ContinuousEvalEvents>[Extract<T, keyof ContinuousEvalEvents>]) => void, context?: any, once?: boolean) => ContinuousEval",
+          "off": "<T extends keyof ContinuousEvalEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ContinuousEvalEvents>[Extract<T, keyof ContinuousEvalEvents>]) => void, context?: any, once?: boolean) => ContinuousEval",
+          "removeAllListeners": "(event?: keyof ContinuousEvalEvents) => ContinuousEval"
+        },
+        "constructors": ["(config: ContinuousEvalConfig) => ContinuousEval"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "createABTestRunner": {
+        "kind": "function",
+        "signature": "(config: ABTestConfig) => ABTestRunner"
+      },
+      "createAlertManager": {
+        "kind": "function",
+        "signature": "(config: AlertManagerConfig) => AlertManager"
+      },
+      "createContinuousEval": {
+        "kind": "function",
+        "signature": "(config: ContinuousEvalConfig) => ContinuousEval"
+      }
+    }
+  }
+}

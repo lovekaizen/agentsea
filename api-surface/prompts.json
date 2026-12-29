@@ -1,0 +1,1791 @@
+{
+  "package": "@lov3kaizen/agentsea-prompts",
+  "entries": {
+    ".": {
+      "ABTest": {
+        "kind": "class",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "prompt": "string",
+          "variants": "TestVariant[]",
+          "metrics": "string[]",
+          "targetSampleSize": "number",
+          "confidenceLevel": "number",
+          "start": "() => Promise<void>",
+          "pause": "() => Promise<void>",
+          "resume": "() => Promise<void>",
+          "end": "() => Promise<void>",
+          "cancel": "() => Promise<void>",
+          "getVariant": "(options: GetVariantOptions) => Promise<TestVariant>",
+          "recordMetric": "(variant: string, metric: string, value: number, options?: { userId?: string; metadata?: Record<string, unknown>; }) => Promise<void>",
+          "getResults": "() => Promise<ABTestResults>",
+          "getStatus": "() => ABTestStatus",
+          "isComplete": "() => boolean",
+          "toData": "() => ABTestData"
+        },
+        "constructors": [
+          "(data: ABTestData, storage: StorageAdapter) => ABTest"
+        ],
+        "statics": {}
+      },
+      "ABTestConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "prompt": "string",
+          "variants": "TestVariant[]",
+          "metrics": "string[]",
+          "targetSampleSize?": "number",
+          "confidenceLevel?": "number",
+          "startDate?": "Date",
+          "endDate?": "Date",
+          "description?": "string"
+        }
+      },
+      "ABTestData": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "status": "ABTestStatus",
+          "createdAt": "Date",
+          "createdBy?": "string",
+          "startedAt?": "Date",
+          "endedAt?": "Date",
+          "winner?": "string",
+          "name": "string",
+          "prompt": "string",
+          "variants": "TestVariant[]",
+          "metrics": "string[]",
+          "targetSampleSize?": "number",
+          "confidenceLevel?": "number",
+          "startDate?": "Date",
+          "endDate?": "Date",
+          "description?": "string"
+        }
+      },
+      "ABTestResults": {
+        "kind": "interface",
+        "members": {
+          "testId": "string",
+          "testName": "string",
+          "status": "ABTestStatus",
+          "totalSamples": "number",
+          "variants": "Record<string, VariantStats>",
+          "comparisons": "MetricComparison[]",
+          "isSignificant": "boolean",
+          "winner?": "string",
+          "pValue?": "number",
+          "confidenceInterval?": "[number, number]",
+          "recommendation?": "string"
+        }
+      },
+      "ABTestStatus": {
+        "kind": "type",
+        "signature": "\"draft\" | \"running\" | \"paused\" | \"completed\" | \"cancelled\""
+      },
+      "AccessCheck": {
+        "kind": "interface",
+        "members": {
+          "userId": "string",
+          "permission": "Permission",
+          "resource?": "string",
+          "environment?": "string"
+        }
+      },
+      "AccessCheckResult": {
+        "kind": "interface",
+        "members": {
+          "allowed": "boolean",
+          "reason?": "string",
+          "grantedBy?": "string"
+        }
+      },
+      "AssertionType": {
+        "kind": "type",
+        "signature": "\"contains\" | \"not_contains\" | \"matches\" | \"equals\" | \"length_min\" | \"length_max\" | \"json_valid\" | \"custom\""
+      },
+      "AuditAction": {
+        "kind": "type",
+        "signature": "\"promote\" | \"create\" | \"update\" | \"delete\" | \"rollback\" | \"branch\" | \"merge\" | \"review_request\" | \"review_approve\" | \"review_reject\" | \"comment\" | \"permission_grant\" | \"permission_revoke\" | \"test_create\" | \"test_start\" | \"test_end\""
+      },
+      "AuditLogEntry": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "timestamp": "Date",
+          "actor": "string",
+          "action": "AuditAction",
+          "resourceType": "\"review\" | \"prompt\" | \"version\" | \"environment\" | \"test\" | \"permission\"",
+          "resourceId": "string",
+          "resourceName?": "string",
+          "details?": "Record<string, unknown>",
+          "ipAddress?": "string",
+          "userAgent?": "string"
+        }
+      },
+      "AuditLogQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "actor?": "string",
+          "action?": "AuditAction",
+          "resourceType?": "string",
+          "resourceId?": "string",
+          "startDate?": "Date",
+          "endDate?": "Date",
+          "limit?": "number",
+          "offset?": "number"
+        }
+      },
+      "BranchInfo": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "promptId": "string",
+          "baseVersion": "string",
+          "headVersion": "string",
+          "createdAt": "Date",
+          "createdBy?": "string",
+          "description?": "string",
+          "isActive": "boolean"
+        }
+      },
+      "BufferStorage": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "close": "() => Promise<void>",
+          "savePrompt": "(prompt: PromptData) => Promise<void>",
+          "getPrompt": "(id: string, environment: string) => Promise<PromptData | null>",
+          "getPromptByName": "(name: string, environment: string) => Promise<PromptData | null>",
+          "queryPrompts": "(options: PromptQueryOptions) => Promise<PromptData[]>",
+          "deletePrompt": "(id: string) => Promise<boolean>",
+          "saveVersion": "(version: VersionHistoryEntry) => Promise<void>",
+          "getVersion": "(promptId: string, version: string) => Promise<VersionHistoryEntry | null>",
+          "getVersionHistory": "(promptId: string, limit?: number) => Promise<VersionHistoryEntry[]>",
+          "saveBranch": "(branch: BranchInfo) => Promise<void>",
+          "getBranch": "(promptId: string, name: string) => Promise<BranchInfo | null>",
+          "getBranches": "(promptId: string) => Promise<BranchInfo[]>",
+          "deleteBranch": "(promptId: string, name: string) => Promise<boolean>",
+          "saveTest": "(test: ABTestData) => Promise<void>",
+          "getTest": "(id: string) => Promise<ABTestData | null>",
+          "getTestByName": "(name: string) => Promise<ABTestData | null>",
+          "getTestsForPrompt": "(promptName: string) => Promise<ABTestData[]>",
+          "updateTestStatus": "(id: string, status: string) => Promise<void>",
+          "saveMetricRecord": "(record: MetricRecord) => Promise<void>",
+          "getMetricRecords": "(testId: string, metric?: string) => Promise<MetricRecord[]>",
+          "saveVariantAssignment": "(assignment: VariantAssignment) => Promise<void>",
+          "getVariantAssignment": "(testId: string, userId: string) => Promise<VariantAssignment | null>",
+          "saveReview": "(review: ReviewRequest) => Promise<void>",
+          "getReview": "(id: string) => Promise<ReviewRequest | null>",
+          "getReviewsForPrompt": "(promptId: string) => Promise<ReviewRequest[]>",
+          "updateReview": "(id: string, updates: Partial<ReviewRequest>) => Promise<void>",
+          "saveComment": "(comment: Comment) => Promise<void>",
+          "getComments": "(reviewId: string) => Promise<Comment[]>",
+          "updateComment": "(id: string, updates: Partial<Comment>) => Promise<void>",
+          "savePromotionRequest": "(request: PromotionRequest) => Promise<void>",
+          "getPromotionRequest": "(id: string) => Promise<PromotionRequest | null>",
+          "getPendingPromotions": "(environment?: string) => Promise<PromotionRequest[]>",
+          "updatePromotionRequest": "(id: string, updates: Partial<PromotionRequest>) => Promise<void>",
+          "saveAuditLog": "(entry: AuditLogEntry) => Promise<void>",
+          "queryAuditLog": "(options: AuditLogQueryOptions) => Promise<AuditLogEntry[]>",
+          "savePartial": "(name: string, template: string) => Promise<void>",
+          "getPartial": "(name: string) => Promise<string | null>",
+          "getAllPartials": "() => Promise<Record<string, string>>",
+          "deletePartial": "(name: string) => Promise<boolean>"
+        },
+        "constructors": ["() => BufferStorage"],
+        "statics": {}
+      },
+      "CacheConfig": {
+        "kind": "interface",
+        "members": {
+          "enabled": "boolean",
+          "ttl?": "number",
+          "maxSize?": "number"
+        }
+      },
+      "Comment": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "reviewId": "string",
+          "author": "string",
+          "content": "string",
+          "line?": "number",
+          "parentId?": "string",
+          "createdAt": "Date",
+          "updatedAt?": "Date",
+          "resolved?": "boolean",
+          "resolvedBy?": "string",
+          "resolvedAt?": "Date"
+        }
+      },
+      "compareVersions": {
+        "kind": "function",
+        "signature": "(a: string, b: string) => number"
+      },
+      "compose": {
+        "kind": "function",
+        "signature": "(parts: Array<{ partial: string; variables?: Record<string, unknown>; } | { template: string; variables?: Record<string, unknown>; }>, separator?: string) => string"
+      },
+      "createABTestConfig": {
+        "kind": "function",
+        "signature": "(config: Omit<ABTestConfig, \"id\">) => ABTestData"
+      },
+      "createABTestPrompt": {
+        "kind": "function",
+        "signature": "(provider: PromptProvider, config: { testName: string; prompt: string; variables?: Record<string, unknown>; getUserId: (context: Record<string, unknown>) => string; }) => (context: Record<string, unknown>) => Promise<string>"
+      },
+      "CreateBranchInput": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "from?": "string",
+          "description?": "string"
+        }
+      },
+      "CreateCommentInput": {
+        "kind": "interface",
+        "members": {
+          "content": "string",
+          "line?": "number",
+          "parentId?": "string"
+        }
+      },
+      "createComposedTemplate": {
+        "kind": "function",
+        "signature": "(parts: Array<{ name?: string; template: string; condition?: string; }>, options?: { separator?: string; wrapInConditional?: boolean; }) => string"
+      },
+      "createDynamicPrompt": {
+        "kind": "function",
+        "signature": "(client: PromptClient, name: string, defaultVariables?: Record<string, unknown>) => () => Promise<string>"
+      },
+      "CreatePromptInput": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description?": "string",
+          "template": "string",
+          "variables?": "VariableDefinitions",
+          "metadata?": "PromptMetadata",
+          "status?": "PromptStatus",
+          "environment?": "string"
+        }
+      },
+      "CreateReviewInput": {
+        "kind": "interface",
+        "members": {
+          "version": "string",
+          "title?": "string",
+          "description?": "string",
+          "reviewers": "string[]",
+          "requiredApprovals?": "number"
+        }
+      },
+      "createSystemPrompt": {
+        "kind": "function",
+        "signature": "(provider: PromptProvider, name: string, variables?: Record<string, unknown>, options?: { fallback?: string; }) => () => Promise<string>"
+      },
+      "createVariableSchema": {
+        "kind": "function",
+        "signature": "(definitions: VariableDefinitions) => z.ZodSchema"
+      },
+      "DiffHunk": {
+        "kind": "interface",
+        "members": {
+          "oldStart": "number",
+          "oldLines": "number",
+          "newStart": "number",
+          "newLines": "number",
+          "lines": "DiffLine[]"
+        }
+      },
+      "DiffLine": {
+        "kind": "interface",
+        "members": {
+          "type": "DiffLineType",
+          "content": "string",
+          "lineNumber?": "number",
+          "oldLineNumber?": "number",
+          "newLineNumber?": "number"
+        }
+      },
+      "DiffLineType": {
+        "kind": "type",
+        "signature": "\"added\" | \"removed\" | \"unchanged\""
+      },
+      "DiffOptions": {
+        "kind": "interface",
+        "members": {
+          "from": "string",
+          "to": "string",
+          "context?": "number",
+          "ignoreWhitespace?": "boolean"
+        }
+      },
+      "DiffResult": {
+        "kind": "interface",
+        "members": {
+          "promptId": "string",
+          "promptName": "string",
+          "fromVersion": "string",
+          "toVersion": "string",
+          "hunks": "DiffHunk[]",
+          "additions": "number",
+          "deletions": "number",
+          "unchanged": "number",
+          "similarity": "number"
+        }
+      },
+      "DynamicPromptConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "variables?": "Record<string, unknown>",
+          "version?": "string",
+          "fallback?": "string"
+        }
+      },
+      "EnvironmentComparison": {
+        "kind": "interface",
+        "members": {
+          "promptId": "string",
+          "promptName": "string",
+          "environments": "Record<string, { version: string; updatedAt: Date; status: string; }>",
+          "differences": "string[]"
+        }
+      },
+      "EnvironmentConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "label?": "string",
+          "description?": "string",
+          "protected?": "boolean",
+          "color?": "string",
+          "order?": "number"
+        }
+      },
+      "EnvironmentSyncStatus": {
+        "kind": "interface",
+        "members": {
+          "environment": "string",
+          "version": "string",
+          "isSynced": "boolean",
+          "lastSyncedAt?": "Date",
+          "aheadBy?": "number",
+          "behindBy?": "number"
+        }
+      },
+      "FileStorage": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "close": "() => Promise<void>",
+          "savePrompt": "(prompt: PromptData) => Promise<void>",
+          "getPrompt": "(id: string, environment: string) => Promise<PromptData | null>",
+          "getPromptByName": "(name: string, environment: string) => Promise<PromptData | null>",
+          "queryPrompts": "(options: PromptQueryOptions) => Promise<PromptData[]>",
+          "deletePrompt": "(id: string) => Promise<boolean>",
+          "saveVersion": "(version: VersionHistoryEntry) => Promise<void>",
+          "getVersion": "(promptId: string, version: string) => Promise<VersionHistoryEntry | null>",
+          "getVersionHistory": "(promptId: string, limit?: number) => Promise<VersionHistoryEntry[]>",
+          "saveBranch": "(branch: BranchInfo) => Promise<void>",
+          "getBranch": "(promptId: string, name: string) => Promise<BranchInfo | null>",
+          "getBranches": "(promptId: string) => Promise<BranchInfo[]>",
+          "deleteBranch": "(promptId: string, name: string) => Promise<boolean>",
+          "saveTest": "(test: ABTestData) => Promise<void>",
+          "getTest": "(id: string) => Promise<ABTestData | null>",
+          "getTestByName": "(name: string) => Promise<ABTestData | null>",
+          "getTestsForPrompt": "(promptName: string) => Promise<ABTestData[]>",
+          "updateTestStatus": "(id: string, status: string) => Promise<void>",
+          "saveMetricRecord": "(record: MetricRecord) => Promise<void>",
+          "getMetricRecords": "(testId: string, metric?: string) => Promise<MetricRecord[]>",
+          "saveVariantAssignment": "(assignment: VariantAssignment) => Promise<void>",
+          "getVariantAssignment": "(testId: string, userId: string) => Promise<VariantAssignment | null>",
+          "saveReview": "(review: ReviewRequest) => Promise<void>",
+          "getReview": "(id: string) => Promise<ReviewRequest | null>",
+          "getReviewsForPrompt": "(promptId: string) => Promise<ReviewRequest[]>",
+          "updateReview": "(id: string, updates: Partial<ReviewRequest>) => Promise<void>",
+          "saveComment": "(comment: Comment) => Promise<void>",
+          "getComments": "(reviewId: string) => Promise<Comment[]>",
+          "updateComment": "(id: string, updates: Partial<Comment>) => Promise<void>",
+          "savePromotionRequest": "(request: PromotionRequest) => Promise<void>",
+          "getPromotionRequest": "(id: string) => Promise<PromotionRequest | null>",
+          "getPendingPromotions": "(environment?: string) => Promise<PromotionRequest[]>",
+          "updatePromotionRequest": "(id: string, updates: Partial<PromotionRequest>) => Promise<void>",
+          "saveAuditLog": "(entry: AuditLogEntry) => Promise<void>",
+          "queryAuditLog": "(options: AuditLogQueryOptions) => Promise<AuditLogEntry[]>",
+          "savePartial": "(name: string, template: string) => Promise<void>",
+          "getPartial": "(name: string) => Promise<string | null>",
+          "getAllPartials": "() => Promise<Record<string, string>>",
+          "deletePartial": "(name: string) => Promise<boolean>"
+        },
+        "constructors": ["(config: FileStorageConfig) => FileStorage"],
+        "statics": {}
+      },
+      "FileStorageConfig": {
+        "kind": "interface",
+        "members": {
+          "path": "string",
+          "format?": "\"json\" | \"yaml\"",
+          "gitIntegration?": "boolean"
+        }
+      },
+      "formatDate": {
+        "kind": "function",
+        "signature": "(date: Date) => string"
+      },
+      "formatPromptDisplay": {
+        "kind": "function",
+        "signature": "(template: string, options?: { maxLines?: number; truncateLength?: number; }) => string"
+      },
+      "formatRelativeTime": {
+        "kind": "function",
+        "signature": "(date: Date) => string"
+      },
+      "formatVersion": {
+        "kind": "function",
+        "signature": "(version: string) => string"
+      },
+      "generateId": {
+        "kind": "function",
+        "signature": "() => string"
+      },
+      "generateVersion": {
+        "kind": "function",
+        "signature": "(num: number) => string"
+      },
+      "GetVariantOptions": {
+        "kind": "interface",
+        "members": {
+          "userId": "string",
+          "sessionId?": "string",
+          "attributes?": "Record<string, unknown>"
+        }
+      },
+      "hashContent": {
+        "kind": "function",
+        "signature": "(content: string) => string"
+      },
+      "highlightVariables": {
+        "kind": "function",
+        "signature": "(template: string) => string"
+      },
+      "incrementVersion": {
+        "kind": "function",
+        "signature": "(version: string) => string"
+      },
+      "indent": {
+        "kind": "function",
+        "signature": "(text: string, spaces?: number) => string"
+      },
+      "MergeConflict": {
+        "kind": "interface",
+        "members": {
+          "section": "string",
+          "ours": "string",
+          "theirs": "string",
+          "base?": "string"
+        }
+      },
+      "MergeOptions": {
+        "kind": "interface",
+        "members": {
+          "from": "string",
+          "to?": "string",
+          "strategy?": "MergeStrategy",
+          "message?": "string",
+          "author?": "string",
+          "resolveConflicts?": "(conflicts: MergeConflict[]) => Promise<string>"
+        }
+      },
+      "MergeResult": {
+        "kind": "interface",
+        "members": {
+          "success": "boolean",
+          "strategy": "MergeStrategy",
+          "newVersion?": "string",
+          "conflicts?": "MergeConflict[]",
+          "message?": "string"
+        }
+      },
+      "MergeStrategy": {
+        "kind": "type",
+        "signature": "\"fast-forward\" | \"squash\" | \"rebase\" | \"ours\" | \"theirs\""
+      },
+      "MetricComparison": {
+        "kind": "interface",
+        "members": {
+          "metric": "string",
+          "control": "{ variant: string; mean: number; stdDev: number; }",
+          "treatment": "{ variant: string; mean: number; stdDev: number; }",
+          "absoluteDifference": "number",
+          "relativeDifference": "number",
+          "pValue": "number",
+          "isSignificant": "boolean",
+          "confidenceInterval": "[number, number]"
+        }
+      },
+      "MetricRecord": {
+        "kind": "interface",
+        "members": {
+          "testId": "string",
+          "variant": "string",
+          "metric": "string",
+          "value": "number",
+          "userId?": "string",
+          "timestamp": "Date",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "normalizeTemplate": {
+        "kind": "function",
+        "signature": "(template: string) => string"
+      },
+      "parseVersion": {
+        "kind": "function",
+        "signature": "(version: string) => number"
+      },
+      "Partial": {
+        "kind": "class",
+        "members": {
+          "name": "string",
+          "template": "string",
+          "description?": "string",
+          "variables": "string[]",
+          "toData": "() => { name: string; template: string; description?: string; variables: string[]; }"
+        },
+        "constructors": [
+          "(config: { name: string; template: string; description?: string; }) => Partial"
+        ],
+        "statics": {}
+      },
+      "PartialDefinition": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "template": "string",
+          "description?": "string",
+          "variables?": "string[]"
+        }
+      },
+      "Permission": {
+        "kind": "type",
+        "signature": "\"read\" | \"write\" | \"admin\" | \"promote\" | \"review\""
+      },
+      "PostgresStorageConfig": {
+        "kind": "interface",
+        "members": {
+          "connectionString?": "string",
+          "host?": "string",
+          "port?": "number",
+          "database?": "string",
+          "user?": "string",
+          "password?": "string",
+          "ssl?": "boolean",
+          "schema?": "string"
+        }
+      },
+      "PromoteInput": {
+        "kind": "interface",
+        "members": {
+          "from": "string",
+          "to": "string",
+          "version?": "string",
+          "message?": "string",
+          "approver?": "string"
+        }
+      },
+      "PromotionRequest": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "promptId": "string",
+          "promptName": "string",
+          "fromEnvironment": "string",
+          "toEnvironment": "string",
+          "version": "string",
+          "requestedBy": "string",
+          "requestedAt": "Date",
+          "status": "PromotionStatus",
+          "message?": "string",
+          "approver?": "string",
+          "approvedAt?": "Date",
+          "rejectedBy?": "string",
+          "rejectedAt?": "Date",
+          "rejectionReason?": "string"
+        }
+      },
+      "PromotionResult": {
+        "kind": "interface",
+        "members": {
+          "success": "boolean",
+          "request?": "PromotionRequest",
+          "newVersion?": "string",
+          "error?": "string",
+          "requiresApproval?": "boolean"
+        }
+      },
+      "PromotionStatus": {
+        "kind": "type",
+        "signature": "\"completed\" | \"cancelled\" | \"pending\" | \"approved\" | \"rejected\""
+      },
+      "Prompt": {
+        "kind": "class",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description?": "string",
+          "template": "string",
+          "variables": "VariableDefinitions",
+          "metadata": "PromptMetadata",
+          "status": "PromptStatus",
+          "version": "string",
+          "environment": "string",
+          "createdAt": "Date",
+          "updatedAt": "Date",
+          "createdBy?": "string",
+          "hash": "string",
+          "render": "(variables: Record<string, unknown>, options?: RenderOptions) => RenderedPrompt",
+          "getVariableNames": "() => string[]",
+          "hasVariable": "(name: string) => boolean",
+          "getRequiredVariables": "() => string[]",
+          "getOptionalVariables": "() => string[]",
+          "clone": "(overrides?: Partial<PromptData>) => Prompt",
+          "toData": "() => PromptData",
+          "toJSON": "() => string",
+          "update": "(updates: { template?: string; description?: string; variables?: VariableDefinitions; metadata?: PromptMetadata; status?: PromptStatus; }) => Prompt",
+          "hasChanges": "(other: Prompt) => boolean",
+          "getDisplayName": "() => string",
+          "getPreview": "(maxLength?: number) => string"
+        },
+        "constructors": [
+          "(data: Partial<PromptData> & { name: string; template: string; }) => Prompt"
+        ],
+        "statics": {
+          "fromData": "(data: PromptData) => Prompt",
+          "fromJSON": "(json: string) => Prompt"
+        }
+      },
+      "PromptClient": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "close": "() => void",
+          "get": "(name: string, options?: { version?: string; forceRefresh?: boolean; }) => Promise<Prompt | null>",
+          "render": "(name: string, variables: Record<string, unknown>, options?: RenderOptions & { version?: string; }) => Promise<RenderedPrompt>",
+          "register": "(name: string, template: string, options?: { variables?: VariableDefinitions; description?: string; }) => Prompt",
+          "registerMany": "(prompts: Record<string, { template: string; variables?: VariableDefinitions; }>) => void",
+          "has": "(name: string) => Promise<boolean>",
+          "list": "() => string[]",
+          "invalidate": "(name: string) => void",
+          "clearCache": "() => void",
+          "eventNames": "() => (keyof ClientEvents)[]",
+          "listeners": "<T extends keyof ClientEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<ClientEvents>[Extract<T, keyof ClientEvents>]) => void)[]",
+          "listenerCount": "(event: keyof ClientEvents) => number",
+          "emit": "<T extends keyof ClientEvents>(event: T, ...args: EventEmitter.ArgumentMap<ClientEvents>[Extract<T, keyof ClientEvents>]) => boolean",
+          "on": "<T extends keyof ClientEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ClientEvents>[Extract<T, keyof ClientEvents>]) => void, context?: any) => PromptClient",
+          "addListener": "<T extends keyof ClientEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ClientEvents>[Extract<T, keyof ClientEvents>]) => void, context?: any) => PromptClient",
+          "once": "<T extends keyof ClientEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ClientEvents>[Extract<T, keyof ClientEvents>]) => void, context?: any) => PromptClient",
+          "removeListener": "<T extends keyof ClientEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ClientEvents>[Extract<T, keyof ClientEvents>]) => void, context?: any, once?: boolean) => PromptClient",
+          "off": "<T extends keyof ClientEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ClientEvents>[Extract<T, keyof ClientEvents>]) => void, context?: any, once?: boolean) => PromptClient",
+          "removeAllListeners": "(event?: keyof ClientEvents) => PromptClient"
+        },
+        "constructors": ["(config?: PromptClientConfig) => PromptClient"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "PromptClientConfig": {
+        "kind": "interface",
+        "members": {
+          "registryUrl?": "string",
+          "apiKey?": "string",
+          "environment?": "string",
+          "cache?": "{ enabled: boolean; ttl?: number; maxSize?: number; }",
+          "pollInterval?": "number",
+          "fetch?": "(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>"
+        }
+      },
+      "PromptData": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description?": "string",
+          "template": "string",
+          "variables": "VariableDefinitions",
+          "metadata": "PromptMetadata",
+          "status": "PromptStatus",
+          "version": "string",
+          "environment": "string",
+          "createdAt": "Date",
+          "updatedAt": "Date",
+          "createdBy?": "string",
+          "hash": "string"
+        }
+      },
+      "PromptLoader": {
+        "kind": "class",
+        "members": {
+          "render": "(variables?: Record<string, unknown>, options?: RenderOptions) => Promise<string>",
+          "getPrompt": "() => Promise<Prompt | null>",
+          "getVariables": "() => Promise<string[]>"
+        },
+        "constructors": [
+          "(client: PromptClient, name: string, defaultVariables?: Record<string, unknown>) => PromptLoader"
+        ],
+        "statics": {}
+      },
+      "PromptMetadata": {
+        "kind": "interface",
+        "members": {
+          "author?": "string",
+          "tags?": "string[]",
+          "model?": "string",
+          "temperature?": "number",
+          "maxTokens?": "number",
+          "category?": "string",
+          "description?": "string"
+        }
+      },
+      "PromptProvider": {
+        "kind": "class",
+        "members": {
+          "get": "(name: string, options?: { version?: string; forceRefresh?: boolean; }) => Promise<Prompt | null>",
+          "render": "(name: string, variables: Record<string, unknown>, options?: RenderOptions & { version?: string; }) => Promise<RenderedPrompt>",
+          "dynamic": "(nameOrConfig: string | DynamicPromptConfig, defaultVariables?: Record<string, unknown>) => () => Promise<string>",
+          "static": "(name: string, variables?: Record<string, unknown>) => () => string",
+          "preload": "(names: string[]) => Promise<void>",
+          "clearCache": "() => void",
+          "invalidate": "(name: string) => void",
+          "getCacheStats": "() => { size: number; prompts: string[]; }",
+          "eventNames": "() => (keyof ProviderEvents)[]",
+          "listeners": "<T extends keyof ProviderEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<ProviderEvents>[Extract<T, keyof ProviderEvents>]) => void)[]",
+          "listenerCount": "(event: keyof ProviderEvents) => number",
+          "emit": "<T extends keyof ProviderEvents>(event: T, ...args: EventEmitter.ArgumentMap<ProviderEvents>[Extract<T, keyof ProviderEvents>]) => boolean",
+          "on": "<T extends keyof ProviderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ProviderEvents>[Extract<T, keyof ProviderEvents>]) => void, context?: any) => PromptProvider",
+          "addListener": "<T extends keyof ProviderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ProviderEvents>[Extract<T, keyof ProviderEvents>]) => void, context?: any) => PromptProvider",
+          "once": "<T extends keyof ProviderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ProviderEvents>[Extract<T, keyof ProviderEvents>]) => void, context?: any) => PromptProvider",
+          "removeListener": "<T extends keyof ProviderEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ProviderEvents>[Extract<T, keyof ProviderEvents>]) => void, context?: any, once?: boolean) => PromptProvider",
+          "off": "<T extends keyof ProviderEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ProviderEvents>[Extract<T, keyof ProviderEvents>]) => void, context?: any, once?: boolean) => PromptProvider",
+          "removeAllListeners": "(event?: keyof ProviderEvents) => PromptProvider"
+        },
+        "constructors": ["(config: PromptProviderConfig) => PromptProvider"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "PromptProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "registry?": "PromptRegistry",
+          "client?": "PromptClient",
+          "environment?": "string",
+          "autoRefresh?": "boolean",
+          "cacheTtl?": "number"
+        }
+      },
+      "PromptQueryOptions": {
+        "kind": "interface",
+        "members": {
+          "environment?": "string",
+          "version?": "string",
+          "status?": "PromptStatus",
+          "tags?": "string[]",
+          "search?": "string",
+          "limit?": "number",
+          "offset?": "number"
+        }
+      },
+      "PromptRegistry": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "create": "(input: CreatePromptInput) => Promise<Prompt>",
+          "get": "(name: string, options?: { environment?: string; version?: string; }) => Promise<Prompt | null>",
+          "getById": "(id: string, options?: { environment?: string; }) => Promise<Prompt | null>",
+          "update": "(name: string, updates: UpdatePromptInput, options?: { environment?: string; author?: string; }) => Promise<Prompt>",
+          "delete": "(name: string, options?: { environment?: string; }) => Promise<boolean>",
+          "query": "(options?: PromptQueryOptions) => Promise<Prompt[]>",
+          "list": "(options?: { environment?: string; }) => Promise<Prompt[]>",
+          "render": "(name: string, variables: Record<string, unknown>, options?: RenderOptions & { environment?: string; version?: string; }) => Promise<RenderedPrompt>",
+          "history": "(name: string, options?: { environment?: string; limit?: number; }) => Promise<PromptVersion[]>",
+          "diff": "(name: string, options: DiffOptions) => Promise<DiffResult>",
+          "branch": "(name: string, input: CreateBranchInput, options?: { environment?: string; }) => Promise<BranchInfo>",
+          "merge": "(name: string, options: MergeOptions & { environment?: string; }) => Promise<MergeResult>",
+          "rollback": "(name: string, options: RollbackOptions & { environment?: string; }) => Promise<RollbackResult>",
+          "promote": "(name: string, options: PromoteInput) => Promise<PromotionResult>",
+          "getEnvironments": "() => EnvironmentConfig[]",
+          "registerPartial": "(partial: Partial | PartialDefinition) => Promise<void>",
+          "getPartial": "(name: string) => Partial | undefined",
+          "getPartials": "() => Partial[]",
+          "deletePartial": "(name: string) => Promise<boolean>",
+          "createABTest": "(config: ABTestConfig) => Promise<ABTestData>",
+          "getABTest": "(nameOrId: string) => Promise<ABTestData | null>",
+          "requestReview": "(name: string, input: CreateReviewInput) => Promise<ReviewRequest>",
+          "getAuditLog": "(nameOrOptions?: string | AuditLogQueryOptions) => Promise<AuditLogEntry[]>",
+          "getStats": "() => Promise<RegistryStats>",
+          "close": "() => Promise<void>",
+          "eventNames": "() => RegistryEventType[]",
+          "listeners": "<T extends RegistryEventType>(event: T) => ((...args: EventEmitter.ArgumentMap<Record<RegistryEventType, [RegistryEvent]>>[Extract<T, RegistryEventType>]) => void)[]",
+          "listenerCount": "(event: RegistryEventType) => number",
+          "emit": "<T extends RegistryEventType>(event: T, ...args: EventEmitter.ArgumentMap<Record<RegistryEventType, [RegistryEvent]>>[Extract<T, RegistryEventType>]) => boolean",
+          "on": "<T extends RegistryEventType>(event: T, fn: (...args: EventEmitter.ArgumentMap<Record<RegistryEventType, [RegistryEvent]>>[Extract<T, RegistryEventType>]) => void, context?: any) => PromptRegistry",
+          "addListener": "<T extends RegistryEventType>(event: T, fn: (...args: EventEmitter.ArgumentMap<Record<RegistryEventType, [RegistryEvent]>>[Extract<T, RegistryEventType>]) => void, context?: any) => PromptRegistry",
+          "once": "<T extends RegistryEventType>(event: T, fn: (...args: EventEmitter.ArgumentMap<Record<RegistryEventType, [RegistryEvent]>>[Extract<T, RegistryEventType>]) => void, context?: any) => PromptRegistry",
+          "removeListener": "<T extends RegistryEventType>(event: T, fn?: (...args: EventEmitter.ArgumentMap<Record<RegistryEventType, [RegistryEvent]>>[Extract<T, RegistryEventType>]) => void, context?: any, once?: boolean) => PromptRegistry",
+          "off": "<T extends RegistryEventType>(event: T, fn?: (...args: EventEmitter.ArgumentMap<Record<RegistryEventType, [RegistryEvent]>>[Extract<T, RegistryEventType>]) => void, context?: any, once?: boolean) => PromptRegistry",
+          "removeAllListeners": "(event?: RegistryEventType) => PromptRegistry"
+        },
+        "constructors": ["(config: RegistryConfig) => PromptRegistry"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "PromptStatus": {
+        "kind": "type",
+        "signature": "\"draft\" | \"active\" | \"deprecated\" | \"archived\""
+      },
+      "PromptTemplate": {
+        "kind": "class",
+        "members": {
+          "template": "string",
+          "variables": "VariableDefinitions",
+          "compile": "(options?: TemplateCompileOptions) => HandlebarsTemplateDelegate",
+          "render": "(variables: Record<string, unknown>, options?: RenderOptions) => RenderedPrompt",
+          "registerPartial": "(name: string, template: string) => void",
+          "registerHelper": "(name: string, helper: Handlebars.HelperDelegate) => void",
+          "getVariableNames": "() => string[]",
+          "clone": "(overrides?: { template?: string; variables?: VariableDefinitions; }) => PromptTemplate"
+        },
+        "constructors": [
+          "(template: string, variables?: VariableDefinitions, options?: { partials?: Record<string, string>; helpers?: Record<string, unknown>; }) => PromptTemplate"
+        ],
+        "statics": {}
+      },
+      "PromptVersion": {
+        "kind": "class",
+        "members": {
+          "promptId": "string",
+          "promptName": "string",
+          "version": "string",
+          "hash": "string",
+          "message?": "string",
+          "author?": "string",
+          "createdAt": "Date",
+          "parentVersion?": "string",
+          "branch?": "string",
+          "environment": "string",
+          "snapshot": "PromptData",
+          "getInfo": "() => VersionInfo",
+          "toData": "() => VersionHistoryEntry",
+          "isNewerThan": "(other: PromptVersion | string) => boolean",
+          "isOlderThan": "(other: PromptVersion | string) => boolean",
+          "toString": "() => string"
+        },
+        "constructors": ["(data: VersionHistoryEntry) => PromptVersion"],
+        "statics": {
+          "fromPrompt": "(prompt: PromptData, options?: { message?: string; author?: string; parentVersion?: string; branch?: string; }) => PromptVersion"
+        }
+      },
+      "RegistryConfig": {
+        "kind": "interface",
+        "members": {
+          "storage": "StorageAdapter",
+          "defaultEnvironment?": "string",
+          "environments?": "EnvironmentConfig[]",
+          "caching?": "CacheConfig",
+          "hooks?": "RegistryHooks"
+        }
+      },
+      "RegistryEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "RegistryEventType",
+          "promptId?": "string",
+          "promptName?": "string",
+          "version?": "string",
+          "environment?": "string",
+          "actor?": "string",
+          "timestamp": "Date",
+          "data?": "Record<string, unknown>"
+        }
+      },
+      "RegistryEventType": {
+        "kind": "type",
+        "signature": "\"prompt:updated\" | \"prompt:created\" | \"prompt:deleted\" | \"prompt:promoted\" | \"prompt:rolledback\" | \"version:created\" | \"branch:created\" | \"branch:merged\" | \"branch:deleted\" | \"test:created\" | \"test:started\" | \"test:ended\" | \"review:created\" | \"review:approved\" | \"review:rejected\" | \"review:merged\""
+      },
+      "RegistryHooks": {
+        "kind": "interface",
+        "members": {
+          "beforeCreate?": "(prompt: unknown) => Promise<unknown>",
+          "afterCreate?": "(prompt: unknown) => Promise<void>",
+          "beforeUpdate?": "(prompt: unknown, updates: unknown) => Promise<unknown>",
+          "afterUpdate?": "(prompt: unknown) => Promise<void>",
+          "beforeDelete?": "(promptId: string) => Promise<boolean>",
+          "afterDelete?": "(promptId: string) => Promise<void>",
+          "beforePromote?": "(promotion: unknown) => Promise<unknown>",
+          "afterPromote?": "(promotion: unknown) => Promise<void>"
+        }
+      },
+      "RegistryStats": {
+        "kind": "interface",
+        "members": {
+          "totalPrompts": "number",
+          "totalVersions": "number",
+          "promptsByEnvironment": "Record<string, number>",
+          "promptsByStatus": "Record<string, number>",
+          "activeTests": "number",
+          "pendingReviews": "number"
+        }
+      },
+      "RenderedPrompt": {
+        "kind": "interface",
+        "members": {
+          "content": "string",
+          "variables": "Record<string, unknown>",
+          "warnings?": "string[]"
+        }
+      },
+      "RenderOptions": {
+        "kind": "interface",
+        "members": {
+          "strict?": "boolean",
+          "partials?": "Record<string, string>",
+          "helpers?": "Record<string, (...args: unknown[]) => string>"
+        }
+      },
+      "ReviewApproval": {
+        "kind": "interface",
+        "members": {
+          "reviewer": "string",
+          "status": "\"approved\" | \"rejected\" | \"changes_requested\"",
+          "comment?": "string",
+          "timestamp": "Date"
+        }
+      },
+      "ReviewRequest": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "promptId": "string",
+          "promptName": "string",
+          "version": "string",
+          "title": "string",
+          "description?": "string",
+          "requestedBy": "string",
+          "requestedAt": "Date",
+          "reviewers": "string[]",
+          "status": "ReviewStatus",
+          "approvals": "ReviewApproval[]",
+          "requiredApprovals": "number",
+          "comments": "Comment[]",
+          "closedAt?": "Date",
+          "closedBy?": "string",
+          "mergedAt?": "Date",
+          "mergedBy?": "string"
+        }
+      },
+      "ReviewStatus": {
+        "kind": "type",
+        "signature": "\"pending\" | \"approved\" | \"rejected\" | \"changes_requested\" | \"merged\""
+      },
+      "Role": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "permissions": "Permission[]",
+          "environments?": "string[]",
+          "description?": "string"
+        }
+      },
+      "RollbackOptions": {
+        "kind": "interface",
+        "members": {
+          "to": "string",
+          "environment?": "string",
+          "reason?": "string",
+          "author?": "string"
+        }
+      },
+      "RollbackResult": {
+        "kind": "interface",
+        "members": {
+          "success": "boolean",
+          "fromVersion": "string",
+          "toVersion": "string",
+          "newVersion": "string",
+          "environment": "string"
+        }
+      },
+      "S3StorageConfig": {
+        "kind": "interface",
+        "members": {
+          "bucket": "string",
+          "region?": "string",
+          "accessKeyId?": "string",
+          "secretAccessKey?": "string",
+          "endpoint?": "string",
+          "prefix?": "string"
+        }
+      },
+      "shortHash": {
+        "kind": "function",
+        "signature": "(hash: string, length?: number) => string"
+      },
+      "SQLiteStorageConfig": {
+        "kind": "interface",
+        "members": {
+          "filename": "string",
+          "verbose?": "boolean"
+        }
+      },
+      "StorageAdapter": {
+        "kind": "interface",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "close": "() => Promise<void>",
+          "savePrompt": "(prompt: PromptData) => Promise<void>",
+          "getPrompt": "(id: string, environment: string) => Promise<PromptData | null>",
+          "getPromptByName": "(name: string, environment: string) => Promise<PromptData | null>",
+          "queryPrompts": "(options: PromptQueryOptions) => Promise<PromptData[]>",
+          "deletePrompt": "(id: string) => Promise<boolean>",
+          "saveVersion": "(version: VersionHistoryEntry) => Promise<void>",
+          "getVersion": "(promptId: string, version: string) => Promise<VersionHistoryEntry | null>",
+          "getVersionHistory": "(promptId: string, limit?: number) => Promise<VersionHistoryEntry[]>",
+          "saveBranch": "(branch: BranchInfo) => Promise<void>",
+          "getBranch": "(promptId: string, name: string) => Promise<BranchInfo | null>",
+          "getBranches": "(promptId: string) => Promise<BranchInfo[]>",
+          "deleteBranch": "(promptId: string, name: string) => Promise<boolean>",
+          "saveTest": "(test: ABTestData) => Promise<void>",
+          "getTest": "(id: string) => Promise<ABTestData | null>",
+          "getTestByName": "(name: string) => Promise<ABTestData | null>",
+          "getTestsForPrompt": "(promptName: string) => Promise<ABTestData[]>",
+          "updateTestStatus": "(id: string, status: string) => Promise<void>",
+          "saveMetricRecord": "(record: MetricRecord) => Promise<void>",
+          "getMetricRecords": "(testId: string, metric?: string) => Promise<MetricRecord[]>",
+          "saveVariantAssignment": "(assignment: VariantAssignment) => Promise<void>",
+          "getVariantAssignment": "(testId: string, userId: string) => Promise<VariantAssignment | null>",
+          "saveReview": "(review: ReviewRequest) => Promise<void>",
+          "getReview": "(id: string) => Promise<ReviewRequest | null>",
+          "getReviewsForPrompt": "(promptId: string) => Promise<ReviewRequest[]>",
+          "updateReview": "(id: string, updates: Partial<ReviewRequest>) => Promise<void>",
+          "saveComment": "(comment: Comment) => Promise<void>",
+          "getComments": "(reviewId: string) => Promise<Comment[]>",
+          "updateComment": "(id: string, updates: Partial<Comment>) => Promise<void>",
+          "savePromotionRequest": "(request: PromotionRequest) => Promise<void>",
+          "getPromotionRequest": "(id: string) => Promise<PromotionRequest | null>",
+          "getPendingPromotions": "(environment?: string) => Promise<PromotionRequest[]>",
+          "updatePromotionRequest": "(id: string, updates: Partial<PromotionRequest>) => Promise<void>",
+          "saveAuditLog": "(entry: AuditLogEntry) => Promise<void>",
+          "queryAuditLog": "(options: AuditLogQueryOptions) => Promise<AuditLogEntry[]>",
+          "savePartial": "(name: string, template: string) => Promise<void>",
+          "getPartial": "(name: string) => Promise<string | null>",
+          "getAllPartials": "() => Promise<Record<string, string>>",
+          "deletePartial": "(name: string) => Promise<boolean>"
+        }
+      },
+      "TestAssertion": {
+        "kind": "interface",
+        "members": {
+          "type": "AssertionType",
+          "value?": "string | number | RegExp",
+          "customFn?": "(output: string) => boolean",
+          "message?": "string"
+        }
+      },
+      "TestCase": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "promptName": "string",
+          "version?": "string",
+          "variables": "Record<string, unknown>",
+          "assertions": "TestAssertion[]",
+          "description?": "string",
+          "tags?": "string[]"
+        }
+      },
+      "TestCaseResult": {
+        "kind": "interface",
+        "members": {
+          "testCase": "TestCase",
+          "passed": "boolean",
+          "output?": "string",
+          "assertionResults": "{ assertion: TestAssertion; passed: boolean; message?: string; }[]",
+          "duration": "number",
+          "error?": "string"
+        }
+      },
+      "TestRunResult": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "promptName": "string",
+          "version": "string",
+          "totalTests": "number",
+          "passed": "number",
+          "failed": "number",
+          "skipped": "number",
+          "duration": "number",
+          "results": "TestCaseResult[]",
+          "timestamp": "Date"
+        }
+      },
+      "TestVariant": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "version": "string",
+          "weight": "number",
+          "description?": "string"
+        }
+      },
+      "truncate": {
+        "kind": "function",
+        "signature": "(text: string, maxLength: number) => string"
+      },
+      "UpdatePromptInput": {
+        "kind": "interface",
+        "members": {
+          "description?": "string",
+          "template?": "string",
+          "variables?": "VariableDefinitions",
+          "metadata?": "PromptMetadata",
+          "status?": "PromptStatus",
+          "message?": "string"
+        }
+      },
+      "UserPermissions": {
+        "kind": "interface",
+        "members": {
+          "userId": "string",
+          "roles": "string[]",
+          "customPermissions?": "Permission[]",
+          "deniedPermissions?": "Permission[]"
+        }
+      },
+      "validateBranchName": {
+        "kind": "function",
+        "signature": "(name: string) => { valid: boolean; error?: string; }"
+      },
+      "validateEnvironmentName": {
+        "kind": "function",
+        "signature": "(name: string) => { valid: boolean; error?: string; }"
+      },
+      "validatePromptName": {
+        "kind": "function",
+        "signature": "(name: string) => { valid: boolean; error?: string; }"
+      },
+      "validateTemplate": {
+        "kind": "function",
+        "signature": "(template: string) => { valid: boolean; error?: string; variables: string[]; }"
+      },
+      "validateVariables": {
+        "kind": "function",
+        "signature": "(variables: Record<string, unknown>, definitions: VariableDefinitions) => { valid: boolean; errors: string[]; }"
+      },
+      "VariableDefinition": {
+        "kind": "interface",
+        "members": {
+          "type": "VariableType",
+          "required?": "boolean",
+          "default?": "unknown",
+          "description?": "string",
+          "values?": "string[]",
+          "items?": "VariableDefinition",
+          "properties?": "Record<string, VariableDefinition>",
+          "validation?": "z.ZodType<any, z.ZodTypeDef, any>"
+        }
+      },
+      "VariableDefinitions": {
+        "kind": "type",
+        "signature": "{ [x: string]: VariableDefinition; }"
+      },
+      "VariableType": {
+        "kind": "type",
+        "signature": "\"string\" | \"number\" | \"boolean\" | \"object\" | \"array\" | \"enum\""
+      },
+      "VariantAssignment": {
+        "kind": "interface",
+        "members": {
+          "testId": "string",
+          "userId": "string",
+          "variant": "string",
+          "version": "string",
+          "assignedAt": "Date"
+        }
+      },
+      "VariantStats": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "sampleSize": "number",
+          "metrics": "Record<string, { mean: number; stdDev: number; min: number; max: number; median: number; count: number; }>"
+        }
+      },
+      "VersionHistory": {
+        "kind": "class",
+        "members": {
+          "add": "(version: PromptVersion) => void",
+          "get": "(version: string) => PromptVersion | undefined",
+          "getLatest": "() => PromptVersion | undefined",
+          "getAll": "(limit?: number) => PromptVersion[]",
+          "count": "number",
+          "getNextVersion": "() => string",
+          "getByBranch": "(branch: string) => PromptVersion[]",
+          "getByAuthor": "(author: string) => PromptVersion[]",
+          "getByDateRange": "(start: Date, end: Date) => PromptVersion[]",
+          "has": "(version: string) => boolean",
+          "getPrevious": "(version: string) => PromptVersion | undefined",
+          "getLineage": "(version: string) => PromptVersion[]"
+        },
+        "constructors": ["(versions?: PromptVersion[]) => VersionHistory"],
+        "statics": {}
+      },
+      "VersionHistoryEntry": {
+        "kind": "interface",
+        "members": {
+          "promptId": "string",
+          "promptName": "string",
+          "environment": "string",
+          "snapshot": "PromptData",
+          "version": "string",
+          "hash": "string",
+          "message?": "string",
+          "author?": "string",
+          "createdAt": "Date",
+          "parentVersion?": "string",
+          "branch?": "string"
+        }
+      },
+      "VersionInfo": {
+        "kind": "interface",
+        "members": {
+          "version": "string",
+          "hash": "string",
+          "message?": "string",
+          "author?": "string",
+          "createdAt": "Date",
+          "parentVersion?": "string",
+          "branch?": "string"
+        }
+      },
+      "wordWrap": {
+        "kind": "function",
+        "signature": "(text: string, maxWidth?: number) => string"
+      }
+    },
+    "./client": {
+      "ClientEvents": {
+        "kind": "interface",
+        "members": {
+          "prompt:updated": "{ name: string; version: string; }",
+          "prompt:loaded": "{ name: string; version: string; }",
+          "error": "{ message: string; cause?: unknown; }"
+        }
+      },
+      "createDynamicPrompt": {
+        "kind": "function",
+        "signature": "(client: PromptClient, name: string, defaultVariables?: Record<string, unknown>) => () => Promise<string>"
+      },
+      "PromptClient": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "close": "() => void",
+          "get": "(name: string, options?: { version?: string; forceRefresh?: boolean; }) => Promise<Prompt | null>",
+          "render": "(name: string, variables: Record<string, unknown>, options?: RenderOptions & { version?: string; }) => Promise<RenderedPrompt>",
+          "register": "(name: string, template: string, options?: { variables?: VariableDefinitions; description?: string; }) => Prompt",
+          "registerMany": "(prompts: Record<string, { template: string; variables?: VariableDefinitions; }>) => void",
+          "has": "(name: string) => Promise<boolean>",
+          "list": "() => string[]",
+          "invalidate": "(name: string) => void",
+          "clearCache": "() => void",
+          "eventNames": "() => (keyof ClientEvents)[]",
+          "listeners": "<T extends keyof ClientEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<ClientEvents>[Extract<T, keyof ClientEvents>]) => void)[]",
+          "listenerCount": "(event: keyof ClientEvents) => number",
+          "emit": "<T extends keyof ClientEvents>(event: T, ...args: EventEmitter.ArgumentMap<ClientEvents>[Extract<T, keyof ClientEvents>]) => boolean",
+          "on": "<T extends keyof ClientEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ClientEvents>[Extract<T, keyof ClientEvents>]) => void, context?: any) => PromptClient",
+          "addListener": "<T extends keyof ClientEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ClientEvents>[Extract<T, keyof ClientEvents>]) => void, context?: any) => PromptClient",
+          "once": "<T extends keyof ClientEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ClientEvents>[Extract<T, keyof ClientEvents>]) => void, context?: any) => PromptClient",
+          "removeListener": "<T extends keyof ClientEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ClientEvents>[Extract<T, keyof ClientEvents>]) => void, context?: any, once?: boolean) => PromptClient",
+          "off": "<T extends keyof ClientEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ClientEvents>[Extract<T, keyof ClientEvents>]) => void, context?: any, once?: boolean) => PromptClient",
+          "removeAllListeners": "(event?: keyof ClientEvents) => PromptClient"
+        },
+        "constructors": ["(config?: PromptClientConfig) => PromptClient"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "PromptClientConfig": {
+        "kind": "interface",
+        "members": {
+          "registryUrl?": "string",
+          "apiKey?": "string",
+          "environment?": "string",
+          "cache?": "{ enabled: boolean; ttl?: number; maxSize?: number; }",
+          "pollInterval?": "number",
+          "fetch?": "(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>"
+        }
+      },
+      "PromptLoader": {
+        "kind": "class",
+        "members": {
+          "render": "(variables?: Record<string, unknown>, options?: RenderOptions) => Promise<string>",
+          "getPrompt": "() => Promise<Prompt | null>",
+          "getVariables": "() => Promise<string[]>"
+        },
+        "constructors": [
+          "(client: PromptClient, name: string, defaultVariables?: Record<string, unknown>) => PromptLoader"
+        ],
+        "statics": {}
+      }
+    },
+    "./storage": {
+      "BufferStorage": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "close": "() => Promise<void>",
+          "savePrompt": "(prompt: PromptData) => Promise<void>",
+          "getPrompt": "(id: string, environment: string) => Promise<PromptData | null>",
+          "getPromptByName": "(name: string, environment: string) => Promise<PromptData | null>",
+          "queryPrompts": "(options: PromptQueryOptions) => Promise<PromptData[]>",
+          "deletePrompt": "(id: string) => Promise<boolean>",
+          "saveVersion": "(version: VersionHistoryEntry) => Promise<void>",
+          "getVersion": "(promptId: string, version: string) => Promise<VersionHistoryEntry | null>",
+          "getVersionHistory": "(promptId: string, limit?: number) => Promise<VersionHistoryEntry[]>",
+          "saveBranch": "(branch: BranchInfo) => Promise<void>",
+          "getBranch": "(promptId: string, name: string) => Promise<BranchInfo | null>",
+          "getBranches": "(promptId: string) => Promise<BranchInfo[]>",
+          "deleteBranch": "(promptId: string, name: string) => Promise<boolean>",
+          "saveTest": "(test: ABTestData) => Promise<void>",
+          "getTest": "(id: string) => Promise<ABTestData | null>",
+          "getTestByName": "(name: string) => Promise<ABTestData | null>",
+          "getTestsForPrompt": "(promptName: string) => Promise<ABTestData[]>",
+          "updateTestStatus": "(id: string, status: string) => Promise<void>",
+          "saveMetricRecord": "(record: MetricRecord) => Promise<void>",
+          "getMetricRecords": "(testId: string, metric?: string) => Promise<MetricRecord[]>",
+          "saveVariantAssignment": "(assignment: VariantAssignment) => Promise<void>",
+          "getVariantAssignment": "(testId: string, userId: string) => Promise<VariantAssignment | null>",
+          "saveReview": "(review: ReviewRequest) => Promise<void>",
+          "getReview": "(id: string) => Promise<ReviewRequest | null>",
+          "getReviewsForPrompt": "(promptId: string) => Promise<ReviewRequest[]>",
+          "updateReview": "(id: string, updates: Partial<ReviewRequest>) => Promise<void>",
+          "saveComment": "(comment: Comment) => Promise<void>",
+          "getComments": "(reviewId: string) => Promise<Comment[]>",
+          "updateComment": "(id: string, updates: Partial<Comment>) => Promise<void>",
+          "savePromotionRequest": "(request: PromotionRequest) => Promise<void>",
+          "getPromotionRequest": "(id: string) => Promise<PromotionRequest | null>",
+          "getPendingPromotions": "(environment?: string) => Promise<PromotionRequest[]>",
+          "updatePromotionRequest": "(id: string, updates: Partial<PromotionRequest>) => Promise<void>",
+          "saveAuditLog": "(entry: AuditLogEntry) => Promise<void>",
+          "queryAuditLog": "(options: AuditLogQueryOptions) => Promise<AuditLogEntry[]>",
+          "savePartial": "(name: string, template: string) => Promise<void>",
+          "getPartial": "(name: string) => Promise<string | null>",
+          "getAllPartials": "() => Promise<Record<string, string>>",
+          "deletePartial": "(name: string) => Promise<boolean>"
+        },
+        "constructors": ["() => BufferStorage"],
+        "statics": {}
+      },
+      "FileStorage": {
+        "kind": "class",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "close": "() => Promise<void>",
+          "savePrompt": "(prompt: PromptData) => Promise<void>",
+          "getPrompt": "(id: string, environment: string) => Promise<PromptData | null>",
+          "getPromptByName": "(name: string, environment: string) => Promise<PromptData | null>",
+          "queryPrompts": "(options: PromptQueryOptions) => Promise<PromptData[]>",
+          "deletePrompt": "(id: string) => Promise<boolean>",
+          "saveVersion": "(version: VersionHistoryEntry) => Promise<void>",
+          "getVersion": "(promptId: string, version: string) => Promise<VersionHistoryEntry | null>",
+          "getVersionHistory": "(promptId: string, limit?: number) => Promise<VersionHistoryEntry[]>",
+          "saveBranch": "(branch: BranchInfo) => Promise<void>",
+          "getBranch": "(promptId: string, name: string) => Promise<BranchInfo | null>",
+          "getBranches": "(promptId: string) => Promise<BranchInfo[]>",
+          "deleteBranch": "(promptId: string, name: string) => Promise<boolean>",
+          "saveTest": "(test: ABTestData) => Promise<void>",
+          "getTest": "(id: string) => Promise<ABTestData | null>",
+          "getTestByName": "(name: string) => Promise<ABTestData | null>",
+          "getTestsForPrompt": "(promptName: string) => Promise<ABTestData[]>",
+          "updateTestStatus": "(id: string, status: string) => Promise<void>",
+          "saveMetricRecord": "(record: MetricRecord) => Promise<void>",
+          "getMetricRecords": "(testId: string, metric?: string) => Promise<MetricRecord[]>",
+          "saveVariantAssignment": "(assignment: VariantAssignment) => Promise<void>",
+          "getVariantAssignment": "(testId: string, userId: string) => Promise<VariantAssignment | null>",
+          "saveReview": "(review: ReviewRequest) => Promise<void>",
+          "getReview": "(id: string) => Promise<ReviewRequest | null>",
+          "getReviewsForPrompt": "(promptId: string) => Promise<ReviewRequest[]>",
+          "updateReview": "(id: string, updates: Partial<ReviewRequest>) => Promise<void>",
+          "saveComment": "(comment: Comment) => Promise<void>",
+          "getComments": "(reviewId: string) => Promise<Comment[]>",
+          "updateComment": "(id: string, updates: Partial<Comment>) => Promise<void>",
+          "savePromotionRequest": "(request: PromotionRequest) => Promise<void>",
+          "getPromotionRequest": "(id: string) => Promise<PromotionRequest | null>",
+          "getPendingPromotions": "(environment?: string) => Promise<PromotionRequest[]>",
+          "updatePromotionRequest": "(id: string, updates: Partial<PromotionRequest>) => Promise<void>",
+          "saveAuditLog": "(entry: AuditLogEntry) => Promise<void>",
+          "queryAuditLog": "(options: AuditLogQueryOptions) => Promise<AuditLogEntry[]>",
+          "savePartial": "(name: string, template: string) => Promise<void>",
+          "getPartial": "(name: string) => Promise<string | null>",
+          "getAllPartials": "() => Promise<Record<string, string>>",
+          "deletePartial": "(name: string) => Promise<boolean>"
+        },
+        "constructors": ["(config: FileStorageConfig) => FileStorage"],
+        "statics": {}
+      },
+      "FileStorageConfig": {
+        "kind": "interface",
+        "members": {
+          "path": "string",
+          "format?": "\"json\" | \"yaml\"",
+          "gitIntegration?": "boolean"
+        }
+      },
+      "PostgresStorageConfig": {
+        "kind": "interface",
+        "members": {
+          "connectionString?": "string",
+          "host?": "string",
+          "port?": "number",
+          "database?": "string",
+          "user?": "string",
+          "password?": "string",
+          "ssl?": "boolean",
+          "schema?": "string"
+        }
+      },
+      "S3StorageConfig": {
+        "kind": "interface",
+        "members": {
+          "bucket": "string",
+          "region?": "string",
+          "accessKeyId?": "string",
+          "secretAccessKey?": "string",
+          "endpoint?": "string",
+          "prefix?": "string"
+        }
+      },
+      "SQLiteStorageConfig": {
+        "kind": "interface",
+        "members": {
+          "filename": "string",
+          "verbose?": "boolean"
+        }
+      },
+      "StorageAdapter": {
+        "kind": "interface",
+        "members": {
+          "initialize": "() => Promise<void>",
+          "close": "() => Promise<void>",
+          "savePrompt": "(prompt: PromptData) => Promise<void>",
+          "getPrompt": "(id: string, environment: string) => Promise<PromptData | null>",
+          "getPromptByName": "(name: string, environment: string) => Promise<PromptData | null>",
+          "queryPrompts": "(options: PromptQueryOptions) => Promise<PromptData[]>",
+          "deletePrompt": "(id: string) => Promise<boolean>",
+          "saveVersion": "(version: VersionHistoryEntry) => Promise<void>",
+          "getVersion": "(promptId: string, version: string) => Promise<VersionHistoryEntry | null>",
+          "getVersionHistory": "(promptId: string, limit?: number) => Promise<VersionHistoryEntry[]>",
+          "saveBranch": "(branch: BranchInfo) => Promise<void>",
+          "getBranch": "(promptId: string, name: string) => Promise<BranchInfo | null>",
+          "getBranches": "(promptId: string) => Promise<BranchInfo[]>",
+          "deleteBranch": "(promptId: string, name: string) => Promise<boolean>",
+          "saveTest": "(test: ABTestData) => Promise<void>",
+          "getTest": "(id: string) => Promise<ABTestData | null>",
+          "getTestByName": "(name: string) => Promise<ABTestData | null>",
+          "getTestsForPrompt": "(promptName: string) => Promise<ABTestData[]>",
+          "updateTestStatus": "(id: string, status: string) => Promise<void>",
+          "saveMetricRecord": "(record: MetricRecord) => Promise<void>",
+          "getMetricRecords": "(testId: string, metric?: string) => Promise<MetricRecord[]>",
+          "saveVariantAssignment": "(assignment: VariantAssignment) => Promise<void>",
+          "getVariantAssignment": "(testId: string, userId: string) => Promise<VariantAssignment | null>",
+          "saveReview": "(review: ReviewRequest) => Promise<void>",
+          "getReview": "(id: string) => Promise<ReviewRequest | null>",
+          "getReviewsForPrompt": "(promptId: string) => Promise<ReviewRequest[]>",
+          "updateReview": "(id: string, updates: Partial<ReviewRequest>) => Promise<void>",
+          "saveComment": "(comment: Comment) => Promise<void>",
+          "getComments": "(reviewId: string) => Promise<Comment[]>",
+          "updateComment": "(id: string, updates: Partial<Comment>) => Promise<void>",
+          "savePromotionRequest": "(request: PromotionRequest) => Promise<void>",
+          "getPromotionRequest": "(id: string) => Promise<PromotionRequest | null>",
+          "getPendingPromotions": "(environment?: string) => Promise<PromotionRequest[]>",
+          "updatePromotionRequest": "(id: string, updates: Partial<PromotionRequest>) => Promise<void>",
+          "saveAuditLog": "(entry: AuditLogEntry) => Promise<void>",
+          "queryAuditLog": "(options: AuditLogQueryOptions) => Promise<AuditLogEntry[]>",
+          "savePartial": "(name: string, template: string) => Promise<void>",
+          "getPartial": "(name: string) => Promise<string | null>",
+          "getAllPartials": "() => Promise<Record<string, string>>",
+          "deletePartial": "(name: string) => Promise<boolean>"
+        }
+      }
+    },
+    "./testing": {
+      "ABTest": {
+        "kind": "class",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "prompt": "string",
+          "variants": "TestVariant[]",
+          "metrics": "string[]",
+          "targetSampleSize": "number",
+          "confidenceLevel": "number",
+          "start": "() => Promise<void>",
+          "pause": "() => Promise<void>",
+          "resume": "() => Promise<void>",
+          "end": "() => Promise<void>",
+          "cancel": "() => Promise<void>",
+          "getVariant": "(options: GetVariantOptions) => Promise<TestVariant>",
+          "recordMetric": "(variant: string, metric: string, value: number, options?: { userId?: string; metadata?: Record<string, unknown>; }) => Promise<void>",
+          "getResults": "() => Promise<ABTestResults>",
+          "getStatus": "() => ABTestStatus",
+          "isComplete": "() => boolean",
+          "toData": "() => ABTestData"
+        },
+        "constructors": [
+          "(data: ABTestData, storage: StorageAdapter) => ABTest"
+        ],
+        "statics": {}
+      },
+      "ABTestConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "prompt": "string",
+          "variants": "TestVariant[]",
+          "metrics": "string[]",
+          "targetSampleSize?": "number",
+          "confidenceLevel?": "number",
+          "startDate?": "Date",
+          "endDate?": "Date",
+          "description?": "string"
+        }
+      },
+      "ABTestData": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "status": "ABTestStatus",
+          "createdAt": "Date",
+          "createdBy?": "string",
+          "startedAt?": "Date",
+          "endedAt?": "Date",
+          "winner?": "string",
+          "name": "string",
+          "prompt": "string",
+          "variants": "TestVariant[]",
+          "metrics": "string[]",
+          "targetSampleSize?": "number",
+          "confidenceLevel?": "number",
+          "startDate?": "Date",
+          "endDate?": "Date",
+          "description?": "string"
+        }
+      },
+      "ABTestResults": {
+        "kind": "interface",
+        "members": {
+          "testId": "string",
+          "testName": "string",
+          "status": "ABTestStatus",
+          "totalSamples": "number",
+          "variants": "Record<string, VariantStats>",
+          "comparisons": "MetricComparison[]",
+          "isSignificant": "boolean",
+          "winner?": "string",
+          "pValue?": "number",
+          "confidenceInterval?": "[number, number]",
+          "recommendation?": "string"
+        }
+      },
+      "ABTestStatus": {
+        "kind": "type",
+        "signature": "\"draft\" | \"running\" | \"paused\" | \"completed\" | \"cancelled\""
+      },
+      "AssertionType": {
+        "kind": "type",
+        "signature": "\"contains\" | \"not_contains\" | \"matches\" | \"equals\" | \"length_min\" | \"length_max\" | \"json_valid\" | \"custom\""
+      },
+      "createABTestConfig": {
+        "kind": "function",
+        "signature": "(config: Omit<ABTestConfig, \"id\">) => ABTestData"
+      },
+      "GetVariantOptions": {
+        "kind": "interface",
+        "members": {
+          "userId": "string",
+          "sessionId?": "string",
+          "attributes?": "Record<string, unknown>"
+        }
+      },
+      "MetricComparison": {
+        "kind": "interface",
+        "members": {
+          "metric": "string",
+          "control": "{ variant: string; mean: number; stdDev: number; }",
+          "treatment": "{ variant: string; mean: number; stdDev: number; }",
+          "absoluteDifference": "number",
+          "relativeDifference": "number",
+          "pValue": "number",
+          "isSignificant": "boolean",
+          "confidenceInterval": "[number, number]"
+        }
+      },
+      "MetricRecord": {
+        "kind": "interface",
+        "members": {
+          "testId": "string",
+          "variant": "string",
+          "metric": "string",
+          "value": "number",
+          "userId?": "string",
+          "timestamp": "Date",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "TestAssertion": {
+        "kind": "interface",
+        "members": {
+          "type": "AssertionType",
+          "value?": "string | number | RegExp",
+          "customFn?": "(output: string) => boolean",
+          "message?": "string"
+        }
+      },
+      "TestCase": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "promptName": "string",
+          "version?": "string",
+          "variables": "Record<string, unknown>",
+          "assertions": "TestAssertion[]",
+          "description?": "string",
+          "tags?": "string[]"
+        }
+      },
+      "TestCaseResult": {
+        "kind": "interface",
+        "members": {
+          "testCase": "TestCase",
+          "passed": "boolean",
+          "output?": "string",
+          "assertionResults": "{ assertion: TestAssertion; passed: boolean; message?: string; }[]",
+          "duration": "number",
+          "error?": "string"
+        }
+      },
+      "TestRunResult": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "promptName": "string",
+          "version": "string",
+          "totalTests": "number",
+          "passed": "number",
+          "failed": "number",
+          "skipped": "number",
+          "duration": "number",
+          "results": "TestCaseResult[]",
+          "timestamp": "Date"
+        }
+      },
+      "TestVariant": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "version": "string",
+          "weight": "number",
+          "description?": "string"
+        }
+      },
+      "VariantAssignment": {
+        "kind": "interface",
+        "members": {
+          "testId": "string",
+          "userId": "string",
+          "variant": "string",
+          "version": "string",
+          "assignedAt": "Date"
+        }
+      },
+      "VariantStats": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "sampleSize": "number",
+          "metrics": "Record<string, { mean: number; stdDev: number; min: number; max: number; median: number; count: number; }>"
+        }
+      }
+    },
+    "./integrations/agentsea": {
+      "createABTestPrompt": {
+        "kind": "function",
+        "signature": "(provider: PromptProvider, config: { testName: string; prompt: string; variables?: Record<string, unknown>; getUserId: (context: Record<string, unknown>) => string; }) => (context: Record<string, unknown>) => Promise<string>"
+      },
+      "createSystemPrompt": {
+        "kind": "function",
+        "signature": "(provider: PromptProvider, name: string, variables?: Record<string, unknown>, options?: { fallback?: string; }) => () => Promise<string>"
+      },
+      "DynamicPromptConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "variables?": "Record<string, unknown>",
+          "version?": "string",
+          "fallback?": "string"
+        }
+      },
+      "PromptProvider": {
+        "kind": "class",
+        "members": {
+          "get": "(name: string, options?: { version?: string; forceRefresh?: boolean; }) => Promise<Prompt | null>",
+          "render": "(name: string, variables: Record<string, unknown>, options?: RenderOptions & { version?: string; }) => Promise<RenderedPrompt>",
+          "dynamic": "(nameOrConfig: string | DynamicPromptConfig, defaultVariables?: Record<string, unknown>) => () => Promise<string>",
+          "static": "(name: string, variables?: Record<string, unknown>) => () => string",
+          "preload": "(names: string[]) => Promise<void>",
+          "clearCache": "() => void",
+          "invalidate": "(name: string) => void",
+          "getCacheStats": "() => { size: number; prompts: string[]; }",
+          "eventNames": "() => (keyof ProviderEvents)[]",
+          "listeners": "<T extends keyof ProviderEvents>(event: T) => ((...args: EventEmitter.ArgumentMap<ProviderEvents>[Extract<T, keyof ProviderEvents>]) => void)[]",
+          "listenerCount": "(event: keyof ProviderEvents) => number",
+          "emit": "<T extends keyof ProviderEvents>(event: T, ...args: EventEmitter.ArgumentMap<ProviderEvents>[Extract<T, keyof ProviderEvents>]) => boolean",
+          "on": "<T extends keyof ProviderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ProviderEvents>[Extract<T, keyof ProviderEvents>]) => void, context?: any) => PromptProvider",
+          "addListener": "<T extends keyof ProviderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ProviderEvents>[Extract<T, keyof ProviderEvents>]) => void, context?: any) => PromptProvider",
+          "once": "<T extends keyof ProviderEvents>(event: T, fn: (...args: EventEmitter.ArgumentMap<ProviderEvents>[Extract<T, keyof ProviderEvents>]) => void, context?: any) => PromptProvider",
+          "removeListener": "<T extends keyof ProviderEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ProviderEvents>[Extract<T, keyof ProviderEvents>]) => void, context?: any, once?: boolean) => PromptProvider",
+          "off": "<T extends keyof ProviderEvents>(event: T, fn?: (...args: EventEmitter.ArgumentMap<ProviderEvents>[Extract<T, keyof ProviderEvents>]) => void, context?: any, once?: boolean) => PromptProvider",
+          "removeAllListeners": "(event?: keyof ProviderEvents) => PromptProvider"
+        },
+        "constructors": ["(config: PromptProviderConfig) => PromptProvider"],
+        "statics": {
+          "prefixed": "string | boolean",
+          "EventEmitter": "EventEmitter.EventEmitterStatic"
+        }
+      },
+      "PromptProviderConfig": {
+        "kind": "interface",
+        "members": {
+          "registry?": "PromptRegistry",
+          "client?": "PromptClient",
+          "environment?": "string",
+          "autoRefresh?": "boolean",
+          "cacheTtl?": "number"
+        }
+      }
+    }
+  }
+}

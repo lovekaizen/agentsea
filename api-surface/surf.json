@@ -1,0 +1,1041 @@
+{
+  "package": "@lov3kaizen/agentsea-surf",
+  "entries": {
+    ".": {
+      "ActionHistoryEntry": {
+        "kind": "interface",
+        "members": {
+          "step": "number",
+          "action": "string",
+          "params": "Record<string, unknown>",
+          "success": "boolean",
+          "duration": "number",
+          "error?": "string",
+          "timestamp": "Date"
+        }
+      },
+      "ActionResult": {
+        "kind": "interface",
+        "members": {
+          "success": "boolean",
+          "action": "string",
+          "timestamp": "Date",
+          "duration": "number",
+          "error?": "string",
+          "screenshot?": "ScreenshotResult"
+        }
+      },
+      "ActionResultStreamEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"action_result\"",
+          "result": "ActionResult",
+          "step": "number",
+          "timestamp": "Date"
+        }
+      },
+      "ActionStreamEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"action\"",
+          "action": "SuggestedAction",
+          "step": "number",
+          "timestamp": "Date"
+        }
+      },
+      "AgentContext": {
+        "kind": "interface",
+        "members": {
+          "conversationId": "string",
+          "userId?": "string",
+          "sessionData": "Record<string, unknown>",
+          "history": "_lov3kaizen_agentsea_core.Message[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "AnalysisStreamEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"analysis\"",
+          "analysis": "ScreenAnalysis",
+          "step": "number",
+          "timestamp": "Date"
+        }
+      },
+      "BackendConfig": {
+        "kind": "type",
+        "signature": "{ type: \"native\"; options?: NativeBackendOptions; } | { type: \"browser\"; options: BrowserBackendOptions; } | { type: \"vnc\"; options: VNCBackendOptions; } | { type: \"rdp\"; options: RDPBackendOptions; } | { type: \"docker\"; options: DockerBackendOptions; } | { type: \"kubernetes\"; options: KubernetesBackendOptions; }"
+      },
+      "BackendFactory": {
+        "kind": "type",
+        "signature": "(config: BackendConfig) => Promise<DesktopBackend>"
+      },
+      "BackendType": {
+        "kind": "type",
+        "signature": "\"native\" | \"browser\" | \"vnc\" | \"rdp\" | \"docker\" | \"kubernetes\""
+      },
+      "base64ToImage": {
+        "kind": "function",
+        "signature": "(base64: string) => Buffer"
+      },
+      "BaseBackend": {
+        "kind": "class",
+        "members": {
+          "name": "string",
+          "isConnected": "boolean",
+          "connect": "() => Promise<void>",
+          "disconnect": "() => Promise<void>",
+          "getScreenDimensions": "() => Promise<ScreenDimensions>",
+          "screenshot": "(options?: ScreenshotOptions) => Promise<ScreenshotResult>",
+          "click": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "doubleClick": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "typeText": "(text: string, options?: TypeOptions) => Promise<ActionResult>",
+          "scroll": "(direction: ScrollDirection, point: Point, options?: ScrollOptions) => Promise<ActionResult>",
+          "drag": "(from: Point, to: Point, options?: DragOptions) => Promise<ActionResult>",
+          "keyPress": "(key: string, modifiers?: ModifierKey[]) => Promise<ActionResult>",
+          "moveCursor": "(point: Point) => Promise<ActionResult>",
+          "wait": "(ms: number) => Promise<ActionResult>"
+        },
+        "constructors": ["() => BaseBackend"],
+        "statics": {}
+      },
+      "BaseStreamEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "StreamEventType",
+          "step": "number",
+          "timestamp": "Date"
+        }
+      },
+      "BrowserBackendOptions": {
+        "kind": "interface",
+        "members": {
+          "engine?": "\"puppeteer\" | \"playwright\"",
+          "headless?": "boolean",
+          "viewport?": "{ width: number; height: number; }",
+          "userAgent?": "string",
+          "browserType?": "\"chromium\" | \"firefox\" | \"webkit\"",
+          "initialUrl?": "string",
+          "executablePath?": "string",
+          "args?": "string[]"
+        }
+      },
+      "calculateImageHash": {
+        "kind": "function",
+        "signature": "(imageBuffer: Buffer) => Promise<string>"
+      },
+      "ClickInput": {
+        "kind": "type",
+        "signature": "{ button: \"left\" | \"right\" | \"middle\"; x: number; y: number; clickType: \"single\" | \"double\"; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\")[] | undefined; holdMs?: number | undefined; }"
+      },
+      "clickInputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ x: z.ZodNumber; y: z.ZodNumber; button: z.ZodDefault<z.ZodEnum<[\"left\", \"right\", \"middle\"]>>; clickType: z.ZodDefault<z.ZodEnum<[\"single\", \"double\"]>>; modifiers: z.ZodOptional<z.ZodArray<z.ZodEnum<[\"ctrl\", \"alt\", \"shift\", \"meta\", \"command\"]>, \"many\">>; holdMs: z.ZodOptional<z.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { button: \"left\" | \"right\" | \"middle\"; x: number; y: number; clickType: \"single\" | \"double\"; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\")[] | undefined; holdMs?: number | undefined; }, { x: number; y: number; button?: \"left\" | \"right\" | \"middle\" | undefined; clickType?: \"single\" | \"double\" | undefined; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\")[] | undefined; holdMs?: number | undefined; }>"
+      },
+      "ClickOptions": {
+        "kind": "interface",
+        "members": {
+          "button?": "MouseButton",
+          "holdMs?": "number",
+          "modifiers?": "ModifierKey[]"
+        }
+      },
+      "ClickOutput": {
+        "kind": "type",
+        "signature": "{ action: string; x: number; y: number; success: boolean; duration: number; error?: string | undefined; }"
+      },
+      "clickOutputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ success: z.ZodBoolean; x: z.ZodNumber; y: z.ZodNumber; action: z.ZodString; duration: z.ZodNumber; error: z.ZodOptional<z.ZodString>; }, \"strip\", zod.ZodTypeAny, { action: string; x: number; y: number; success: boolean; duration: number; error?: string | undefined; }, { action: string; x: number; y: number; success: boolean; duration: number; error?: string | undefined; }>"
+      },
+      "clickToolDefinition": {
+        "kind": "value",
+        "signature": "{ name: string; description: string; inputSchema: zod.ZodObject<{ x: zod.ZodNumber; y: zod.ZodNumber; button: zod.ZodDefault<zod.ZodEnum<[\"left\", \"right\", \"middle\"]>>; clickType: zod.ZodDefault<zod.ZodEnum<[\"single\", \"double\"]>>; modifiers: zod.ZodOptional<zod.ZodArray<zod.ZodEnum<[\"ctrl\", \"alt\", \"shift\", \"meta\", \"command\"]>, \"many\">>; holdMs: zod.ZodOptional<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { button: \"left\" | \"right\" | \"middle\"; x: number; y: number; clickType: \"single\" | \"double\"; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\")[] | undefined; holdMs?: number | undefined; }, { x: number; y: number; button?: \"left\" | \"right\" | \"middle\" | undefined; clickType?: \"single\" | \"double\" | undefined; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\")[] | undefined; holdMs?: number | undefined; }>; outputSchema: zod.ZodObject<{ success: zod.ZodBoolean; x: zod.ZodNumber; y: zod.ZodNumber; action: zod.ZodString; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { action: string; x: number; y: number; success: boolean; duration: number; error?: string | undefined; }, { action: string; x: number; y: number; success: boolean; duration: number; error?: string | undefined; }>; }"
+      },
+      "compareImageHashes": {
+        "kind": "function",
+        "signature": "(hash1: string, hash2: string) => number"
+      },
+      "CompleteStreamEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"complete\"",
+          "response": "string",
+          "state": "SurfState",
+          "step": "number",
+          "timestamp": "Date"
+        }
+      },
+      "convertImageFormat": {
+        "kind": "function",
+        "signature": "(imageBuffer: Buffer, format: \"png\" | \"jpeg\" | \"webp\", quality?: number) => Promise<Buffer>"
+      },
+      "CoordinateScaler": {
+        "kind": "class",
+        "members": {
+          "setSourceResolution": "(resolution: ScreenDimensions) => void",
+          "setTargetResolution": "(resolution: ScreenDimensions) => void",
+          "scalePoint": "(point: Point) => Point",
+          "unscalePoint": "(point: Point) => Point",
+          "scaleForDisplay": "(point: Point) => Point",
+          "unscaleFromDisplay": "(point: Point) => Point",
+          "isWithinBounds": "(point: Point) => boolean",
+          "clampToBounds": "(point: Point) => Point",
+          "getScaleFactors": "() => { scaleX: number; scaleY: number; }"
+        },
+        "constructors": [
+          "(sourceResolution: ScreenDimensions, targetResolution?: ScreenDimensions) => CoordinateScaler"
+        ],
+        "statics": {
+          "createAuto": "(targetResolution?: ScreenDimensions) => CoordinateScaler"
+        }
+      },
+      "createBackend": {
+        "kind": "function",
+        "signature": "(config: BackendConfig) => Promise<DesktopBackend>"
+      },
+      "createClickTool": {
+        "kind": "function",
+        "signature": "(backend: DesktopBackend) => _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ x: zod.ZodNumber; y: zod.ZodNumber; button: zod.ZodDefault<zod.ZodEnum<[\"left\", \"right\", \"middle\"]>>; clickType: zod.ZodDefault<zod.ZodEnum<[\"single\", \"double\"]>>; modifiers: zod.ZodOptional<zod.ZodArray<zod.ZodEnum<[\"ctrl\", \"alt\", \"shift\", \"meta\", \"command\"]>, \"many\">>; holdMs: zod.ZodOptional<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { button: \"left\" | \"right\" | \"middle\"; x: number; y: number; clickType: \"single\" | \"double\"; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\")[] | undefined; holdMs?: number | undefined; }, { x: number; y: number; button?: \"left\" | \"right\" | \"middle\" | undefined; clickType?: \"single\" | \"double\" | undefined; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\")[] | undefined; holdMs?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; x: zod.ZodNumber; y: zod.ZodNumber; action: zod.ZodString; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { action: string; x: number; y: number; success: boolean; duration: number; error?: string | undefined; }, { action: string; x: number; y: number; success: boolean; duration: number; error?: string | undefined; }>>"
+      },
+      "createCursorMoveTool": {
+        "kind": "function",
+        "signature": "(backend: DesktopBackend) => _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ x: zod.ZodNumber; y: zod.ZodNumber; smooth: zod.ZodDefault<zod.ZodBoolean>; durationMs: zod.ZodDefault<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; smooth: boolean; durationMs: number; }, { x: number; y: number; smooth?: boolean | undefined; durationMs?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; x: zod.ZodNumber; y: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; success: boolean; duration: number; error?: string | undefined; }, { x: number; y: number; success: boolean; duration: number; error?: string | undefined; }>>"
+      },
+      "createDragTool": {
+        "kind": "function",
+        "signature": "(backend: DesktopBackend) => _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ fromX: zod.ZodNumber; fromY: zod.ZodNumber; toX: zod.ZodNumber; toY: zod.ZodNumber; button: zod.ZodDefault<zod.ZodEnum<[\"left\", \"right\", \"middle\"]>>; durationMs: zod.ZodDefault<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { button: \"left\" | \"right\" | \"middle\"; fromX: number; fromY: number; toX: number; toY: number; durationMs: number; }, { fromX: number; fromY: number; toX: number; toY: number; button?: \"left\" | \"right\" | \"middle\" | undefined; durationMs?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; fromX: zod.ZodNumber; fromY: zod.ZodNumber; toX: zod.ZodNumber; toY: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; fromX: number; fromY: number; toX: number; toY: number; error?: string | undefined; }, { success: boolean; duration: number; fromX: number; fromY: number; toX: number; toY: number; error?: string | undefined; }>>"
+      },
+      "createKeyPressTool": {
+        "kind": "function",
+        "signature": "(backend: DesktopBackend) => _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ key: zod.ZodString; modifiers: zod.ZodOptional<zod.ZodArray<zod.ZodEnum<[\"ctrl\", \"alt\", \"shift\", \"meta\", \"command\", \"win\"]>, \"many\">>; repeat: zod.ZodDefault<zod.ZodNumber>; holdMs: zod.ZodOptional<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { key: string; repeat: number; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\" | \"win\")[] | undefined; holdMs?: number | undefined; }, { key: string; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\" | \"win\")[] | undefined; holdMs?: number | undefined; repeat?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; key: zod.ZodString; modifiers: zod.ZodOptional<zod.ZodArray<zod.ZodString, \"many\">>; repeat: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; key: string; repeat: number; error?: string | undefined; modifiers?: string[] | undefined; }, { success: boolean; duration: number; key: string; repeat: number; error?: string | undefined; modifiers?: string[] | undefined; }>>"
+      },
+      "createKubernetesBackend": {
+        "kind": "function",
+        "signature": "(options: KubernetesBackendOptions, deps?: KubernetesBackendDeps) => KubernetesBackend"
+      },
+      "createNativeBackend": {
+        "kind": "function",
+        "signature": "(options?: NativeBackendOptions) => DesktopBackend"
+      },
+      "createRDPBackend": {
+        "kind": "function",
+        "signature": "(options: RDPBackendOptions, deps?: RDPBackendDeps) => RDPBackend"
+      },
+      "createScreenshotTool": {
+        "kind": "function",
+        "signature": "(backend: DesktopBackend) => _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ region: zod.ZodOptional<zod.ZodObject<{ x: zod.ZodNumber; y: zod.ZodNumber; width: zod.ZodNumber; height: zod.ZodNumber; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; width: number; height: number; }, { x: number; y: number; width: number; height: number; }>>; format: zod.ZodDefault<zod.ZodEnum<[\"png\", \"jpeg\"]>>; quality: zod.ZodDefault<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { format: \"png\" | \"jpeg\"; quality: number; region?: { x: number; y: number; width: number; height: number; } | undefined; }, { region?: { x: number; y: number; width: number; height: number; } | undefined; format?: \"png\" | \"jpeg\" | undefined; quality?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; base64: zod.ZodString; mimeType: zod.ZodString; width: zod.ZodNumber; height: zod.ZodNumber; scaleFactor: zod.ZodNumber; }, \"strip\", zod.ZodTypeAny, { width: number; height: number; success: boolean; base64: string; mimeType: string; scaleFactor: number; }, { width: number; height: number; success: boolean; base64: string; mimeType: string; scaleFactor: number; }>>"
+      },
+      "createScrollTool": {
+        "kind": "function",
+        "signature": "(backend: DesktopBackend) => _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ direction: zod.ZodEnum<[\"up\", \"down\", \"left\", \"right\"]>; x: zod.ZodNumber; y: zod.ZodNumber; amount: zod.ZodDefault<zod.ZodNumber>; smooth: zod.ZodDefault<zod.ZodBoolean>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; direction: \"left\" | \"right\" | \"up\" | \"down\"; amount: number; smooth: boolean; }, { x: number; y: number; direction: \"left\" | \"right\" | \"up\" | \"down\"; amount?: number | undefined; smooth?: boolean | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; direction: zod.ZodString; amount: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; direction: string; amount: number; error?: string | undefined; }, { success: boolean; duration: number; direction: string; amount: number; error?: string | undefined; }>>"
+      },
+      "createSurfTools": {
+        "kind": "function",
+        "signature": "(backend: DesktopBackend) => { screenshot: _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ region: zod.ZodOptional<zod.ZodObject<{ x: zod.ZodNumber; y: zod.ZodNumber; width: zod.ZodNumber; height: zod.ZodNumber; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; width: number; height: number; }, { x: number; y: number; width: number; height: number; }>>; format: zod.ZodDefault<zod.ZodEnum<[\"png\", \"jpeg\"]>>; quality: zod.ZodDefault<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { format: \"png\" | \"jpeg\"; quality: number; region?: { x: number; y: number; width: number; height: number; } | undefined; }, { region?: { x: number; y: number; width: number; height: number; } | undefined; format?: \"png\" | \"jpeg\" | undefined; quality?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; base64: zod.ZodString; mimeType: zod.ZodString; width: zod.ZodNumber; height: zod.ZodNumber; scaleFactor: zod.ZodNumber; }, \"strip\", zod.ZodTypeAny, { width: number; height: number; success: boolean; base64: string; mimeType: string; scaleFactor: number; }, { width: number; height: number; success: boolean; base64: string; mimeType: string; scaleFactor: number; }>>; click: _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ x: zod.ZodNumber; y: zod.ZodNumber; button: zod.ZodDefault<zod.ZodEnum<[\"left\", \"right\", \"middle\"]>>; clickType: zod.ZodDefault<zod.ZodEnum<[\"single\", \"double\"]>>; modifiers: zod.ZodOptional<zod.ZodArray<zod.ZodEnum<[\"ctrl\", \"alt\", \"shift\", \"meta\", \"command\"]>, \"many\">>; holdMs: zod.ZodOptional<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { button: \"left\" | \"right\" | \"middle\"; x: number; y: number; clickType: \"single\" | \"double\"; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\")[] | undefined; holdMs?: number | undefined; }, { x: number; y: number; button?: \"left\" | \"right\" | \"middle\" | undefined; clickType?: \"single\" | \"double\" | undefined; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\")[] | undefined; holdMs?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; x: zod.ZodNumber; y: zod.ZodNumber; action: zod.ZodString; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { action: string; x: number; y: number; success: boolean; duration: number; error?: string | undefined; }, { action: string; x: number; y: number; success: boolean; duration: number; error?: string | undefined; }>>; typeText: _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ text: zod.ZodString; x: zod.ZodOptional<zod.ZodNumber>; y: zod.ZodOptional<zod.ZodNumber>; delayMs: zod.ZodDefault<zod.ZodNumber>; clearFirst: zod.ZodDefault<zod.ZodBoolean>; }, \"strip\", zod.ZodTypeAny, { text: string; delayMs: number; clearFirst: boolean; x?: number | undefined; y?: number | undefined; }, { text: string; x?: number | undefined; y?: number | undefined; delayMs?: number | undefined; clearFirst?: boolean | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; textLength: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; textLength: number; error?: string | undefined; }, { success: boolean; duration: number; textLength: number; error?: string | undefined; }>>; scroll: _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ direction: zod.ZodEnum<[\"up\", \"down\", \"left\", \"right\"]>; x: zod.ZodNumber; y: zod.ZodNumber; amount: zod.ZodDefault<zod.ZodNumber>; smooth: zod.ZodDefault<zod.ZodBoolean>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; direction: \"left\" | \"right\" | \"up\" | \"down\"; amount: number; smooth: boolean; }, { x: number; y: number; direction: \"left\" | \"right\" | \"up\" | \"down\"; amount?: number | undefined; smooth?: boolean | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; direction: zod.ZodString; amount: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; direction: string; amount: number; error?: string | undefined; }, { success: boolean; duration: number; direction: string; amount: number; error?: string | undefined; }>>; drag: _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ fromX: zod.ZodNumber; fromY: zod.ZodNumber; toX: zod.ZodNumber; toY: zod.ZodNumber; button: zod.ZodDefault<zod.ZodEnum<[\"left\", \"right\", \"middle\"]>>; durationMs: zod.ZodDefault<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { button: \"left\" | \"right\" | \"middle\"; fromX: number; fromY: number; toX: number; toY: number; durationMs: number; }, { fromX: number; fromY: number; toX: number; toY: number; button?: \"left\" | \"right\" | \"middle\" | undefined; durationMs?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; fromX: zod.ZodNumber; fromY: zod.ZodNumber; toX: zod.ZodNumber; toY: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; fromX: number; fromY: number; toX: number; toY: number; error?: string | undefined; }, { success: boolean; duration: number; fromX: number; fromY: number; toX: number; toY: number; error?: string | undefined; }>>; keyPress: _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ key: zod.ZodString; modifiers: zod.ZodOptional<zod.ZodArray<zod.ZodEnum<[\"ctrl\", \"alt\", \"shift\", \"meta\", \"command\", \"win\"]>, \"many\">>; repeat: zod.ZodDefault<zod.ZodNumber>; holdMs: zod.ZodOptional<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { key: string; repeat: number; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\" | \"win\")[] | undefined; holdMs?: number | undefined; }, { key: string; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\" | \"win\")[] | undefined; holdMs?: number | undefined; repeat?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; key: zod.ZodString; modifiers: zod.ZodOptional<zod.ZodArray<zod.ZodString, \"many\">>; repeat: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; key: string; repeat: number; error?: string | undefined; modifiers?: string[] | undefined; }, { success: boolean; duration: number; key: string; repeat: number; error?: string | undefined; modifiers?: string[] | undefined; }>>; cursorMove: _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ x: zod.ZodNumber; y: zod.ZodNumber; smooth: zod.ZodDefault<zod.ZodBoolean>; durationMs: zod.ZodDefault<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; smooth: boolean; durationMs: number; }, { x: number; y: number; smooth?: boolean | undefined; durationMs?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; x: zod.ZodNumber; y: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; success: boolean; duration: number; error?: string | undefined; }, { x: number; y: number; success: boolean; duration: number; error?: string | undefined; }>>; wait: _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ ms: zod.ZodNumber; reason: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { ms: number; reason?: string | undefined; }, { ms: number; reason?: string | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; waitedMs: zod.ZodNumber; reason: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; waitedMs: number; reason?: string | undefined; }, { success: boolean; waitedMs: number; reason?: string | undefined; }>>; }"
+      },
+      "createSurfToolsArray": {
+        "kind": "function",
+        "signature": "(backend: DesktopBackend) => (_lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ region: zod.ZodOptional<zod.ZodObject<{ x: zod.ZodNumber; y: zod.ZodNumber; width: zod.ZodNumber; height: zod.ZodNumber; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; width: number; height: number; }, { x: number; y: number; width: number; height: number; }>>; format: zod.ZodDefault<zod.ZodEnum<[\"png\", \"jpeg\"]>>; quality: zod.ZodDefault<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { format: \"png\" | \"jpeg\"; quality: number; region?: { x: number; y: number; width: number; height: number; } | undefined; }, { region?: { x: number; y: number; width: number; height: number; } | undefined; format?: \"png\" | \"jpeg\" | undefined; quality?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; base64: zod.ZodString; mimeType: zod.ZodString; width: zod.ZodNumber; height: zod.ZodNumber; scaleFactor: zod.ZodNumber; }, \"strip\", zod.ZodTypeAny, { width: number; height: number; success: boolean; base64: string; mimeType: string; scaleFactor: number; }, { width: number; height: number; success: boolean; base64: string; mimeType: string; scaleFactor: number; }>> | _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ x: zod.ZodNumber; y: zod.ZodNumber; button: zod.ZodDefault<zod.ZodEnum<[\"left\", \"right\", \"middle\"]>>; clickType: zod.ZodDefault<zod.ZodEnum<[\"single\", \"double\"]>>; modifiers: zod.ZodOptional<zod.ZodArray<zod.ZodEnum<[\"ctrl\", \"alt\", \"shift\", \"meta\", \"command\"]>, \"many\">>; holdMs: zod.ZodOptional<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { button: \"left\" | \"right\" | \"middle\"; x: number; y: number; clickType: \"single\" | \"double\"; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\")[] | undefined; holdMs?: number | undefined; }, { x: number; y: number; button?: \"left\" | \"right\" | \"middle\" | undefined; clickType?: \"single\" | \"double\" | undefined; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\")[] | undefined; holdMs?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; x: zod.ZodNumber; y: zod.ZodNumber; action: zod.ZodString; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { action: string; x: number; y: number; success: boolean; duration: number; error?: string | undefined; }, { action: string; x: number; y: number; success: boolean; duration: number; error?: string | undefined; }>> | _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ text: zod.ZodString; x: zod.ZodOptional<zod.ZodNumber>; y: zod.ZodOptional<zod.ZodNumber>; delayMs: zod.ZodDefault<zod.ZodNumber>; clearFirst: zod.ZodDefault<zod.ZodBoolean>; }, \"strip\", zod.ZodTypeAny, { text: string; delayMs: number; clearFirst: boolean; x?: number | undefined; y?: number | undefined; }, { text: string; x?: number | undefined; y?: number | undefined; delayMs?: number | undefined; clearFirst?: boolean | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; textLength: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; textLength: number; error?: string | undefined; }, { success: boolean; duration: number; textLength: number; error?: string | undefined; }>> | _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ direction: zod.ZodEnum<[\"up\", \"down\", \"left\", \"right\"]>; x: zod.ZodNumber; y: zod.ZodNumber; amount: zod.ZodDefault<zod.ZodNumber>; smooth: zod.ZodDefault<zod.ZodBoolean>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; direction: \"left\" | \"right\" | \"up\" | \"down\"; amount: number; smooth: boolean; }, { x: number; y: number; direction: \"left\" | \"right\" | \"up\" | \"down\"; amount?: number | undefined; smooth?: boolean | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; direction: zod.ZodString; amount: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; direction: string; amount: number; error?: string | undefined; }, { success: boolean; duration: number; direction: string; amount: number; error?: string | undefined; }>> | _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ fromX: zod.ZodNumber; fromY: zod.ZodNumber; toX: zod.ZodNumber; toY: zod.ZodNumber; button: zod.ZodDefault<zod.ZodEnum<[\"left\", \"right\", \"middle\"]>>; durationMs: zod.ZodDefault<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { button: \"left\" | \"right\" | \"middle\"; fromX: number; fromY: number; toX: number; toY: number; durationMs: number; }, { fromX: number; fromY: number; toX: number; toY: number; button?: \"left\" | \"right\" | \"middle\" | undefined; durationMs?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; fromX: zod.ZodNumber; fromY: zod.ZodNumber; toX: zod.ZodNumber; toY: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; fromX: number; fromY: number; toX: number; toY: number; error?: string | undefined; }, { success: boolean; duration: number; fromX: number; fromY: number; toX: number; toY: number; error?: string | undefined; }>> | _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ key: zod.ZodString; modifiers: zod.ZodOptional<zod.ZodArray<zod.ZodEnum<[\"ctrl\", \"alt\", \"shift\", \"meta\", \"command\", \"win\"]>, \"many\">>; repeat: zod.ZodDefault<zod.ZodNumber>; holdMs: zod.ZodOptional<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { key: string; repeat: number; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\" | \"win\")[] | undefined; holdMs?: number | undefined; }, { key: string; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\" | \"win\")[] | undefined; holdMs?: number | undefined; repeat?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; key: zod.ZodString; modifiers: zod.ZodOptional<zod.ZodArray<zod.ZodString, \"many\">>; repeat: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; key: string; repeat: number; error?: string | undefined; modifiers?: string[] | undefined; }, { success: boolean; duration: number; key: string; repeat: number; error?: string | undefined; modifiers?: string[] | undefined; }>> | _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ x: zod.ZodNumber; y: zod.ZodNumber; smooth: zod.ZodDefault<zod.ZodBoolean>; durationMs: zod.ZodDefault<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; smooth: boolean; durationMs: number; }, { x: number; y: number; smooth?: boolean | undefined; durationMs?: number | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; x: zod.ZodNumber; y: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; success: boolean; duration: number; error?: string | undefined; }, { x: number; y: number; success: boolean; duration: number; error?: string | undefined; }>> | _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ ms: zod.ZodNumber; reason: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { ms: number; reason?: string | undefined; }, { ms: number; reason?: string | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; waitedMs: zod.ZodNumber; reason: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; waitedMs: number; reason?: string | undefined; }, { success: boolean; waitedMs: number; reason?: string | undefined; }>>)[]"
+      },
+      "createTypeTextTool": {
+        "kind": "function",
+        "signature": "(backend: DesktopBackend) => _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ text: zod.ZodString; x: zod.ZodOptional<zod.ZodNumber>; y: zod.ZodOptional<zod.ZodNumber>; delayMs: zod.ZodDefault<zod.ZodNumber>; clearFirst: zod.ZodDefault<zod.ZodBoolean>; }, \"strip\", zod.ZodTypeAny, { text: string; delayMs: number; clearFirst: boolean; x?: number | undefined; y?: number | undefined; }, { text: string; x?: number | undefined; y?: number | undefined; delayMs?: number | undefined; clearFirst?: boolean | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; textLength: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; textLength: number; error?: string | undefined; }, { success: boolean; duration: number; textLength: number; error?: string | undefined; }>>"
+      },
+      "createVNCBackend": {
+        "kind": "function",
+        "signature": "(options: VNCBackendOptions, deps?: VNCBackendDeps) => VNCBackend"
+      },
+      "createWaitTool": {
+        "kind": "function",
+        "signature": "(backend: DesktopBackend) => _lov3kaizen_agentsea_core.ServerTool<zod.ZodObject<{ ms: zod.ZodNumber; reason: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { ms: number; reason?: string | undefined; }, { ms: number; reason?: string | undefined; }>, zod.ZodObject<{ success: zod.ZodBoolean; waitedMs: zod.ZodNumber; reason: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; waitedMs: number; reason?: string | undefined; }, { success: boolean; waitedMs: number; reason?: string | undefined; }>>"
+      },
+      "cropImage": {
+        "kind": "function",
+        "signature": "(imageBuffer: Buffer, region: { x: number; y: number; width: number; height: number; }) => Promise<Buffer>"
+      },
+      "CursorMoveInput": {
+        "kind": "type",
+        "signature": "{ x: number; y: number; smooth: boolean; durationMs: number; }"
+      },
+      "cursorMoveInputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ x: z.ZodNumber; y: z.ZodNumber; smooth: z.ZodDefault<z.ZodBoolean>; durationMs: z.ZodDefault<z.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; smooth: boolean; durationMs: number; }, { x: number; y: number; smooth?: boolean | undefined; durationMs?: number | undefined; }>"
+      },
+      "CursorMoveOutput": {
+        "kind": "type",
+        "signature": "{ x: number; y: number; success: boolean; duration: number; error?: string | undefined; }"
+      },
+      "cursorMoveOutputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ success: z.ZodBoolean; x: z.ZodNumber; y: z.ZodNumber; duration: z.ZodNumber; error: z.ZodOptional<z.ZodString>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; success: boolean; duration: number; error?: string | undefined; }, { x: number; y: number; success: boolean; duration: number; error?: string | undefined; }>"
+      },
+      "cursorMoveToolDefinition": {
+        "kind": "value",
+        "signature": "{ name: string; description: string; inputSchema: zod.ZodObject<{ x: zod.ZodNumber; y: zod.ZodNumber; smooth: zod.ZodDefault<zod.ZodBoolean>; durationMs: zod.ZodDefault<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; smooth: boolean; durationMs: number; }, { x: number; y: number; smooth?: boolean | undefined; durationMs?: number | undefined; }>; outputSchema: zod.ZodObject<{ success: zod.ZodBoolean; x: zod.ZodNumber; y: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; success: boolean; duration: number; error?: string | undefined; }, { x: number; y: number; success: boolean; duration: number; error?: string | undefined; }>; }"
+      },
+      "DEFAULT_SURF_CONFIG": {
+        "kind": "value",
+        "signature": "SurfConfig"
+      },
+      "DesktopBackend": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "isConnected": "boolean",
+          "connect": "() => Promise<void>",
+          "disconnect": "() => Promise<void>",
+          "getScreenDimensions": "() => Promise<ScreenDimensions>",
+          "screenshot": "(options?: ScreenshotOptions) => Promise<ScreenshotResult>",
+          "click": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "doubleClick": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "typeText": "(text: string, options?: TypeOptions) => Promise<ActionResult>",
+          "scroll": "(direction: ScrollDirection, point: Point, options?: ScrollOptions) => Promise<ActionResult>",
+          "drag": "(from: Point, to: Point, options?: DragOptions) => Promise<ActionResult>",
+          "keyPress": "(key: string, modifiers?: ModifierKey[]) => Promise<ActionResult>",
+          "moveCursor": "(point: Point) => Promise<ActionResult>",
+          "wait": "(ms: number) => Promise<ActionResult>"
+        }
+      },
+      "DockerBackend": {
+        "kind": "class",
+        "members": {
+          "name": "\"docker-container\"",
+          "connect": "() => Promise<void>",
+          "disconnect": "() => Promise<void>",
+          "getScreenDimensions": "() => Promise<ScreenDimensions>",
+          "screenshot": "(options?: ScreenshotOptions) => Promise<ScreenshotResult>",
+          "click": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "doubleClick": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "typeText": "(text: string, options?: TypeOptions) => Promise<ActionResult>",
+          "scroll": "(direction: ScrollDirection, point: Point, options?: ScrollOptions) => Promise<ActionResult>",
+          "drag": "(from: Point, to: Point, options?: DragOptions) => Promise<ActionResult>",
+          "keyPress": "(key: string, modifiers?: ModifierKey[]) => Promise<ActionResult>",
+          "moveCursor": "(point: Point) => Promise<ActionResult>",
+          "isConnected": "boolean",
+          "wait": "(ms: number) => Promise<ActionResult>"
+        },
+        "constructors": ["(options: DockerBackendOptions) => DockerBackend"],
+        "statics": {}
+      },
+      "DockerBackendOptions": {
+        "kind": "interface",
+        "members": {
+          "image": "string",
+          "containerName?": "string",
+          "displayServer?": "\"xvfb\" | \"xvnc\"",
+          "resolution?": "ScreenDimensions",
+          "volumes?": "string[]",
+          "env?": "Record<string, string>",
+          "removeOnDisconnect?": "boolean"
+        }
+      },
+      "DragInput": {
+        "kind": "type",
+        "signature": "{ button: \"left\" | \"right\" | \"middle\"; fromX: number; fromY: number; toX: number; toY: number; durationMs: number; }"
+      },
+      "dragInputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ fromX: z.ZodNumber; fromY: z.ZodNumber; toX: z.ZodNumber; toY: z.ZodNumber; button: z.ZodDefault<z.ZodEnum<[\"left\", \"right\", \"middle\"]>>; durationMs: z.ZodDefault<z.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { button: \"left\" | \"right\" | \"middle\"; fromX: number; fromY: number; toX: number; toY: number; durationMs: number; }, { fromX: number; fromY: number; toX: number; toY: number; button?: \"left\" | \"right\" | \"middle\" | undefined; durationMs?: number | undefined; }>"
+      },
+      "DragOptions": {
+        "kind": "interface",
+        "members": {
+          "button?": "MouseButton",
+          "durationMs?": "number",
+          "steps?": "number"
+        }
+      },
+      "DragOutput": {
+        "kind": "type",
+        "signature": "{ success: boolean; duration: number; fromX: number; fromY: number; toX: number; toY: number; error?: string | undefined; }"
+      },
+      "dragOutputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ success: z.ZodBoolean; fromX: z.ZodNumber; fromY: z.ZodNumber; toX: z.ZodNumber; toY: z.ZodNumber; duration: z.ZodNumber; error: z.ZodOptional<z.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; fromX: number; fromY: number; toX: number; toY: number; error?: string | undefined; }, { success: boolean; duration: number; fromX: number; fromY: number; toX: number; toY: number; error?: string | undefined; }>"
+      },
+      "dragToolDefinition": {
+        "kind": "value",
+        "signature": "{ name: string; description: string; inputSchema: zod.ZodObject<{ fromX: zod.ZodNumber; fromY: zod.ZodNumber; toX: zod.ZodNumber; toY: zod.ZodNumber; button: zod.ZodDefault<zod.ZodEnum<[\"left\", \"right\", \"middle\"]>>; durationMs: zod.ZodDefault<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { button: \"left\" | \"right\" | \"middle\"; fromX: number; fromY: number; toX: number; toY: number; durationMs: number; }, { fromX: number; fromY: number; toX: number; toY: number; button?: \"left\" | \"right\" | \"middle\" | undefined; durationMs?: number | undefined; }>; outputSchema: zod.ZodObject<{ success: zod.ZodBoolean; fromX: zod.ZodNumber; fromY: zod.ZodNumber; toX: zod.ZodNumber; toY: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; fromX: number; fromY: number; toX: number; toY: number; error?: string | undefined; }, { success: boolean; duration: number; fromX: number; fromY: number; toX: number; toY: number; error?: string | undefined; }>; }"
+      },
+      "ErrorStreamEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"error\"",
+          "error": "string",
+          "step": "number",
+          "timestamp": "Date"
+        }
+      },
+      "getImageDimensions": {
+        "kind": "function",
+        "signature": "(imageBuffer: Buffer) => Promise<{ width: number; height: number; } | null>"
+      },
+      "imageToBase64": {
+        "kind": "function",
+        "signature": "(imageBuffer: Buffer) => string"
+      },
+      "KeyPressInput": {
+        "kind": "type",
+        "signature": "{ key: string; repeat: number; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\" | \"win\")[] | undefined; holdMs?: number | undefined; }"
+      },
+      "keyPressInputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ key: z.ZodString; modifiers: z.ZodOptional<z.ZodArray<z.ZodEnum<[\"ctrl\", \"alt\", \"shift\", \"meta\", \"command\", \"win\"]>, \"many\">>; repeat: z.ZodDefault<z.ZodNumber>; holdMs: z.ZodOptional<z.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { key: string; repeat: number; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\" | \"win\")[] | undefined; holdMs?: number | undefined; }, { key: string; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\" | \"win\")[] | undefined; holdMs?: number | undefined; repeat?: number | undefined; }>"
+      },
+      "KeyPressOutput": {
+        "kind": "type",
+        "signature": "{ success: boolean; duration: number; key: string; repeat: number; error?: string | undefined; modifiers?: string[] | undefined; }"
+      },
+      "keyPressOutputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ success: z.ZodBoolean; key: z.ZodString; modifiers: z.ZodOptional<z.ZodArray<z.ZodString, \"many\">>; repeat: z.ZodNumber; duration: z.ZodNumber; error: z.ZodOptional<z.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; key: string; repeat: number; error?: string | undefined; modifiers?: string[] | undefined; }, { success: boolean; duration: number; key: string; repeat: number; error?: string | undefined; modifiers?: string[] | undefined; }>"
+      },
+      "keyPressToolDefinition": {
+        "kind": "value",
+        "signature": "{ name: string; description: string; inputSchema: zod.ZodObject<{ key: zod.ZodString; modifiers: zod.ZodOptional<zod.ZodArray<zod.ZodEnum<[\"ctrl\", \"alt\", \"shift\", \"meta\", \"command\", \"win\"]>, \"many\">>; repeat: zod.ZodDefault<zod.ZodNumber>; holdMs: zod.ZodOptional<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { key: string; repeat: number; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\" | \"win\")[] | undefined; holdMs?: number | undefined; }, { key: string; modifiers?: (\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\" | \"win\")[] | undefined; holdMs?: number | undefined; repeat?: number | undefined; }>; outputSchema: zod.ZodObject<{ success: zod.ZodBoolean; key: zod.ZodString; modifiers: zod.ZodOptional<zod.ZodArray<zod.ZodString, \"many\">>; repeat: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; key: string; repeat: number; error?: string | undefined; modifiers?: string[] | undefined; }, { success: boolean; duration: number; key: string; repeat: number; error?: string | undefined; modifiers?: string[] | undefined; }>; }"
+      },
+      "KubernetesBackend": {
+        "kind": "class",
+        "members": {
+          "name": "\"kubernetes-pod\"",
+          "connect": "() => Promise<void>",
+          "disconnect": "() => Promise<void>",
+          "getScreenDimensions": "() => Promise<ScreenDimensions>",
+          "screenshot": "(options?: ScreenshotOptions) => Promise<ScreenshotResult>",
+          "click": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "doubleClick": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "typeText": "(text: string, options?: TypeOptions) => Promise<ActionResult>",
+          "scroll": "(direction: ScrollDirection, point: Point, options?: ScrollOptions) => Promise<ActionResult>",
+          "drag": "(from: Point, to: Point, options?: DragOptions) => Promise<ActionResult>",
+          "keyPress": "(key: string, modifiers?: ModifierKey[]) => Promise<ActionResult>",
+          "moveCursor": "(point: Point) => Promise<ActionResult>",
+          "isConnected": "boolean",
+          "wait": "(ms: number) => Promise<ActionResult>"
+        },
+        "constructors": [
+          "(options: KubernetesBackendOptions, deps?: KubernetesBackendDeps) => KubernetesBackend"
+        ],
+        "statics": {}
+      },
+      "KubernetesBackendOptions": {
+        "kind": "interface",
+        "members": {
+          "namespace": "string",
+          "podName?": "string",
+          "image": "string",
+          "displayServer?": "\"xvfb\" | \"xvnc\"",
+          "resolution?": "ScreenDimensions",
+          "resources?": "{ requests?: { cpu?: string; memory?: string; }; limits?: { cpu?: string; memory?: string; }; }",
+          "deleteOnDisconnect?": "boolean"
+        }
+      },
+      "LinuxBackend": {
+        "kind": "class",
+        "members": {
+          "name": "\"linux-native\"",
+          "connect": "() => Promise<void>",
+          "disconnect": "() => Promise<void>",
+          "getScreenDimensions": "() => Promise<ScreenDimensions>",
+          "screenshot": "(options?: ScreenshotOptions) => Promise<ScreenshotResult>",
+          "click": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "doubleClick": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "typeText": "(text: string, options?: TypeOptions) => Promise<ActionResult>",
+          "scroll": "(direction: ScrollDirection, point: Point, options?: ScrollOptions) => Promise<ActionResult>",
+          "drag": "(from: Point, to: Point, options?: DragOptions) => Promise<ActionResult>",
+          "keyPress": "(key: string, modifiers?: ModifierKey[]) => Promise<ActionResult>",
+          "moveCursor": "(point: Point) => Promise<ActionResult>",
+          "isConnected": "boolean",
+          "wait": "(ms: number) => Promise<ActionResult>"
+        },
+        "constructors": ["(options?: NativeBackendOptions) => LinuxBackend"],
+        "statics": {}
+      },
+      "MacOSBackend": {
+        "kind": "class",
+        "members": {
+          "name": "\"macos-native\"",
+          "connect": "() => Promise<void>",
+          "disconnect": "() => Promise<void>",
+          "getScreenDimensions": "() => Promise<ScreenDimensions>",
+          "screenshot": "(options?: ScreenshotOptions) => Promise<ScreenshotResult>",
+          "click": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "doubleClick": "(point: Point, _options?: ClickOptions) => Promise<ActionResult>",
+          "typeText": "(text: string, options?: TypeOptions) => Promise<ActionResult>",
+          "scroll": "(direction: ScrollDirection, point: Point, options?: ScrollOptions) => Promise<ActionResult>",
+          "drag": "(from: Point, to: Point, _options?: DragOptions) => Promise<ActionResult>",
+          "keyPress": "(key: string, modifiers?: ModifierKey[]) => Promise<ActionResult>",
+          "moveCursor": "(point: Point) => Promise<ActionResult>",
+          "isConnected": "boolean",
+          "wait": "(ms: number) => Promise<ActionResult>"
+        },
+        "constructors": ["(options?: NativeBackendOptions) => MacOSBackend"],
+        "statics": {}
+      },
+      "ModifierKey": {
+        "kind": "type",
+        "signature": "\"ctrl\" | \"alt\" | \"shift\" | \"meta\" | \"command\" | \"win\""
+      },
+      "MouseButton": {
+        "kind": "type",
+        "signature": "\"left\" | \"right\" | \"middle\""
+      },
+      "NativeBackendOptions": {
+        "kind": "interface",
+        "members": {
+          "displayIndex?": "number"
+        }
+      },
+      "PlaywrightBackend": {
+        "kind": "class",
+        "members": {
+          "name": "\"playwright-browser\"",
+          "connect": "() => Promise<void>",
+          "disconnect": "() => Promise<void>",
+          "getScreenDimensions": "() => Promise<ScreenDimensions>",
+          "screenshot": "(options?: ScreenshotOptions) => Promise<ScreenshotResult>",
+          "click": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "doubleClick": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "typeText": "(text: string, options?: TypeOptions) => Promise<ActionResult>",
+          "scroll": "(direction: ScrollDirection, point: Point, options?: ScrollOptions) => Promise<ActionResult>",
+          "drag": "(from: Point, to: Point, options?: DragOptions) => Promise<ActionResult>",
+          "keyPress": "(key: string, modifiers?: ModifierKey[]) => Promise<ActionResult>",
+          "moveCursor": "(point: Point) => Promise<ActionResult>",
+          "navigate": "(url: string) => Promise<void>",
+          "getCurrentUrl": "() => Promise<string>",
+          "getTitle": "() => Promise<string>",
+          "isConnected": "boolean",
+          "wait": "(ms: number) => Promise<ActionResult>"
+        },
+        "constructors": [
+          "(options?: BrowserBackendOptions) => PlaywrightBackend"
+        ],
+        "statics": {}
+      },
+      "Point": {
+        "kind": "interface",
+        "members": {
+          "x": "number",
+          "y": "number"
+        }
+      },
+      "PuppeteerBackend": {
+        "kind": "class",
+        "members": {
+          "name": "\"puppeteer-browser\"",
+          "connect": "() => Promise<void>",
+          "disconnect": "() => Promise<void>",
+          "getScreenDimensions": "() => Promise<ScreenDimensions>",
+          "screenshot": "(options?: ScreenshotOptions) => Promise<ScreenshotResult>",
+          "click": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "doubleClick": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "typeText": "(text: string, options?: TypeOptions) => Promise<ActionResult>",
+          "scroll": "(direction: ScrollDirection, point: Point, options?: ScrollOptions) => Promise<ActionResult>",
+          "drag": "(from: Point, to: Point, options?: DragOptions) => Promise<ActionResult>",
+          "keyPress": "(key: string, modifiers?: ModifierKey[]) => Promise<ActionResult>",
+          "moveCursor": "(point: Point) => Promise<ActionResult>",
+          "navigate": "(url: string) => Promise<void>",
+          "getCurrentUrl": "() => Promise<string>",
+          "getTitle": "() => Promise<string>",
+          "isConnected": "boolean",
+          "wait": "(ms: number) => Promise<ActionResult>"
+        },
+        "constructors": [
+          "(options?: BrowserBackendOptions) => PuppeteerBackend"
+        ],
+        "statics": {}
+      },
+      "RDPBackend": {
+        "kind": "class",
+        "members": {
+          "name": "\"rdp-remote\"",
+          "connect": "() => Promise<void>",
+          "disconnect": "() => Promise<void>",
+          "getScreenDimensions": "() => Promise<ScreenDimensions>",
+          "screenshot": "(_options?: ScreenshotOptions) => Promise<ScreenshotResult>",
+          "click": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "doubleClick": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "typeText": "(text: string, options?: TypeOptions) => Promise<ActionResult>",
+          "scroll": "(direction: ScrollDirection, point: Point, options?: ScrollOptions) => Promise<ActionResult>",
+          "drag": "(from: Point, to: Point, options?: DragOptions) => Promise<ActionResult>",
+          "keyPress": "(key: string, modifiers?: ModifierKey[]) => Promise<ActionResult>",
+          "moveCursor": "(point: Point) => Promise<ActionResult>",
+          "isConnected": "boolean",
+          "wait": "(ms: number) => Promise<ActionResult>"
+        },
+        "constructors": [
+          "(options: RDPBackendOptions, deps?: RDPBackendDeps) => RDPBackend"
+        ],
+        "statics": {}
+      },
+      "RDPBackendOptions": {
+        "kind": "interface",
+        "members": {
+          "host": "string",
+          "port?": "number",
+          "username": "string",
+          "password": "string",
+          "domain?": "string"
+        }
+      },
+      "RemoteDisplayClient": {
+        "kind": "interface",
+        "members": {
+          "connect": "() => Promise<void>",
+          "disconnect": "() => Promise<void>",
+          "dimensions": "() => { width: number; height: number; }",
+          "capture": "() => Promise<Buffer>",
+          "pointer": "(x: number, y: number, buttonMask: number) => Promise<void>",
+          "key": "(keysym: number, down: boolean) => Promise<void>"
+        }
+      },
+      "resizeImage": {
+        "kind": "function",
+        "signature": "(imageBuffer: Buffer, targetWidth: number, targetHeight: number) => Promise<Buffer>"
+      },
+      "SandboxConfig": {
+        "kind": "interface",
+        "members": {
+          "enabled": "boolean",
+          "allowedPaths?": "string[]",
+          "blockedPaths?": "string[]",
+          "allowedDomains?": "string[]",
+          "blockedDomains?": "string[]",
+          "allowedCommands?": "string[]",
+          "blockedCommands?": "string[]",
+          "maxActionsPerMinute?": "number"
+        }
+      },
+      "ScreenAnalysis": {
+        "kind": "interface",
+        "members": {
+          "description": "string",
+          "elements": "UIElement[]",
+          "suggestedActions": "SuggestedAction[]",
+          "currentState": "string"
+        }
+      },
+      "ScreenDimensions": {
+        "kind": "interface",
+        "members": {
+          "width": "number",
+          "height": "number",
+          "scaleFactor": "number"
+        }
+      },
+      "ScreenshotInput": {
+        "kind": "type",
+        "signature": "{ format: \"png\" | \"jpeg\"; quality: number; region?: { x: number; y: number; width: number; height: number; } | undefined; }"
+      },
+      "screenshotInputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ region: z.ZodOptional<z.ZodObject<{ x: z.ZodNumber; y: z.ZodNumber; width: z.ZodNumber; height: z.ZodNumber; }, \"strip\", z.ZodTypeAny, { x: number; y: number; width: number; height: number; }, { x: number; y: number; width: number; height: number; }>>; format: z.ZodDefault<z.ZodEnum<[\"png\", \"jpeg\"]>>; quality: z.ZodDefault<z.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { format: \"png\" | \"jpeg\"; quality: number; region?: { x: number; y: number; width: number; height: number; } | undefined; }, { region?: { x: number; y: number; width: number; height: number; } | undefined; format?: \"png\" | \"jpeg\" | undefined; quality?: number | undefined; }>"
+      },
+      "ScreenshotOptions": {
+        "kind": "interface",
+        "members": {
+          "region?": "{ x: number; y: number; width: number; height: number; }",
+          "format?": "\"png\" | \"jpeg\"",
+          "quality?": "number"
+        }
+      },
+      "ScreenshotOutput": {
+        "kind": "type",
+        "signature": "{ width: number; height: number; success: boolean; base64: string; mimeType: string; scaleFactor: number; }"
+      },
+      "screenshotOutputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ success: z.ZodBoolean; base64: z.ZodString; mimeType: z.ZodString; width: z.ZodNumber; height: z.ZodNumber; scaleFactor: z.ZodNumber; }, \"strip\", zod.ZodTypeAny, { width: number; height: number; success: boolean; base64: string; mimeType: string; scaleFactor: number; }, { width: number; height: number; success: boolean; base64: string; mimeType: string; scaleFactor: number; }>"
+      },
+      "ScreenshotResult": {
+        "kind": "interface",
+        "members": {
+          "image": "Buffer",
+          "base64": "string",
+          "mimeType": "\"image/png\" | \"image/jpeg\"",
+          "dimensions": "ScreenDimensions",
+          "timestamp": "Date"
+        }
+      },
+      "ScreenshotStreamEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"screenshot\"",
+          "screenshot": "ScreenshotResult",
+          "step": "number",
+          "timestamp": "Date"
+        }
+      },
+      "screenshotToolDefinition": {
+        "kind": "value",
+        "signature": "{ name: string; description: string; inputSchema: zod.ZodObject<{ region: zod.ZodOptional<zod.ZodObject<{ x: zod.ZodNumber; y: zod.ZodNumber; width: zod.ZodNumber; height: zod.ZodNumber; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; width: number; height: number; }, { x: number; y: number; width: number; height: number; }>>; format: zod.ZodDefault<zod.ZodEnum<[\"png\", \"jpeg\"]>>; quality: zod.ZodDefault<zod.ZodNumber>; }, \"strip\", zod.ZodTypeAny, { format: \"png\" | \"jpeg\"; quality: number; region?: { x: number; y: number; width: number; height: number; } | undefined; }, { region?: { x: number; y: number; width: number; height: number; } | undefined; format?: \"png\" | \"jpeg\" | undefined; quality?: number | undefined; }>; outputSchema: zod.ZodObject<{ success: zod.ZodBoolean; base64: zod.ZodString; mimeType: zod.ZodString; width: zod.ZodNumber; height: zod.ZodNumber; scaleFactor: zod.ZodNumber; }, \"strip\", zod.ZodTypeAny, { width: number; height: number; success: boolean; base64: string; mimeType: string; scaleFactor: number; }, { width: number; height: number; success: boolean; base64: string; mimeType: string; scaleFactor: number; }>; }"
+      },
+      "ScrollDirection": {
+        "kind": "type",
+        "signature": "\"up\" | \"down\" | \"left\" | \"right\""
+      },
+      "ScrollInput": {
+        "kind": "type",
+        "signature": "{ x: number; y: number; direction: \"left\" | \"right\" | \"up\" | \"down\"; amount: number; smooth: boolean; }"
+      },
+      "scrollInputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ direction: z.ZodEnum<[\"up\", \"down\", \"left\", \"right\"]>; x: z.ZodNumber; y: z.ZodNumber; amount: z.ZodDefault<z.ZodNumber>; smooth: z.ZodDefault<z.ZodBoolean>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; direction: \"left\" | \"right\" | \"up\" | \"down\"; amount: number; smooth: boolean; }, { x: number; y: number; direction: \"left\" | \"right\" | \"up\" | \"down\"; amount?: number | undefined; smooth?: boolean | undefined; }>"
+      },
+      "ScrollOptions": {
+        "kind": "interface",
+        "members": {
+          "amount?": "number",
+          "smooth?": "boolean"
+        }
+      },
+      "ScrollOutput": {
+        "kind": "type",
+        "signature": "{ success: boolean; duration: number; direction: string; amount: number; error?: string | undefined; }"
+      },
+      "scrollOutputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ success: z.ZodBoolean; direction: z.ZodString; amount: z.ZodNumber; duration: z.ZodNumber; error: z.ZodOptional<z.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; direction: string; amount: number; error?: string | undefined; }, { success: boolean; duration: number; direction: string; amount: number; error?: string | undefined; }>"
+      },
+      "scrollToolDefinition": {
+        "kind": "value",
+        "signature": "{ name: string; description: string; inputSchema: zod.ZodObject<{ direction: zod.ZodEnum<[\"up\", \"down\", \"left\", \"right\"]>; x: zod.ZodNumber; y: zod.ZodNumber; amount: zod.ZodDefault<zod.ZodNumber>; smooth: zod.ZodDefault<zod.ZodBoolean>; }, \"strip\", zod.ZodTypeAny, { x: number; y: number; direction: \"left\" | \"right\" | \"up\" | \"down\"; amount: number; smooth: boolean; }, { x: number; y: number; direction: \"left\" | \"right\" | \"up\" | \"down\"; amount?: number | undefined; smooth?: boolean | undefined; }>; outputSchema: zod.ZodObject<{ success: zod.ZodBoolean; direction: zod.ZodString; amount: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; direction: string; amount: number; error?: string | undefined; }, { success: boolean; duration: number; direction: string; amount: number; error?: string | undefined; }>; }"
+      },
+      "SecurityValidator": {
+        "kind": "class",
+        "members": {
+          "validateAction": "(action: string, params: Record<string, unknown>) => ValidationResult",
+          "validateUrl": "(url: string) => ValidationResult",
+          "validatePath": "(path: string) => ValidationResult",
+          "updateConfig": "(config: Partial<SandboxConfig>) => void",
+          "resetRateLimits": "() => void"
+        },
+        "constructors": ["(config: SandboxConfig) => SecurityValidator"],
+        "statics": {}
+      },
+      "StreamEvent": {
+        "kind": "type",
+        "signature": "ActionResultStreamEvent | ActionStreamEvent | AnalysisStreamEvent | CompleteStreamEvent | ErrorStreamEvent | ScreenshotStreamEvent | ThinkingStreamEvent"
+      },
+      "StreamEventType": {
+        "kind": "type",
+        "signature": "\"action_result\" | \"action\" | \"analysis\" | \"screenshot\" | \"thinking\" | \"complete\" | \"error\""
+      },
+      "SuggestedAction": {
+        "kind": "interface",
+        "members": {
+          "action": "\"click\" | \"type\" | \"scroll\" | \"keyPress\" | \"drag\" | \"wait\" | \"doubleClick\" | \"moveCursor\"",
+          "description": "string",
+          "params": "Record<string, unknown>",
+          "confidence": "number"
+        }
+      },
+      "SURF_TOOL_NAMES": {
+        "kind": "value",
+        "signature": "readonly [\"computer_screenshot\", \"computer_click\", \"computer_type\", \"computer_scroll\", \"computer_drag\", \"computer_key\", \"computer_cursor_move\", \"computer_wait\"]"
+      },
+      "SurfAgent": {
+        "kind": "class",
+        "members": {
+          "execute": "(task: string, _context?: Partial<_lov3kaizen_agentsea_core.AgentContext>) => Promise<{ state: SurfState; response: string; }>",
+          "executeStream": "(task: string, _context?: Partial<_lov3kaizen_agentsea_core.AgentContext>) => AsyncGenerator<StreamEvent>",
+          "stop": "() => void",
+          "getState": "() => SurfState",
+          "getSessionId": "() => string"
+        },
+        "constructors": [
+          "(sessionId: string, backend: DesktopBackend, config?: Partial<SurfConfig>) => SurfAgent"
+        ],
+        "statics": {}
+      },
+      "SurfConfig": {
+        "kind": "interface",
+        "members": {
+          "maxSteps": "number",
+          "screenshotDelay": "number",
+          "defaultTimeout": "number",
+          "scalingMode": "\"native\" | \"scaled\" | \"auto\"",
+          "targetResolution?": "ScreenDimensions",
+          "sandbox": "SandboxConfig",
+          "vision": "VisionConfig"
+        }
+      },
+      "SurfState": {
+        "kind": "interface",
+        "members": {
+          "currentStep": "number",
+          "maxSteps": "number",
+          "lastScreenshot?": "ScreenshotResult",
+          "actionHistory": "ActionHistoryEntry[]",
+          "status": "\"error\" | \"idle\" | \"running\" | \"paused\" | \"completed\"",
+          "startTime?": "Date",
+          "endTime?": "Date",
+          "error?": "string"
+        }
+      },
+      "SurfToolName": {
+        "kind": "type",
+        "signature": "\"computer_screenshot\" | \"computer_click\" | \"computer_type\" | \"computer_scroll\" | \"computer_drag\" | \"computer_key\" | \"computer_cursor_move\" | \"computer_wait\""
+      },
+      "ThinkingStreamEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"thinking\"",
+          "content": "string",
+          "step": "number",
+          "timestamp": "Date"
+        }
+      },
+      "Tool": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "parameters": "zod.ZodType<any, zod.ZodTypeDef, any>",
+          "execute": "(params: any, context: _lov3kaizen_agentsea_core.ToolContext) => Promise<unknown>",
+          "retryConfig?": "_lov3kaizen_agentsea_core.RetryConfig"
+        }
+      },
+      "ToolContext": {
+        "kind": "interface",
+        "members": {
+          "agentName": "string",
+          "conversationId": "string",
+          "metadata": "Record<string, unknown>"
+        }
+      },
+      "TypeOptions": {
+        "kind": "interface",
+        "members": {
+          "point?": "Point",
+          "delayMs?": "number",
+          "clearFirst?": "boolean"
+        }
+      },
+      "TypeTextInput": {
+        "kind": "type",
+        "signature": "{ text: string; delayMs: number; clearFirst: boolean; x?: number | undefined; y?: number | undefined; }"
+      },
+      "typeTextInputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ text: z.ZodString; x: z.ZodOptional<z.ZodNumber>; y: z.ZodOptional<z.ZodNumber>; delayMs: z.ZodDefault<z.ZodNumber>; clearFirst: z.ZodDefault<z.ZodBoolean>; }, \"strip\", zod.ZodTypeAny, { text: string; delayMs: number; clearFirst: boolean; x?: number | undefined; y?: number | undefined; }, { text: string; x?: number | undefined; y?: number | undefined; delayMs?: number | undefined; clearFirst?: boolean | undefined; }>"
+      },
+      "TypeTextOutput": {
+        "kind": "type",
+        "signature": "{ success: boolean; duration: number; textLength: number; error?: string | undefined; }"
+      },
+      "typeTextOutputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ success: z.ZodBoolean; textLength: z.ZodNumber; duration: z.ZodNumber; error: z.ZodOptional<z.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; textLength: number; error?: string | undefined; }, { success: boolean; duration: number; textLength: number; error?: string | undefined; }>"
+      },
+      "typeTextToolDefinition": {
+        "kind": "value",
+        "signature": "{ name: string; description: string; inputSchema: zod.ZodObject<{ text: zod.ZodString; x: zod.ZodOptional<zod.ZodNumber>; y: zod.ZodOptional<zod.ZodNumber>; delayMs: zod.ZodDefault<zod.ZodNumber>; clearFirst: zod.ZodDefault<zod.ZodBoolean>; }, \"strip\", zod.ZodTypeAny, { text: string; delayMs: number; clearFirst: boolean; x?: number | undefined; y?: number | undefined; }, { text: string; x?: number | undefined; y?: number | undefined; delayMs?: number | undefined; clearFirst?: boolean | undefined; }>; outputSchema: zod.ZodObject<{ success: zod.ZodBoolean; textLength: zod.ZodNumber; duration: zod.ZodNumber; error: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; duration: number; textLength: number; error?: string | undefined; }, { success: boolean; duration: number; textLength: number; error?: string | undefined; }>; }"
+      },
+      "UIElement": {
+        "kind": "interface",
+        "members": {
+          "type": "\"button\" | \"input\" | \"link\" | \"text\" | \"image\" | \"menu\" | \"window\" | \"checkbox\" | \"dropdown\" | \"other\"",
+          "label?": "string",
+          "boundingBox?": "{ x: number; y: number; width: number; height: number; }",
+          "clickPoint?": "Point",
+          "confidence": "number"
+        }
+      },
+      "ValidationResult": {
+        "kind": "interface",
+        "members": {
+          "allowed": "boolean",
+          "reason?": "string"
+        }
+      },
+      "VisionAnalyzer": {
+        "kind": "class",
+        "members": {
+          "analyzeScreen": "(screenshot: ScreenshotResult, task: string, previousActions?: string[]) => Promise<ScreenAnalysis>",
+          "getNextAction": "(screenshot: ScreenshotResult, task: string, previousActions: string[], currentState: string) => Promise<SuggestedAction | null>",
+          "isTaskComplete": "(screenshot: ScreenshotResult, task: string, expectedOutcome: string) => Promise<{ complete: boolean; confidence: number; reason: string; }>"
+        },
+        "constructors": [
+          "(config: VisionConfig, apiKey?: string) => VisionAnalyzer"
+        ],
+        "statics": {}
+      },
+      "VisionConfig": {
+        "kind": "interface",
+        "members": {
+          "model": "string",
+          "maxTokens": "number",
+          "includeScreenshotInResponse": "boolean"
+        }
+      },
+      "VNCBackend": {
+        "kind": "class",
+        "members": {
+          "name": "\"vnc-remote\"",
+          "connect": "() => Promise<void>",
+          "disconnect": "() => Promise<void>",
+          "getScreenDimensions": "() => Promise<ScreenDimensions>",
+          "screenshot": "(_options?: ScreenshotOptions) => Promise<ScreenshotResult>",
+          "click": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "doubleClick": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "typeText": "(text: string, options?: TypeOptions) => Promise<ActionResult>",
+          "scroll": "(direction: ScrollDirection, point: Point, options?: ScrollOptions) => Promise<ActionResult>",
+          "drag": "(from: Point, to: Point, options?: DragOptions) => Promise<ActionResult>",
+          "keyPress": "(key: string, modifiers?: ModifierKey[]) => Promise<ActionResult>",
+          "moveCursor": "(point: Point) => Promise<ActionResult>",
+          "isConnected": "boolean",
+          "wait": "(ms: number) => Promise<ActionResult>"
+        },
+        "constructors": [
+          "(options: VNCBackendOptions, deps?: VNCBackendDeps) => VNCBackend"
+        ],
+        "statics": {}
+      },
+      "VNCBackendOptions": {
+        "kind": "interface",
+        "members": {
+          "host": "string",
+          "port": "number",
+          "password?": "string",
+          "viewOnly?": "boolean"
+        }
+      },
+      "WaitInput": {
+        "kind": "type",
+        "signature": "{ ms: number; reason?: string | undefined; }"
+      },
+      "waitInputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ ms: z.ZodNumber; reason: z.ZodOptional<z.ZodString>; }, \"strip\", zod.ZodTypeAny, { ms: number; reason?: string | undefined; }, { ms: number; reason?: string | undefined; }>"
+      },
+      "WaitOutput": {
+        "kind": "type",
+        "signature": "{ success: boolean; waitedMs: number; reason?: string | undefined; }"
+      },
+      "waitOutputSchema": {
+        "kind": "value",
+        "signature": "zod.ZodObject<{ success: z.ZodBoolean; waitedMs: z.ZodNumber; reason: z.ZodOptional<z.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; waitedMs: number; reason?: string | undefined; }, { success: boolean; waitedMs: number; reason?: string | undefined; }>"
+      },
+      "waitToolDefinition": {
+        "kind": "value",
+        "signature": "{ name: string; description: string; inputSchema: zod.ZodObject<{ ms: zod.ZodNumber; reason: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { ms: number; reason?: string | undefined; }, { ms: number; reason?: string | undefined; }>; outputSchema: zod.ZodObject<{ success: zod.ZodBoolean; waitedMs: zod.ZodNumber; reason: zod.ZodOptional<zod.ZodString>; }, \"strip\", zod.ZodTypeAny, { success: boolean; waitedMs: number; reason?: string | undefined; }, { success: boolean; waitedMs: number; reason?: string | undefined; }>; }"
+      },
+      "WindowsBackend": {
+        "kind": "class",
+        "members": {
+          "name": "\"windows-native\"",
+          "connect": "() => Promise<void>",
+          "disconnect": "() => Promise<void>",
+          "getScreenDimensions": "() => Promise<ScreenDimensions>",
+          "screenshot": "(options?: ScreenshotOptions) => Promise<ScreenshotResult>",
+          "click": "(point: Point, options?: ClickOptions) => Promise<ActionResult>",
+          "doubleClick": "(point: Point, _options?: ClickOptions) => Promise<ActionResult>",
+          "typeText": "(text: string, options?: TypeOptions) => Promise<ActionResult>",
+          "scroll": "(direction: ScrollDirection, point: Point, options?: ScrollOptions) => Promise<ActionResult>",
+          "drag": "(from: Point, to: Point, options?: DragOptions) => Promise<ActionResult>",
+          "keyPress": "(key: string, modifiers?: ModifierKey[]) => Promise<ActionResult>",
+          "moveCursor": "(point: Point) => Promise<ActionResult>",
+          "isConnected": "boolean",
+          "wait": "(ms: number) => Promise<ActionResult>"
+        },
+        "constructors": ["(options?: NativeBackendOptions) => WindowsBackend"],
+        "statics": {}
+      }
+    },
+    "./nestjs": {
+      "SandboxGuard": {
+        "kind": "class",
+        "members": {
+          "canActivate": "(context: ExecutionContext) => boolean"
+        },
+        "constructors": ["(config: SurfConfig) => SandboxGuard"],
+        "statics": {}
+      },
+      "SurfController": {
+        "kind": "class",
+        "members": {
+          "executeTask": "(dto: ExecuteTaskDto) => Promise<{ success: boolean; sessionId: string; data: { state: SurfState; response: string; }; }>",
+          "executeTaskStream": "(dto: ExecuteTaskDto) => Observable<MessageEvent>",
+          "executeAction": "(dto: ExecuteActionDto) => Promise<{ success: boolean; data: ActionResult; }>",
+          "screenshot": "(dto?: ScreenshotDto) => Promise<{ success: boolean; data: { base64: string; mimeType: \"image/png\" | \"image/jpeg\"; width: number; height: number; scaleFactor: number; }; }>",
+          "getScreenState": "() => Promise<{ success: boolean; data: { screenshot: { base64: string; mimeType: \"image/png\" | \"image/jpeg\"; }; dimensions: { width: number; height: number; scaleFactor: number; }; }; }>",
+          "getSessions": "() => { success: boolean; data: { sessionId: string; state: SurfState | undefined; }[]; }",
+          "getSession": "(sessionId: string) => { success: boolean; data: { sessionId: string; state: SurfState; }; }",
+          "stopSession": "(sessionId: string) => { success: boolean; message: string; }",
+          "deleteSession": "(sessionId: string) => { success: boolean; message: string; }",
+          "getStatus": "() => { success: boolean; data: { backend: string; connected: boolean; activeSessions: number; }; }"
+        },
+        "constructors": ["(surfService: SurfService) => SurfController"],
+        "statics": {}
+      },
+      "SurfGateway": {
+        "kind": "class",
+        "members": {
+          "server": "Server<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, any>",
+          "handleConnection": "(client: Socket) => void",
+          "handleDisconnect": "(client: Socket) => void",
+          "handleExecute": "(client: Socket, data: { task: string; sessionId?: string; context?: Record<string, unknown>; }) => Promise<void>",
+          "handleAction": "(client: Socket, data: { action: string; params: Record<string, unknown>; }) => Promise<void>",
+          "handleScreenshot": "(client: Socket, data?: { region?: { x: number; y: number; width: number; height: number; }; format?: \"png\" | \"jpeg\"; quality?: number; }) => Promise<void>",
+          "handleStop": "(client: Socket) => void",
+          "handleGetState": "(client: Socket) => void",
+          "handleStatus": "(client: Socket) => void"
+        },
+        "constructors": ["(surfService: SurfService) => SurfGateway"],
+        "statics": {}
+      },
+      "SurfModule": {
+        "kind": "class",
+        "members": {},
+        "constructors": ["() => SurfModule"],
+        "statics": {
+          "forRoot": "(options: SurfModuleOptions) => DynamicModule",
+          "forRootAsync": "(options: SurfModuleAsyncOptions) => DynamicModule"
+        }
+      },
+      "SurfModuleAsyncOptions": {
+        "kind": "interface",
+        "members": {
+          "imports?": "any[]",
+          "useFactory": "(...args: any[]) => Promise<SurfModuleOptions> | SurfModuleOptions",
+          "inject?": "any[]"
+        }
+      },
+      "SurfModuleOptions": {
+        "kind": "interface",
+        "members": {
+          "backend": "BackendConfig",
+          "config?": "Partial<SurfConfig>",
+          "enableRestApi?": "boolean",
+          "enableWebSocket?": "boolean",
+          "global?": "boolean"
+        }
+      },
+      "SurfService": {
+        "kind": "class",
+        "members": {
+          "onModuleDestroy": "() => Promise<void>",
+          "createAgent": "(sessionId: string, customConfig?: Partial<SurfConfig>) => SurfAgent",
+          "getAgent": "(sessionId: string) => SurfAgent | undefined",
+          "hasAgent": "(sessionId: string) => boolean",
+          "executeTask": "(sessionId: string, task: string, context?: Partial<AgentContext>) => Promise<{ state: SurfState; response: string; }>",
+          "executeTaskStream": "(sessionId: string, task: string, context?: Partial<AgentContext>) => AsyncGenerator<StreamEvent>",
+          "executeAction": "(action: string, params: Record<string, unknown>) => Promise<ActionResult>",
+          "getScreenState": "() => Promise<{ screenshot: ScreenshotResult; dimensions: { width: number; height: number; scaleFactor: number; }; }>",
+          "screenshot": "(options?: { region?: { x: number; y: number; width: number; height: number; }; format?: \"png\" | \"jpeg\"; quality?: number; }) => Promise<ScreenshotResult>",
+          "stopAgent": "(sessionId: string) => boolean",
+          "removeAgent": "(sessionId: string) => boolean",
+          "getActiveSessions": "() => string[]",
+          "getAgentState": "(sessionId: string) => SurfState | undefined",
+          "isBackendConnected": "() => boolean",
+          "getBackendName": "() => string"
+        },
+        "constructors": [
+          "(backend: DesktopBackend, config: SurfConfig) => SurfService"
+        ],
+        "statics": {}
+      }
+    }
+  }
+}

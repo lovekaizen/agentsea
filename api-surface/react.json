@@ -1,0 +1,225 @@
+{
+  "package": "@lov3kaizen/agentsea-react",
+  "entries": {
+    ".": {
+      "AgentResponse": {
+        "kind": "value",
+        "signature": "React$1.FC<AgentResponseProps>"
+      },
+      "AgentResponseProps": {
+        "kind": "interface",
+        "members": {
+          "response": "AgentResponse$1",
+          "className?": "string",
+          "showMetadata?": "boolean",
+          "theme?": "\"light\" | \"dark\" | \"auto\"",
+          "components?": "React$1.ComponentProps<(options: Readonly<Options>) => React.ReactElement>"
+        }
+      },
+      "ChatMessage": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "role": "\"user\" | \"assistant\" | \"system\" | \"tool\"",
+          "content": "string",
+          "toolCalls?": "TrackedToolCall[]",
+          "thinking?": "ThinkingPart",
+          "createdAt": "Date",
+          "metadata?": "{ tokensUsed?: number; latencyMs?: number; model?: string; finishReason?: string; }"
+        }
+      },
+      "ChatRequest": {
+        "kind": "interface",
+        "members": {
+          "messages": "ChatMessage[]",
+          "conversationId?": "string",
+          "agentId?": "string",
+          "stream?": "boolean",
+          "toolApprovals?": "ToolApprovalResponse[]"
+        }
+      },
+      "ChatStreamChunk": {
+        "kind": "type",
+        "signature": "{ type: \"content\"; content: string; delta: boolean; } | { type: \"thinking\"; content: string; delta: boolean; } | { type: \"tool_call\"; toolCall: TrackedToolCall; } | { type: \"tool_result\"; toolCall: TrackedToolCall; } | { type: \"tool_state\"; toolCallId: string; state: ToolCallState; } | { type: \"done\"; metadata?: ChatMessage[\"metadata\"]; } | { type: \"error\"; error: string; }"
+      },
+      "ConnectionAdapter": {
+        "kind": "interface",
+        "members": {
+          "connect": "(url: string, options?: ConnectionOptions) => Promise<void>",
+          "send": "(data: ChatRequest) => Promise<void>",
+          "onMessage": "(callback: (chunk: ChatStreamChunk) => void) => void",
+          "onError": "(callback: (error: Error) => void) => void",
+          "onClose": "(callback: () => void) => void",
+          "close": "() => void"
+        }
+      },
+      "ConnectionOptions": {
+        "kind": "interface",
+        "members": {
+          "headers?": "Record<string, string>",
+          "signal?": "AbortSignal",
+          "timeout?": "number"
+        }
+      },
+      "createHTTPStreamAdapter": {
+        "kind": "function",
+        "signature": "() => ConnectionAdapter"
+      },
+      "createMessage": {
+        "kind": "function",
+        "signature": "(role: ChatMessage[\"role\"], content: string, options?: Partial<ChatMessage>) => ChatMessage"
+      },
+      "createSSEAdapter": {
+        "kind": "function",
+        "signature": "() => ConnectionAdapter"
+      },
+      "fetchChat": {
+        "kind": "function",
+        "signature": "(url: string, data: ChatRequest, options?: ConnectionOptions) => Promise<ChatStreamChunk[]>"
+      },
+      "generateId": {
+        "kind": "function",
+        "signature": "() => string"
+      },
+      "getAdapter": {
+        "kind": "function",
+        "signature": "(type: \"sse\" | \"http\" | ConnectionAdapter) => ConnectionAdapter"
+      },
+      "StreamingResponse": {
+        "kind": "value",
+        "signature": "React$1.FC<StreamingResponseProps>"
+      },
+      "StreamingResponseProps": {
+        "kind": "interface",
+        "members": {
+          "stream": "AsyncIterable<StreamEvent>",
+          "className?": "string",
+          "showMetadata?": "boolean",
+          "theme?": "\"light\" | \"dark\" | \"auto\"",
+          "onComplete?": "(content: string) => void"
+        }
+      },
+      "ThinkingPart": {
+        "kind": "interface",
+        "members": {
+          "type": "\"thinking\"",
+          "content": "string",
+          "isComplete": "boolean"
+        }
+      },
+      "ToolApprovalResponse": {
+        "kind": "interface",
+        "members": {
+          "toolCallId": "string",
+          "approved": "boolean",
+          "reason?": "string"
+        }
+      },
+      "ToolCallState": {
+        "kind": "type",
+        "signature": "\"awaiting-input\" | \"input-streaming\" | \"input-complete\" | \"approval-requested\" | \"approval-denied\" | \"executing\" | \"result-streaming\" | \"complete\" | \"error\""
+      },
+      "TrackedToolCall": {
+        "kind": "interface",
+        "members": {
+          "state": "ToolCallState",
+          "needsApproval?": "boolean",
+          "approvalMessage?": "string",
+          "startedAt?": "Date",
+          "completedAt?": "Date",
+          "id": "string",
+          "tool": "string",
+          "parameters": "unknown",
+          "result?": "unknown",
+          "error?": "string"
+        }
+      },
+      "useAgent": {
+        "kind": "function",
+        "signature": "(config: UseAgentConfig) => UseAgentReturn"
+      },
+      "UseAgentConfig": {
+        "kind": "interface",
+        "members": {
+          "endpoint": "string",
+          "agentId": "string",
+          "headers?": "Record<string, string>",
+          "onStart?": "() => void",
+          "onContentUpdate?": "(content: string) => void",
+          "onToolApproval?": "(toolCall: TrackedToolCall) => void",
+          "onError?": "(error: Error) => void",
+          "onComplete?": "(response: AgentResponse$1) => void",
+          "onThinking?": "(thinking: ThinkingPart) => void"
+        }
+      },
+      "UseAgentReturn": {
+        "kind": "interface",
+        "members": {
+          "execute": "(input: string, context?: Record<string, unknown>) => Promise<AgentResponse$1 | null>",
+          "executeStream": "(input: string, context?: Record<string, unknown>) => AsyncGenerator<ChatStreamChunk, void, unknown>",
+          "content": "string",
+          "thinkingContent": "string",
+          "activeToolCalls": "TrackedToolCall[]",
+          "isLoading": "boolean",
+          "isStreaming": "boolean",
+          "error": "Error",
+          "metadata": "{ tokensUsed?: number; latencyMs?: number; model?: string; finishReason?: string; }",
+          "approveToolCall": "(toolCallId: string) => void",
+          "denyToolCall": "(toolCallId: string, reason?: string) => void",
+          "stop": "() => void",
+          "reset": "() => void"
+        }
+      },
+      "useChat": {
+        "kind": "function",
+        "signature": "(config: UseChatConfig) => UseChatReturn"
+      },
+      "UseChatConfig": {
+        "kind": "interface",
+        "members": {
+          "endpoint": "string",
+          "conversationId?": "string",
+          "agentId?": "string",
+          "initialMessages?": "ChatMessage[]",
+          "adapter?": "ConnectionAdapter | \"sse\" | \"http\"",
+          "headers?": "Record<string, string>",
+          "onMessage?": "(message: ChatMessage) => void",
+          "onContentUpdate?": "(content: string) => void",
+          "onToolApproval?": "(toolCall: TrackedToolCall) => void",
+          "onError?": "(error: Error) => void",
+          "onComplete?": "(response: ChatMessage) => void",
+          "onThinking?": "(thinking: ThinkingPart) => void",
+          "autoApprove?": "boolean",
+          "maxRetries?": "number"
+        }
+      },
+      "UseChatReturn": {
+        "kind": "interface",
+        "members": {
+          "messages": "ChatMessage[]",
+          "streamingContent": "string",
+          "thinkingContent": "string",
+          "activeToolCalls": "TrackedToolCall[]",
+          "isLoading": "boolean",
+          "isStreaming": "boolean",
+          "error": "Error",
+          "sendMessage": "(content: string) => Promise<void>",
+          "approveToolCall": "(toolCallId: string) => void",
+          "denyToolCall": "(toolCallId: string, reason?: string) => void",
+          "stop": "() => void",
+          "clear": "() => void",
+          "reload": "() => Promise<void>",
+          "setMessages": "React.Dispatch<React.SetStateAction<ChatMessage[]>>"
+        }
+      },
+      "useFormattedContent": {
+        "kind": "value",
+        "signature": "(content: string, format?: \"text\" | \"markdown\" | \"html\" | \"react\") => FormattedContent | null"
+      },
+      "useStreamingContent": {
+        "kind": "value",
+        "signature": "() => { content: string; isStreaming: boolean; metadata: any; consumeStream: (stream: AsyncIterable<StreamEvent>) => Promise<void>; }"
+      }
+    }
+  }
+}

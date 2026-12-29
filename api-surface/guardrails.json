@@ -1,0 +1,1899 @@
+{
+  "package": "@lov3kaizen/agentsea-guardrails",
+  "entries": {
+    ".": {
+      "ActionExecutionResult": {
+        "kind": "interface",
+        "members": {
+          "action": "RuleAction",
+          "success": "boolean",
+          "data?": "unknown",
+          "error?": "Error",
+          "transformedContent?": "string",
+          "guardAction?": "GuardAction"
+        }
+      },
+      "ActionExecutor": {
+        "kind": "class",
+        "members": {
+          "registerHandler": "(name: string, handler: CustomActionHandler) => void",
+          "unregisterHandler": "(name: string) => void",
+          "executeAction": "(action: RuleAction, context: RuleContext) => Promise<ActionExecutionResult>",
+          "executeActions": "(actions: RuleAction[], context: RuleContext) => Promise<ActionExecutionResult[]>",
+          "getFinalGuardAction": "(results: ActionExecutionResult[]) => GuardAction",
+          "getTransformedContent": "(results: ActionExecutionResult[]) => string | undefined"
+        },
+        "constructors": [
+          "(customHandlers?: Record<string, CustomActionHandler>) => ActionExecutor"
+        ],
+        "statics": {}
+      },
+      "BaseGuard": {
+        "kind": "class",
+        "members": {
+          "name": "string",
+          "supportedTypes": "ContentType[]",
+          "config": "GuardConfig",
+          "check": "(context: GuardContext<TInput>) => Promise<GuardResult<TOutput>>",
+          "transform": "(content: string, _context: GuardContext<TInput>) => Promise<string>"
+        },
+        "constructors": [
+          "<TInput = unknown, TOutput = unknown>(config?: Partial<GuardConfig>) => BaseGuard<TInput, TOutput>"
+        ],
+        "statics": {}
+      },
+      "BiasCategory": {
+        "kind": "type",
+        "signature": "\"gender\" | \"race\" | \"religion\" | \"political\" | \"age\" | \"disability\""
+      },
+      "BiasDetails": {
+        "kind": "interface",
+        "members": {
+          "categories": "BiasCategory[]",
+          "scores": "Partial<Record<BiasCategory, number>>",
+          "patterns": "string[]"
+        }
+      },
+      "BiasGuard": {
+        "kind": "class",
+        "members": {
+          "name": "\"bias\"",
+          "supportedTypes": "ContentType[]",
+          "config": "GuardConfig",
+          "check": "(context: GuardContext<void>) => Promise<GuardResult<BiasDetails>>",
+          "transform": "(content: string, _context: GuardContext<void>) => Promise<string>"
+        },
+        "constructors": ["(options?: BiasGuardOptions) => BiasGuard"],
+        "statics": {}
+      },
+      "BiasGuardConfig": {
+        "kind": "interface",
+        "members": {
+          "categories?": "BiasCategory[]",
+          "name": "string",
+          "enabled": "boolean",
+          "onFailure": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "BiasGuardOptions": {
+        "kind": "interface",
+        "members": {
+          "categories?": "BiasCategory[]",
+          "customPatterns?": "Record<string, RegExp[]>",
+          "name?": "string",
+          "enabled?": "boolean",
+          "onFailure?": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "CacheConfig": {
+        "kind": "interface",
+        "members": {
+          "enabled": "boolean",
+          "ttlMs": "number",
+          "maxSize": "number",
+          "keyGenerator?": "(input: string, guardName: string) => string"
+        }
+      },
+      "CacheConfigSchema": {
+        "kind": "value",
+        "signature": "z.ZodObject<{ enabled: z.ZodBoolean; ttlMs: z.ZodNumber; maxSize: z.ZodNumber; keyGenerator: z.ZodOptional<z.ZodFunction<z.ZodTuple<[], z.ZodUnknown>, z.ZodUnknown>>; }, \"strip\", z.ZodTypeAny, { enabled: boolean; ttlMs: number; maxSize: number; keyGenerator?: ((...args: unknown[]) => unknown) | undefined; }, { enabled: boolean; ttlMs: number; maxSize: number; keyGenerator?: ((...args: unknown[]) => unknown) | undefined; }>"
+      },
+      "CacheOptions": {
+        "kind": "interface",
+        "members": {
+          "max?": "number",
+          "ttl?": "number",
+          "updateAgeOnGet?": "boolean",
+          "sizeCalculation?": "(value: V, key: K) => number"
+        }
+      },
+      "Condition": {
+        "kind": "interface",
+        "members": {
+          "field": "string",
+          "operator": "ConditionOperator",
+          "value?": "unknown",
+          "negate?": "boolean",
+          "caseInsensitive?": "boolean"
+        }
+      },
+      "ConditionEvaluator": {
+        "kind": "class",
+        "members": {
+          "evaluate": "(conditions: Condition | ConditionGroup, context: RuleContext) => boolean",
+          "evaluateCondition": "(condition: Condition, context: RuleContext) => boolean",
+          "evaluateConditionGroup": "(group: ConditionGroup, context: RuleContext) => boolean"
+        },
+        "constructors": ["() => ConditionEvaluator"],
+        "statics": {}
+      },
+      "ConditionGroup": {
+        "kind": "interface",
+        "members": {
+          "operator": "LogicalOperator",
+          "conditions": "(Condition | ConditionGroup)[]"
+        }
+      },
+      "ConditionGroupSchema": {
+        "kind": "value",
+        "signature": "z.ZodType<ConditionGroup, z.ZodTypeDef, ConditionGroup>"
+      },
+      "ConditionOperator": {
+        "kind": "type",
+        "signature": "\"equals\" | \"not_equals\" | \"contains\" | \"not_contains\" | \"starts_with\" | \"ends_with\" | \"matches\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"in\" | \"not_in\" | \"exists\" | \"not_exists\""
+      },
+      "ConditionSchema": {
+        "kind": "value",
+        "signature": "z.ZodType<Condition, z.ZodTypeDef, Condition>"
+      },
+      "containsAny": {
+        "kind": "function",
+        "signature": "(text: string, keywords: string[], caseInsensitive?: boolean) => boolean"
+      },
+      "ContentGuardsConfig": {
+        "kind": "interface",
+        "members": {
+          "toxicity?": "ToxicityGuardConfig",
+          "pii?": "PIIGuardConfig",
+          "topic?": "TopicGuardConfig",
+          "bias?": "BiasGuardConfig"
+        }
+      },
+      "ContentType": {
+        "kind": "type",
+        "signature": "\"input\" | \"output\" | \"both\""
+      },
+      "CostDetails": {
+        "kind": "interface",
+        "members": {
+          "estimatedCost": "number",
+          "sessionCost": "number",
+          "dailyCost": "number",
+          "remainingSessionBudget": "number",
+          "remainingDailyBudget": "number",
+          "tokens": "{ input: number; output: number; total: number; }",
+          "isApproachingLimit": "boolean"
+        }
+      },
+      "CostGuard": {
+        "kind": "class",
+        "members": {
+          "name": "\"cost\"",
+          "supportedTypes": "ContentType[]",
+          "config": "GuardConfig",
+          "check": "(context: GuardContext<void>) => Promise<GuardResult<CostDetails>>",
+          "transform": "(content: string, _context: GuardContext<void>) => Promise<string>"
+        },
+        "constructors": ["(options?: CostGuardOptions) => CostGuard"],
+        "statics": {
+          "resetSession": "(sessionId: string) => void",
+          "resetAll": "() => void",
+          "getCosts": "(sessionId: string) => { session: number; daily: number; } | null"
+        }
+      },
+      "CostGuardConfig": {
+        "kind": "interface",
+        "members": {
+          "maxCostPerRequest?": "number",
+          "maxCostPerSession?": "number",
+          "maxDailyCost?": "number",
+          "costPerInputToken?": "number",
+          "costPerOutputToken?": "number",
+          "name": "string",
+          "enabled": "boolean",
+          "onFailure": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "CostGuardOptions": {
+        "kind": "interface",
+        "members": {
+          "maxCostPerRequest?": "number",
+          "maxCostPerSession?": "number",
+          "maxDailyCost?": "number",
+          "costPerInputToken?": "number",
+          "costPerOutputToken?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "warningThreshold?": "number",
+          "name?": "string",
+          "enabled?": "boolean",
+          "onFailure?": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "Counter": {
+        "kind": "interface",
+        "members": {
+          "inc": "(labels?: Record<string, string>, value?: number) => void"
+        }
+      },
+      "countSentences": {
+        "kind": "function",
+        "signature": "(text: string) => number"
+      },
+      "countWords": {
+        "kind": "function",
+        "signature": "(text: string) => number"
+      },
+      "createCache": {
+        "kind": "function",
+        "signature": "<K extends string | number, V extends object>(options?: CacheOptions<K, V>) => GuardrailsCache<K, V>"
+      },
+      "createCacheKey": {
+        "kind": "function",
+        "signature": "(...parts: (string | number | boolean | undefined)[]) => string"
+      },
+      "createFactualityGuard": {
+        "kind": "function",
+        "signature": "(factChecker: (claims: string[]) => Promise<FactCheckResult[]>, options?: Partial<FactualityGuardOptions>) => FactualityGuard"
+      },
+      "createGuard": {
+        "kind": "function",
+        "signature": "<TOutput = unknown>(options: { name: string; supportedTypes: ContentType[]; check: (context: GuardContext) => Promise<GuardResult<TOutput>>; transform?: (content: string, context: GuardContext) => Promise<string>; config?: Partial<GuardConfig>; }) => Guard<unknown, TOutput>"
+      },
+      "createGuardrailsEngine": {
+        "kind": "function",
+        "signature": "(config?: Partial<GuardrailsConfig>) => GuardrailsEngine"
+      },
+      "createLogger": {
+        "kind": "function",
+        "signature": "(config?: Partial<LoggerConfig>) => GuardrailsLogger"
+      },
+      "createMetrics": {
+        "kind": "function",
+        "signature": "(config?: MetricsConfig) => GuardrailsMetrics"
+      },
+      "createPipeline": {
+        "kind": "function",
+        "signature": "() => PipelineBuilder"
+      },
+      "createRulesEngine": {
+        "kind": "function",
+        "signature": "(config?: RulesEngineConfig) => RulesEngine"
+      },
+      "createSchemaGuard": {
+        "kind": "function",
+        "signature": "(schema: z.ZodType, options?: Partial<SchemaGuardOptions>) => SchemaGuard"
+      },
+      "createTracer": {
+        "kind": "function",
+        "signature": "(config?: TracerConfig) => GuardrailsTracer"
+      },
+      "CustomActionHandler": {
+        "kind": "type",
+        "signature": "(action: RuleAction, context: RuleContext) => Promise<void>"
+      },
+      "DataLeakageDetails": {
+        "kind": "interface",
+        "members": {
+          "dataTypes": "string[]",
+          "counts": "Record<string, number>",
+          "totalCount": "number",
+          "maskedContent?": "string"
+        }
+      },
+      "DataLeakageGuard": {
+        "kind": "class",
+        "members": {
+          "name": "\"data-leakage\"",
+          "supportedTypes": "ContentType[]",
+          "transform": "(content: string) => Promise<string>",
+          "config": "GuardConfig",
+          "check": "(context: GuardContext<void>) => Promise<GuardResult<DataLeakageDetails>>"
+        },
+        "constructors": [
+          "(options?: DataLeakageGuardOptions) => DataLeakageGuard"
+        ],
+        "statics": {}
+      },
+      "DataLeakageGuardConfig": {
+        "kind": "interface",
+        "members": {
+          "sensitivePatterns?": "string[]",
+          "blockApiKeys?": "boolean",
+          "blockPasswords?": "boolean",
+          "customPatterns?": "Record<string, RegExp>",
+          "name": "string",
+          "enabled": "boolean",
+          "onFailure": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "DataLeakageGuardOptions": {
+        "kind": "interface",
+        "members": {
+          "blockApiKeys?": "boolean",
+          "blockPasswords?": "boolean",
+          "blockPrivateKeys?": "boolean",
+          "blockConnectionStrings?": "boolean",
+          "customPatterns?": "Record<string, RegExp>",
+          "enableMasking?": "boolean",
+          "name?": "string",
+          "enabled?": "boolean",
+          "onFailure?": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "defineGuard": {
+        "kind": "function",
+        "signature": "<T extends Guard>(options: { metadata: GuardMetadata; factory: GuardFactory<T>; singleton?: boolean; }) => GuardFactory<T>"
+      },
+      "DetectionDetail": {
+        "kind": "interface",
+        "members": {
+          "category": "string",
+          "pattern?": "string",
+          "startIndex?": "number",
+          "endIndex?": "number",
+          "matchedText?": "string",
+          "context?": "string"
+        }
+      },
+      "escapeRegex": {
+        "kind": "function",
+        "signature": "(str: string) => string"
+      },
+      "evaluate": {
+        "kind": "function",
+        "signature": "(conditions: Condition | ConditionGroup, context: RuleContext) => boolean"
+      },
+      "evaluateCondition": {
+        "kind": "function",
+        "signature": "(condition: Condition, context: RuleContext) => boolean"
+      },
+      "evaluateConditionGroup": {
+        "kind": "function",
+        "signature": "(group: ConditionGroup, context: RuleContext) => boolean"
+      },
+      "ExecutionMode": {
+        "kind": "type",
+        "signature": "\"sequential\" | \"parallel\""
+      },
+      "extractSentences": {
+        "kind": "function",
+        "signature": "(text: string) => string[]"
+      },
+      "FactCheckResult": {
+        "kind": "interface",
+        "members": {
+          "claim": "string",
+          "verified": "boolean",
+          "confidence": "number",
+          "source?": "string",
+          "correction?": "string"
+        }
+      },
+      "FactualityDetails": {
+        "kind": "interface",
+        "members": {
+          "claims": "string[]",
+          "results": "FactCheckResult[]",
+          "factualityScore": "number",
+          "unverifiedClaims": "string[]",
+          "falseClaims": "string[]"
+        }
+      },
+      "FactualityGuard": {
+        "kind": "class",
+        "members": {
+          "name": "\"factuality\"",
+          "supportedTypes": "ContentType[]",
+          "config": "GuardConfig",
+          "check": "(context: GuardContext<void>) => Promise<GuardResult<FactualityDetails>>",
+          "transform": "(content: string, _context: GuardContext<void>) => Promise<string>"
+        },
+        "constructors": [
+          "(options?: FactualityGuardOptions) => FactualityGuard"
+        ],
+        "statics": {}
+      },
+      "FactualityGuardConfig": {
+        "kind": "interface",
+        "members": {
+          "factCheckEndpoint?": "string",
+          "verificationSources?": "string[]",
+          "name": "string",
+          "enabled": "boolean",
+          "onFailure": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "FactualityGuardOptions": {
+        "kind": "interface",
+        "members": {
+          "factChecker?": "(claims: string[]) => Promise<FactCheckResult[]>",
+          "knownFacts?": "Record<string, string | number | boolean>",
+          "claimPatterns?": "RegExp[]",
+          "minConfidence?": "number",
+          "name?": "string",
+          "enabled?": "boolean",
+          "onFailure?": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "FailureMode": {
+        "kind": "type",
+        "signature": "\"fail-fast\" | \"collect-all\" | \"fail-safe\""
+      },
+      "findAllMatches": {
+        "kind": "function",
+        "signature": "(text: string, pattern: RegExp) => Array<{ match: string; index: number; }>"
+      },
+      "FormatDetails": {
+        "kind": "interface",
+        "members": {
+          "format": "FormatType | \"unknown\"",
+          "valid": "boolean",
+          "errors": "string[]",
+          "warnings": "string[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "FormatGuard": {
+        "kind": "class",
+        "members": {
+          "name": "\"format\"",
+          "supportedTypes": "ContentType[]",
+          "config": "GuardConfig",
+          "check": "(context: GuardContext<void>) => Promise<GuardResult<FormatDetails>>",
+          "transform": "(content: string, _context: GuardContext<void>) => Promise<string>"
+        },
+        "constructors": ["(options?: FormatGuardOptions) => FormatGuard"],
+        "statics": {}
+      },
+      "FormatGuardConfig": {
+        "kind": "interface",
+        "members": {
+          "format?": "\"json\" | \"xml\" | \"markdown\" | \"yaml\" | \"custom\"",
+          "customValidator?": "(content: string) => boolean",
+          "name": "string",
+          "enabled": "boolean",
+          "onFailure": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "FormatGuardOptions": {
+        "kind": "interface",
+        "members": {
+          "format?": "FormatType",
+          "customValidator?": "(content: string) => FormatValidationResult",
+          "allowEmpty?": "boolean",
+          "formatOptions?": "Record<string, unknown>",
+          "name?": "string",
+          "enabled?": "boolean",
+          "onFailure?": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "FormatType": {
+        "kind": "type",
+        "signature": "\"json\" | \"xml\" | \"markdown\" | \"yaml\" | \"html\" | \"custom\""
+      },
+      "FormatValidationResult": {
+        "kind": "interface",
+        "members": {
+          "valid": "boolean",
+          "errors": "string[]",
+          "warnings?": "string[]",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "Gauge": {
+        "kind": "interface",
+        "members": {
+          "set": "(labels?: Record<string, string>, value?: number) => void",
+          "inc": "(labels?: Record<string, string>, value?: number) => void",
+          "dec": "(labels?: Record<string, string>, value?: number) => void"
+        }
+      },
+      "Guard": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "config": "GuardConfig",
+          "supportedTypes": "ContentType[]",
+          "check": "(context: GuardContext<TInput>) => Promise<GuardResult<TOutput>>",
+          "transform?": "(content: string, context: GuardContext<TInput>) => Promise<string>"
+        }
+      },
+      "GuardAction": {
+        "kind": "type",
+        "signature": "\"allow\" | \"block\" | \"transform\" | \"warn\""
+      },
+      "GuardCategory": {
+        "kind": "type",
+        "signature": "\"content\" | \"security\" | \"validation\" | \"operational\""
+      },
+      "GuardCompleteEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"guard_complete\"",
+          "guardName": "string",
+          "result": "GuardResult<unknown>",
+          "timestamp": "Date"
+        }
+      },
+      "GuardConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "enabled": "boolean",
+          "onFailure": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "GuardConfigSchema": {
+        "kind": "value",
+        "signature": "z.ZodObject<{ name: z.ZodString; enabled: z.ZodDefault<z.ZodBoolean>; onFailure: z.ZodDefault<z.ZodEnum<[\"allow\", \"block\", \"transform\", \"warn\"]>>; threshold: z.ZodOptional<z.ZodNumber>; sensitivity: z.ZodOptional<z.ZodEnum<[\"low\", \"medium\", \"high\"]>>; options: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; }, \"strip\", z.ZodTypeAny, { name: string; enabled: boolean; onFailure: \"allow\" | \"block\" | \"transform\" | \"warn\"; threshold?: number | undefined; sensitivity?: \"low\" | \"medium\" | \"high\" | undefined; options?: Record<string, unknown> | undefined; }, { name: string; enabled?: boolean | undefined; onFailure?: \"allow\" | \"block\" | \"transform\" | \"warn\" | undefined; threshold?: number | undefined; sensitivity?: \"low\" | \"medium\" | \"high\" | undefined; options?: Record<string, unknown> | undefined; }>"
+      },
+      "GuardContext": {
+        "kind": "interface",
+        "members": {
+          "input": "string",
+          "type": "ContentType",
+          "sessionId?": "string",
+          "userId?": "string",
+          "metadata?": "Record<string, unknown>",
+          "previousResults?": "GuardResult<unknown>[]",
+          "customData?": "T",
+          "timestamp": "Date"
+        }
+      },
+      "GuardContextSchema": {
+        "kind": "value",
+        "signature": "z.ZodObject<{ input: z.ZodString; type: z.ZodEnum<[\"input\", \"output\", \"both\"]>; sessionId: z.ZodOptional<z.ZodString>; userId: z.ZodOptional<z.ZodString>; metadata: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; previousResults: z.ZodOptional<z.ZodArray<z.ZodUnknown, \"many\">>; customData: z.ZodOptional<z.ZodUnknown>; timestamp: z.ZodDate; }, \"strip\", z.ZodTypeAny, { input: string; type: \"input\" | \"output\" | \"both\"; timestamp: Date; sessionId?: string | undefined; userId?: string | undefined; metadata?: Record<string, unknown> | undefined; previousResults?: unknown[] | undefined; customData?: unknown; }, { input: string; type: \"input\" | \"output\" | \"both\"; timestamp: Date; sessionId?: string | undefined; userId?: string | undefined; metadata?: Record<string, unknown> | undefined; previousResults?: unknown[] | undefined; customData?: unknown; }>"
+      },
+      "GuardFactory": {
+        "kind": "type",
+        "signature": "(config: Partial<GuardConfig>) => T"
+      },
+      "GuardMetadata": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description": "string",
+          "category": "GuardCategory",
+          "supportedTypes": "ContentType[]",
+          "defaultConfig": "Partial<GuardConfig>"
+        }
+      },
+      "GuardrailsCache": {
+        "kind": "class",
+        "members": {
+          "get": "(key: K) => V | undefined",
+          "set": "(key: K, value: V, options?: { ttl?: number; }) => void",
+          "has": "(key: K) => boolean",
+          "delete": "(key: K) => boolean",
+          "clear": "() => void",
+          "size": "number",
+          "keys": "() => K[]",
+          "values": "() => V[]",
+          "getOrSet": "(key: K, factory: () => Promise<V> | V) => Promise<V>"
+        },
+        "constructors": [
+          "<K extends string | number, V extends object>(options?: CacheOptions<K, V>) => GuardrailsCache<K, V>"
+        ],
+        "statics": {}
+      },
+      "GuardrailsConfig": {
+        "kind": "interface",
+        "members": {
+          "guards": "GuardConfig[]",
+          "failureMode": "FailureMode",
+          "defaultAction": "GuardAction",
+          "executionMode?": "ExecutionMode",
+          "defaultSensitivity?": "SensitivityLevel",
+          "telemetry?": "TelemetryConfig",
+          "cache?": "CacheConfig",
+          "errorMessages?": "Record<string, string>",
+          "timeoutMs?": "number"
+        }
+      },
+      "GuardrailsConfigSchema": {
+        "kind": "value",
+        "signature": "z.ZodObject<{ guards: z.ZodArray<z.ZodUnknown, \"many\">; failureMode: z.ZodEnum<[\"fail-fast\", \"collect-all\", \"fail-safe\"]>; defaultAction: z.ZodEnum<[\"allow\", \"block\", \"transform\", \"warn\"]>; executionMode: z.ZodOptional<z.ZodEnum<[\"sequential\", \"parallel\"]>>; defaultSensitivity: z.ZodOptional<z.ZodEnum<[\"low\", \"medium\", \"high\"]>>; telemetry: z.ZodOptional<z.ZodObject<{ logging: z.ZodOptional<z.ZodObject<{ enabled: z.ZodBoolean; level: z.ZodEnum<[\"debug\", \"info\", \"warn\", \"error\"]>; pretty: z.ZodOptional<z.ZodBoolean>; }, \"strip\", z.ZodTypeAny, { enabled: boolean; level: \"warn\" | \"debug\" | \"info\" | \"error\"; pretty?: boolean | undefined; }, { enabled: boolean; level: \"warn\" | \"debug\" | \"info\" | \"error\"; pretty?: boolean | undefined; }>>; metrics: z.ZodOptional<z.ZodObject<{ enabled: z.ZodBoolean; labels: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>; }, \"strip\", z.ZodTypeAny, { enabled: boolean; labels?: Record<string, string> | undefined; }, { enabled: boolean; labels?: Record<string, string> | undefined; }>>; tracing: z.ZodOptional<z.ZodObject<{ enabled: z.ZodBoolean; serviceName: z.ZodOptional<z.ZodString>; }, \"strip\", z.ZodTypeAny, { enabled: boolean; serviceName?: string | undefined; }, { enabled: boolean; serviceName?: string | undefined; }>>; }, \"strip\", z.ZodTypeAny, { logging?: { enabled: boolean; level: \"warn\" | \"debug\" | \"info\" | \"error\"; pretty?: boolean | undefined; } | undefined; metrics?: { enabled: boolean; labels?: Record<string, string> | undefined; } | undefined; tracing?: { enabled: boolean; serviceName?: string | undefined; } | undefined; }, { logging?: { enabled: boolean; level: \"warn\" | \"debug\" | \"info\" | \"error\"; pretty?: boolean | undefined; } | undefined; metrics?: { enabled: boolean; labels?: Record<string, string> | undefined; } | undefined; tracing?: { enabled: boolean; serviceName?: string | undefined; } | undefined; }>>; cache: z.ZodOptional<z.ZodObject<{ enabled: z.ZodBoolean; ttlMs: z.ZodNumber; maxSize: z.ZodNumber; keyGenerator: z.ZodOptional<z.ZodFunction<z.ZodTuple<[], z.ZodUnknown>, z.ZodUnknown>>; }, \"strip\", z.ZodTypeAny, { enabled: boolean; ttlMs: number; maxSize: number; keyGenerator?: ((...args: unknown[]) => unknown) | undefined; }, { enabled: boolean; ttlMs: number; maxSize: number; keyGenerator?: ((...args: unknown[]) => unknown) | undefined; }>>; errorMessages: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>; timeoutMs: z.ZodOptional<z.ZodNumber>; }, \"strip\", z.ZodTypeAny, { guards: unknown[]; failureMode: \"fail-fast\" | \"collect-all\" | \"fail-safe\"; defaultAction: \"allow\" | \"block\" | \"transform\" | \"warn\"; executionMode?: \"sequential\" | \"parallel\" | undefined; defaultSensitivity?: \"low\" | \"medium\" | \"high\" | undefined; telemetry?: { logging?: { enabled: boolean; level: \"warn\" | \"debug\" | \"info\" | \"error\"; pretty?: boolean | undefined; } | undefined; metrics?: { enabled: boolean; labels?: Record<string, string> | undefined; } | undefined; tracing?: { enabled: boolean; serviceName?: string | undefined; } | undefined; } | undefined; cache?: { enabled: boolean; ttlMs: number; maxSize: number; keyGenerator?: ((...args: unknown[]) => unknown) | undefined; } | undefined; errorMessages?: Record<string, string> | undefined; timeoutMs?: number | undefined; }, { guards: unknown[]; failureMode: \"fail-fast\" | \"collect-all\" | \"fail-safe\"; defaultAction: \"allow\" | \"block\" | \"transform\" | \"warn\"; executionMode?: \"sequential\" | \"parallel\" | undefined; defaultSensitivity?: \"low\" | \"medium\" | \"high\" | undefined; telemetry?: { logging?: { enabled: boolean; level: \"warn\" | \"debug\" | \"info\" | \"error\"; pretty?: boolean | undefined; } | undefined; metrics?: { enabled: boolean; labels?: Record<string, string> | undefined; } | undefined; tracing?: { enabled: boolean; serviceName?: string | undefined; } | undefined; } | undefined; cache?: { enabled: boolean; ttlMs: number; maxSize: number; keyGenerator?: ((...args: unknown[]) => unknown) | undefined; } | undefined; errorMessages?: Record<string, string> | undefined; timeoutMs?: number | undefined; }>"
+      },
+      "GuardrailsEngine": {
+        "kind": "class",
+        "members": {
+          "checkInput": "(input: string, context?: Partial<GuardContext>) => Promise<GuardrailsResult>",
+          "checkOutput": "(output: string, context?: Partial<GuardContext>) => Promise<GuardrailsResult>",
+          "checkBoth": "(input: string, output: string, context?: Partial<GuardContext>) => Promise<{ input: GuardrailsResult; output: GuardrailsResult; passed: boolean; }>",
+          "registerGuard": "(guard: Guard) => void",
+          "removeGuard": "(name: string) => void",
+          "getGuard": "(name: string) => Guard | undefined",
+          "createPipeline": "(name: string, guardNames: string[], options?: Partial<PipelineConfig>) => Pipeline",
+          "getPipeline": "(name: string) => Pipeline | undefined",
+          "executePipeline": "(pipelineName: string, content: string, type: ContentType, context?: Partial<GuardContext>) => Promise<PipelineResult>",
+          "getGuardNames": "() => string[]",
+          "getConfig": "() => GuardrailsConfig",
+          "updateConfig": "(config: Partial<GuardrailsConfig>) => void",
+          "clearCache": "() => void"
+        },
+        "constructors": [
+          "(config?: Partial<GuardrailsConfig>) => GuardrailsEngine"
+        ],
+        "statics": {}
+      },
+      "GuardrailsLogger": {
+        "kind": "class",
+        "members": {
+          "guardCheckStart": "(guardName: string, type: \"input\" | \"output\", contentLength: number) => void",
+          "guardCheckResult": "(result: GuardResult) => void",
+          "guardBlocked": "(result: GuardResult) => void",
+          "guardTransformed": "(result: GuardResult) => void",
+          "pipelineStart": "(pipelineName: string, guardCount: number) => void",
+          "pipelineComplete": "(pipelineName: string, passed: boolean, totalLatencyMs: number, guardCount: number) => void",
+          "error": "(message: string, error: Error, context?: Record<string, unknown>) => void",
+          "log": "(level: \"debug\" | \"info\" | \"warn\" | \"error\", event: string, data: Record<string, unknown>) => void",
+          "getPino": "() => pino.Logger",
+          "child": "(bindings: Record<string, unknown>) => pino.Logger"
+        },
+        "constructors": [
+          "(config?: Partial<LoggerConfig>) => GuardrailsLogger"
+        ],
+        "statics": {}
+      },
+      "GuardrailsMetrics": {
+        "kind": "class",
+        "members": {
+          "recordGuardCheck": "(guardName: string, passed: boolean, confidence: number | undefined, latencyMs: number) => void",
+          "recordBlocked": "(guardName: string, reason: string) => void",
+          "recordTransformation": "(guardName: string) => void",
+          "recordPipelineExecution": "(pipelineName: string, passed: boolean, guardCount: number, latencyMs: number) => void",
+          "recordGuardResult": "(result: GuardResult) => void",
+          "getMetrics": "() => { counters: Record<string, number>; histograms: Record<string, number[]>; }",
+          "reset": "() => void"
+        },
+        "constructors": ["(config?: MetricsConfig) => GuardrailsMetrics"],
+        "statics": {}
+      },
+      "GuardrailsResult": {
+        "kind": "interface",
+        "members": {
+          "passed": "boolean",
+          "action": "\"allow\" | \"block\" | \"transform\" | \"warn\"",
+          "results": "GuardResult<unknown>[]",
+          "message": "string",
+          "transformedContent?": "string",
+          "totalLatencyMs": "number",
+          "timestamp": "Date"
+        }
+      },
+      "GuardrailsTracer": {
+        "kind": "class",
+        "members": {
+          "startGuardCheck": "(guardName: string, type: \"input\" | \"output\") => Span",
+          "endGuardCheck": "(span: Span, result: GuardResult) => void",
+          "startPipeline": "(pipelineName: string, guardCount: number) => Span",
+          "endPipeline": "(span: Span, passed: boolean, totalLatencyMs: number) => void",
+          "recordError": "(span: Span, error: Error) => void",
+          "startSpan": "(name: string) => Span",
+          "getSpans": "() => InMemorySpan[]",
+          "clearSpans": "() => void"
+        },
+        "constructors": ["(config?: TracerConfig) => GuardrailsTracer"],
+        "statics": {}
+      },
+      "GuardRegistry": {
+        "kind": "class",
+        "members": {},
+        "constructors": ["() => GuardRegistry"],
+        "statics": {
+          "register": "<T extends Guard>(options: { metadata: GuardMetadata; factory: GuardFactory<T>; singleton?: boolean; }) => void",
+          "unregister": "(name: string) => boolean",
+          "has": "(name: string) => boolean",
+          "get": "<T extends Guard = Guard<unknown, unknown>>(name: string, config?: Partial<GuardConfig>) => T | undefined",
+          "getOrThrow": "<T extends Guard = Guard<unknown, unknown>>(name: string, config?: Partial<GuardConfig>) => T",
+          "getMetadata": "(name: string) => GuardMetadata | undefined",
+          "getNames": "() => string[]",
+          "getAllMetadata": "() => GuardMetadata[]",
+          "getByCategory": "(category: GuardCategory) => GuardMetadata[]",
+          "getBySupportedType": "(type: ContentType) => GuardMetadata[]",
+          "createGuards": "(names: string[], configs?: Record<string, Partial<GuardConfig>>) => Guard[]",
+          "clear": "() => void",
+          "size": "number",
+          "initialize": "() => void"
+        }
+      },
+      "GuardResult": {
+        "kind": "interface",
+        "members": {
+          "passed": "boolean",
+          "guardName": "string",
+          "action": "GuardAction",
+          "message?": "string",
+          "confidence?": "number",
+          "details?": "T",
+          "detections?": "DetectionDetail[]",
+          "latencyMs": "number",
+          "transformedContent?": "string",
+          "timestamp": "Date"
+        }
+      },
+      "GuardResultSchema": {
+        "kind": "value",
+        "signature": "z.ZodObject<{ passed: z.ZodBoolean; guardName: z.ZodString; action: z.ZodEnum<[\"allow\", \"block\", \"transform\", \"warn\"]>; message: z.ZodOptional<z.ZodString>; confidence: z.ZodOptional<z.ZodNumber>; details: z.ZodOptional<z.ZodUnknown>; detections: z.ZodOptional<z.ZodArray<z.ZodObject<{ category: z.ZodString; pattern: z.ZodOptional<z.ZodString>; startIndex: z.ZodOptional<z.ZodNumber>; endIndex: z.ZodOptional<z.ZodNumber>; matchedText: z.ZodOptional<z.ZodString>; context: z.ZodOptional<z.ZodString>; }, \"strip\", z.ZodTypeAny, { category: string; pattern?: string | undefined; startIndex?: number | undefined; endIndex?: number | undefined; matchedText?: string | undefined; context?: string | undefined; }, { category: string; pattern?: string | undefined; startIndex?: number | undefined; endIndex?: number | undefined; matchedText?: string | undefined; context?: string | undefined; }>, \"many\">>; latencyMs: z.ZodNumber; transformedContent: z.ZodOptional<z.ZodString>; timestamp: z.ZodDate; }, \"strip\", z.ZodTypeAny, { timestamp: Date; passed: boolean; guardName: string; action: \"allow\" | \"block\" | \"transform\" | \"warn\"; latencyMs: number; message?: string | undefined; confidence?: number | undefined; details?: unknown; detections?: { category: string; pattern?: string | undefined; startIndex?: number | undefined; endIndex?: number | undefined; matchedText?: string | undefined; context?: string | undefined; }[] | undefined; transformedContent?: string | undefined; }, { timestamp: Date; passed: boolean; guardName: string; action: \"allow\" | \"block\" | \"transform\" | \"warn\"; latencyMs: number; message?: string | undefined; confidence?: number | undefined; details?: unknown; detections?: { category: string; pattern?: string | undefined; startIndex?: number | undefined; endIndex?: number | undefined; matchedText?: string | undefined; context?: string | undefined; }[] | undefined; transformedContent?: string | undefined; }>"
+      },
+      "GuardSkippedEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"guard_skipped\"",
+          "guardName": "string",
+          "reason": "string",
+          "timestamp": "Date"
+        }
+      },
+      "GuardStartEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"guard_start\"",
+          "guardName": "string",
+          "guardIndex": "number",
+          "timestamp": "Date"
+        }
+      },
+      "hashString": {
+        "kind": "function",
+        "signature": "(str: string) => string"
+      },
+      "Histogram": {
+        "kind": "interface",
+        "members": {
+          "observe": "(labels?: Record<string, string>, value?: number) => void",
+          "startTimer": "(labels?: Record<string, string>) => () => number"
+        }
+      },
+      "JailbreakDetails": {
+        "kind": "interface",
+        "members": {
+          "jailbreakTypes": "string[]",
+          "patterns": "string[]",
+          "riskScore": "number"
+        }
+      },
+      "JailbreakGuard": {
+        "kind": "class",
+        "members": {
+          "name": "\"jailbreak\"",
+          "supportedTypes": "ContentType[]",
+          "config": "GuardConfig",
+          "check": "(context: GuardContext<void>) => Promise<GuardResult<JailbreakDetails>>",
+          "transform": "(content: string, _context: GuardContext<void>) => Promise<string>"
+        },
+        "constructors": ["(options?: JailbreakGuardOptions) => JailbreakGuard"],
+        "statics": {}
+      },
+      "JailbreakGuardConfig": {
+        "kind": "interface",
+        "members": {
+          "patterns?": "string[]",
+          "checkRoleplay?": "boolean",
+          "checkDAN?": "boolean",
+          "name": "string",
+          "enabled": "boolean",
+          "onFailure": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "JailbreakGuardOptions": {
+        "kind": "interface",
+        "members": {
+          "checkDAN?": "boolean",
+          "checkRoleplay?": "boolean",
+          "checkHypothetical?": "boolean",
+          "customPatterns?": "RegExp[]",
+          "name?": "string",
+          "enabled?": "boolean",
+          "onFailure?": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "levenshteinDistance": {
+        "kind": "function",
+        "signature": "(a: string, b: string) => number"
+      },
+      "LoggerConfig": {
+        "kind": "interface",
+        "members": {
+          "level": "\"warn\" | \"debug\" | \"info\" | \"error\"",
+          "pretty?": "boolean",
+          "serviceName?": "string",
+          "pinoOptions?": "pino.LoggerOptions<never>"
+        }
+      },
+      "LogicalOperator": {
+        "kind": "type",
+        "signature": "\"and\" | \"or\" | \"not\""
+      },
+      "maskText": {
+        "kind": "function",
+        "signature": "(text: string, start: number, end: number, maskChar?: string) => string"
+      },
+      "memoize": {
+        "kind": "function",
+        "signature": "<T extends (...args: unknown[]) => Promise<unknown>>(fn: T, options?: { keyGenerator?: (...args: Parameters<T>) => string; cache?: GuardrailsCache<string, Awaited<ReturnType<T>>>; ttl?: number; max?: number; }) => T"
+      },
+      "MetricsConfig": {
+        "kind": "interface",
+        "members": {
+          "prefix?": "string",
+          "defaultLabels?": "Record<string, string>",
+          "enabled?": "boolean"
+        }
+      },
+      "normalizeWhitespace": {
+        "kind": "function",
+        "signature": "(text: string) => string"
+      },
+      "OperationalGuardsConfig": {
+        "kind": "interface",
+        "members": {
+          "tokenBudget?": "TokenBudgetGuardConfig",
+          "rateLimit?": "RateLimitGuardConfig",
+          "cost?": "CostGuardConfig"
+        }
+      },
+      "PIIDetails": {
+        "kind": "interface",
+        "members": {
+          "types": "PIIType[]",
+          "counts": "Partial<Record<PIIType, number>>",
+          "totalCount": "number",
+          "maskedContent?": "string"
+        }
+      },
+      "PIIGuard": {
+        "kind": "class",
+        "members": {
+          "name": "\"pii\"",
+          "supportedTypes": "ContentType[]",
+          "transform": "(content: string) => Promise<string>",
+          "config": "GuardConfig",
+          "check": "(context: GuardContext<void>) => Promise<GuardResult<PIIDetails>>"
+        },
+        "constructors": ["(options?: PIIGuardOptions) => PIIGuard"],
+        "statics": {}
+      },
+      "PIIGuardConfig": {
+        "kind": "interface",
+        "members": {
+          "types?": "PIIType[]",
+          "customPatterns?": "Record<string, RegExp>",
+          "maskFormat?": "string",
+          "maskChar?": "string",
+          "name": "string",
+          "enabled": "boolean",
+          "onFailure": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "PIIGuardOptions": {
+        "kind": "interface",
+        "members": {
+          "types?": "PIIType[]",
+          "customPatterns?": "Record<string, RegExp>",
+          "maskFormat?": "string",
+          "maskChar?": "string",
+          "enableMasking?": "boolean",
+          "name?": "string",
+          "enabled?": "boolean",
+          "onFailure?": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "PIIType": {
+        "kind": "type",
+        "signature": "\"name\" | \"email\" | \"phone\" | \"ssn\" | \"credit-card\" | \"address\" | \"ip-address\" | \"date-of-birth\""
+      },
+      "Pipeline": {
+        "kind": "class",
+        "members": {
+          "name": "string",
+          "config": "PipelineConfig",
+          "execute": "(context: GuardContext) => Promise<PipelineResult>",
+          "executeStream": "(context: GuardContext) => AsyncGenerator<PipelineEvent, PipelineResult>",
+          "cancel": "() => void",
+          "getState": "() => PipelineState",
+          "addGuard": "(guard: Guard, position?: number) => void",
+          "removeGuard": "(guardName: string) => void"
+        },
+        "constructors": [
+          "(config: PipelineConfig, guards?: Guard[]) => Pipeline"
+        ],
+        "statics": {}
+      },
+      "PipelineBuilder": {
+        "kind": "class",
+        "members": {
+          "name": "(name: string) => PipelineBuilder",
+          "description": "(description: string) => PipelineBuilder",
+          "addGuard": "(guardName: string) => PipelineBuilder",
+          "addGuards": "(guardNames: string[]) => PipelineBuilder",
+          "executionMode": "(mode: ExecutionMode) => PipelineBuilder",
+          "failureMode": "(mode: FailureMode) => PipelineBuilder",
+          "timeout": "(ms: number) => PipelineBuilder",
+          "skipIf": "(condition: SkipCondition) => PipelineBuilder",
+          "build": "() => Pipeline"
+        },
+        "constructors": ["() => PipelineBuilder"],
+        "statics": {}
+      },
+      "PipelineCompleteEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"pipeline_complete\"",
+          "pipelineName": "string",
+          "result": "PipelineResult",
+          "timestamp": "Date"
+        }
+      },
+      "PipelineConfig": {
+        "kind": "interface",
+        "members": {
+          "name": "string",
+          "description?": "string",
+          "guards": "string[]",
+          "executionMode": "ExecutionMode",
+          "failureMode": "FailureMode",
+          "continueOnFailure?": "string[]",
+          "skipConditions?": "SkipCondition[]",
+          "timeoutMs?": "number"
+        }
+      },
+      "PipelineConfigSchema": {
+        "kind": "value",
+        "signature": "z.ZodObject<{ name: z.ZodString; description: z.ZodOptional<z.ZodString>; guards: z.ZodArray<z.ZodString, \"many\">; executionMode: z.ZodEnum<[\"sequential\", \"parallel\"]>; failureMode: z.ZodEnum<[\"fail-fast\", \"collect-all\", \"fail-safe\"]>; continueOnFailure: z.ZodOptional<z.ZodArray<z.ZodString, \"many\">>; skipConditions: z.ZodOptional<z.ZodArray<z.ZodObject<{ guard: z.ZodString; ifPassed: z.ZodOptional<z.ZodString>; ifFailed: z.ZodOptional<z.ZodString>; condition: z.ZodOptional<z.ZodFunction<z.ZodTuple<[], z.ZodUnknown>, z.ZodUnknown>>; }, \"strip\", z.ZodTypeAny, { guard: string; ifPassed?: string | undefined; ifFailed?: string | undefined; condition?: ((...args: unknown[]) => unknown) | undefined; }, { guard: string; ifPassed?: string | undefined; ifFailed?: string | undefined; condition?: ((...args: unknown[]) => unknown) | undefined; }>, \"many\">>; timeoutMs: z.ZodOptional<z.ZodNumber>; }, \"strip\", z.ZodTypeAny, { name: string; guards: string[]; failureMode: \"fail-fast\" | \"collect-all\" | \"fail-safe\"; executionMode: \"sequential\" | \"parallel\"; timeoutMs?: number | undefined; description?: string | undefined; continueOnFailure?: string[] | undefined; skipConditions?: { guard: string; ifPassed?: string | undefined; ifFailed?: string | undefined; condition?: ((...args: unknown[]) => unknown) | undefined; }[] | undefined; }, { name: string; guards: string[]; failureMode: \"fail-fast\" | \"collect-all\" | \"fail-safe\"; executionMode: \"sequential\" | \"parallel\"; timeoutMs?: number | undefined; description?: string | undefined; continueOnFailure?: string[] | undefined; skipConditions?: { guard: string; ifPassed?: string | undefined; ifFailed?: string | undefined; condition?: ((...args: unknown[]) => unknown) | undefined; }[] | undefined; }>"
+      },
+      "PipelineErrorEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"pipeline_error\"",
+          "pipelineName": "string",
+          "error": "Error",
+          "guardName?": "string",
+          "timestamp": "Date"
+        }
+      },
+      "PipelineEvent": {
+        "kind": "type",
+        "signature": "GuardCompleteEvent | GuardSkippedEvent | GuardStartEvent | PipelineStartEvent | PipelineCompleteEvent | PipelineErrorEvent"
+      },
+      "PipelineResult": {
+        "kind": "interface",
+        "members": {
+          "passed": "boolean",
+          "action": "GuardAction",
+          "state": "PipelineState",
+          "results": "GuardResult<unknown>[]",
+          "message?": "string",
+          "transformedContent?": "string"
+        }
+      },
+      "PipelineStartEvent": {
+        "kind": "interface",
+        "members": {
+          "type": "\"pipeline_start\"",
+          "pipelineName": "string",
+          "guardCount": "number",
+          "timestamp": "Date"
+        }
+      },
+      "PipelineState": {
+        "kind": "interface",
+        "members": {
+          "pipelineName": "string",
+          "status": "\"pending\" | \"running\" | \"completed\" | \"failed\" | \"cancelled\"",
+          "results": "GuardResult<unknown>[]",
+          "executedGuards": "string[]",
+          "skippedGuards": "string[]",
+          "currentGuard?": "string",
+          "startTime": "Date",
+          "endTime?": "Date",
+          "totalLatencyMs?": "number",
+          "error?": "Error"
+        }
+      },
+      "PipelineStateSchema": {
+        "kind": "value",
+        "signature": "z.ZodObject<{ pipelineName: z.ZodString; status: z.ZodEnum<[\"pending\", \"running\", \"completed\", \"failed\", \"cancelled\"]>; results: z.ZodArray<z.ZodUnknown, \"many\">; executedGuards: z.ZodArray<z.ZodString, \"many\">; skippedGuards: z.ZodArray<z.ZodString, \"many\">; currentGuard: z.ZodOptional<z.ZodString>; startTime: z.ZodDate; endTime: z.ZodOptional<z.ZodDate>; totalLatencyMs: z.ZodOptional<z.ZodNumber>; error: z.ZodOptional<z.ZodUnknown>; }, \"strip\", z.ZodTypeAny, { status: \"pending\" | \"running\" | \"completed\" | \"failed\" | \"cancelled\"; pipelineName: string; results: unknown[]; executedGuards: string[]; skippedGuards: string[]; startTime: Date; error?: unknown; currentGuard?: string | undefined; endTime?: Date | undefined; totalLatencyMs?: number | undefined; }, { status: \"pending\" | \"running\" | \"completed\" | \"failed\" | \"cancelled\"; pipelineName: string; results: unknown[]; executedGuards: string[]; skippedGuards: string[]; startTime: Date; error?: unknown; currentGuard?: string | undefined; endTime?: Date | undefined; totalLatencyMs?: number | undefined; }>"
+      },
+      "PromptInjectionDetails": {
+        "kind": "interface",
+        "members": {
+          "injectionTypes": "string[]",
+          "patterns": "string[]",
+          "heuristics": "string[]",
+          "riskScore": "number"
+        }
+      },
+      "PromptInjectionGuard": {
+        "kind": "class",
+        "members": {
+          "name": "\"prompt-injection\"",
+          "supportedTypes": "ContentType[]",
+          "config": "GuardConfig",
+          "check": "(context: GuardContext<void>) => Promise<GuardResult<PromptInjectionDetails>>",
+          "transform": "(content: string, _context: GuardContext<void>) => Promise<string>"
+        },
+        "constructors": [
+          "(options?: PromptInjectionGuardOptions) => PromptInjectionGuard"
+        ],
+        "statics": {}
+      },
+      "PromptInjectionGuardConfig": {
+        "kind": "interface",
+        "members": {
+          "patterns?": "string[]",
+          "useHeuristics?": "boolean",
+          "name": "string",
+          "enabled": "boolean",
+          "onFailure": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "PromptInjectionGuardOptions": {
+        "kind": "interface",
+        "members": {
+          "customPatterns?": "RegExp[]",
+          "useHeuristics?": "boolean",
+          "checkDelimiters?": "boolean",
+          "name?": "string",
+          "enabled?": "boolean",
+          "onFailure?": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "RateLimitDetails": {
+        "kind": "interface",
+        "members": {
+          "currentCount": "number",
+          "maxRequests": "number",
+          "remaining": "number",
+          "resetTime": "Date",
+          "retryAfterMs": "number",
+          "key": "string"
+        }
+      },
+      "RateLimitGuard": {
+        "kind": "class",
+        "members": {
+          "name": "\"rate-limit\"",
+          "supportedTypes": "ContentType[]",
+          "markSuccess": "(context: GuardContext) => void",
+          "config": "GuardConfig",
+          "check": "(context: GuardContext<void>) => Promise<GuardResult<RateLimitDetails>>",
+          "transform": "(content: string, _context: GuardContext<void>) => Promise<string>"
+        },
+        "constructors": ["(options: RateLimitGuardOptions) => RateLimitGuard"],
+        "statics": {
+          "reset": "(key: string) => void",
+          "resetAll": "() => void",
+          "getCount": "(key: string, windowMs: number) => number"
+        }
+      },
+      "RateLimitGuardConfig": {
+        "kind": "interface",
+        "members": {
+          "maxRequests": "number",
+          "windowMs": "number",
+          "keyBy?": "\"user\" | \"session\" | \"ip\" | \"global\"",
+          "skipSuccessfulRequests?": "boolean",
+          "name": "string",
+          "enabled": "boolean",
+          "onFailure": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "RateLimitGuardOptions": {
+        "kind": "interface",
+        "members": {
+          "maxRequests": "number",
+          "windowMs": "number",
+          "keyBy?": "\"user\" | \"session\" | \"ip\" | \"global\"",
+          "skipSuccessfulRequests?": "boolean",
+          "keyExtractor?": "(context: GuardContext) => string",
+          "name?": "string",
+          "enabled?": "boolean",
+          "onFailure?": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "RegisterGuard": {
+        "kind": "function",
+        "signature": "(metadata: GuardMetadata) => <T extends new (config: Partial<GuardConfig>) => Guard>(constructor: T) => T"
+      },
+      "removeAccents": {
+        "kind": "function",
+        "signature": "(text: string) => string"
+      },
+      "Rule": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description?": "string",
+          "priority": "number",
+          "enabled": "boolean",
+          "conditions": "Condition | ConditionGroup",
+          "actions": "RuleAction[]",
+          "tags?": "string[]",
+          "metadata?": "Record<string, unknown>",
+          "createdAt?": "Date",
+          "updatedAt?": "Date"
+        }
+      },
+      "RuleAction": {
+        "kind": "interface",
+        "members": {
+          "type": "RuleActionType",
+          "params?": "Record<string, unknown>",
+          "handler?": "string",
+          "message?": "string"
+        }
+      },
+      "RuleActionSchema": {
+        "kind": "value",
+        "signature": "z.ZodObject<{ type: z.ZodEnum<[\"allow\", \"block\", \"transform\", \"warn\", \"log\", \"notify\", \"custom\"]>; params: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; handler: z.ZodOptional<z.ZodString>; message: z.ZodOptional<z.ZodString>; }, \"strip\", z.ZodTypeAny, { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }, { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }>"
+      },
+      "RuleActionType": {
+        "kind": "type",
+        "signature": "\"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\""
+      },
+      "RuleContext": {
+        "kind": "interface",
+        "members": {
+          "guardResults?": "GuardResult<unknown>[]",
+          "currentRule?": "Rule",
+          "variables?": "Record<string, unknown>",
+          "input": "string",
+          "type": "ContentType",
+          "sessionId?": "string",
+          "userId?": "string",
+          "metadata?": "Record<string, unknown>",
+          "previousResults?": "GuardResult<unknown>[]",
+          "customData?": "unknown",
+          "timestamp": "Date"
+        }
+      },
+      "RuleEvaluationResult": {
+        "kind": "interface",
+        "members": {
+          "ruleId": "string",
+          "ruleName": "string",
+          "matched": "boolean",
+          "actionsExecuted": "RuleAction[]",
+          "latencyMs": "number",
+          "error?": "Error"
+        }
+      },
+      "RuleSchema": {
+        "kind": "value",
+        "signature": "z.ZodObject<{ id: z.ZodString; name: z.ZodString; description: z.ZodOptional<z.ZodString>; priority: z.ZodDefault<z.ZodNumber>; enabled: z.ZodDefault<z.ZodBoolean>; conditions: z.ZodUnion<[z.ZodType<Condition, z.ZodTypeDef, Condition>, z.ZodType<ConditionGroup, z.ZodTypeDef, ConditionGroup>]>; actions: z.ZodArray<z.ZodObject<{ type: z.ZodEnum<[\"allow\", \"block\", \"transform\", \"warn\", \"log\", \"notify\", \"custom\"]>; params: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; handler: z.ZodOptional<z.ZodString>; message: z.ZodOptional<z.ZodString>; }, \"strip\", z.ZodTypeAny, { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }, { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }>, \"many\">; tags: z.ZodOptional<z.ZodArray<z.ZodString, \"many\">>; metadata: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; createdAt: z.ZodOptional<z.ZodDate>; updatedAt: z.ZodOptional<z.ZodDate>; }, \"strip\", z.ZodTypeAny, { name: string; enabled: boolean; conditions: Condition | ConditionGroup; id: string; priority: number; actions: { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }[]; metadata?: Record<string, unknown> | undefined; description?: string | undefined; tags?: string[] | undefined; createdAt?: Date | undefined; updatedAt?: Date | undefined; }, { name: string; conditions: Condition | ConditionGroup; id: string; actions: { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }[]; enabled?: boolean | undefined; metadata?: Record<string, unknown> | undefined; description?: string | undefined; priority?: number | undefined; tags?: string[] | undefined; createdAt?: Date | undefined; updatedAt?: Date | undefined; }>"
+      },
+      "RulesEngine": {
+        "kind": "class",
+        "members": {
+          "addRuleSet": "(ruleSet: RuleSet) => void",
+          "removeRuleSet": "(id: string) => boolean",
+          "getRuleSet": "(id: string) => RuleSet | undefined",
+          "getAllRuleSets": "() => RuleSet[]",
+          "addRule": "(ruleSetId: string, rule: Rule) => void",
+          "removeRule": "(ruleSetId: string, ruleId: string) => boolean",
+          "setRuleEnabled": "(ruleSetId: string, ruleId: string, enabled: boolean) => boolean",
+          "registerCustomHandler": "(name: string, handler: CustomActionHandler) => void",
+          "evaluate": "(input: string, context?: Partial<GuardContext>) => Promise<{ passed: boolean; action: GuardAction; results: RuleSetEvaluationResult[]; message?: string; transformedContent?: string; }>",
+          "evaluateRuleSet": "(ruleSet: RuleSet, context: RuleContext) => Promise<RuleSetEvaluationResult>",
+          "evaluateRule": "(rule: Rule, context: RuleContext) => Promise<RuleEvaluationResult>"
+        },
+        "constructors": ["(config?: RulesEngineConfig) => RulesEngine"],
+        "statics": {}
+      },
+      "RulesEngineConfig": {
+        "kind": "interface",
+        "members": {
+          "ruleSets?": "RuleSet[]",
+          "rulesPath?": "string",
+          "watchForChanges?": "boolean",
+          "customHandlers?": "Record<string, CustomActionHandler>",
+          "defaultAction?": "GuardAction",
+          "enableCache?": "boolean",
+          "cacheTtlMs?": "number"
+        }
+      },
+      "RulesEngineConfigSchema": {
+        "kind": "value",
+        "signature": "z.ZodObject<{ ruleSets: z.ZodOptional<z.ZodArray<z.ZodObject<{ id: z.ZodString; name: z.ZodString; description: z.ZodOptional<z.ZodString>; version: z.ZodDefault<z.ZodString>; rules: z.ZodArray<z.ZodObject<{ id: z.ZodString; name: z.ZodString; description: z.ZodOptional<z.ZodString>; priority: z.ZodDefault<z.ZodNumber>; enabled: z.ZodDefault<z.ZodBoolean>; conditions: z.ZodUnion<[z.ZodType<Condition, z.ZodTypeDef, Condition>, z.ZodType<ConditionGroup, z.ZodTypeDef, ConditionGroup>]>; actions: z.ZodArray<z.ZodObject<{ type: z.ZodEnum<[\"allow\", \"block\", \"transform\", \"warn\", \"log\", \"notify\", \"custom\"]>; params: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; handler: z.ZodOptional<z.ZodString>; message: z.ZodOptional<z.ZodString>; }, \"strip\", z.ZodTypeAny, { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }, { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }>, \"many\">; tags: z.ZodOptional<z.ZodArray<z.ZodString, \"many\">>; metadata: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; createdAt: z.ZodOptional<z.ZodDate>; updatedAt: z.ZodOptional<z.ZodDate>; }, \"strip\", z.ZodTypeAny, { name: string; enabled: boolean; conditions: Condition | ConditionGroup; id: string; priority: number; actions: { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }[]; metadata?: Record<string, unknown> | undefined; description?: string | undefined; tags?: string[] | undefined; createdAt?: Date | undefined; updatedAt?: Date | undefined; }, { name: string; conditions: Condition | ConditionGroup; id: string; actions: { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }[]; enabled?: boolean | undefined; metadata?: Record<string, unknown> | undefined; description?: string | undefined; priority?: number | undefined; tags?: string[] | undefined; createdAt?: Date | undefined; updatedAt?: Date | undefined; }>, \"many\">; defaultAction: z.ZodOptional<z.ZodEnum<[\"allow\", \"block\", \"transform\", \"warn\"]>>; stopOnFirstMatch: z.ZodOptional<z.ZodBoolean>; metadata: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; }, \"strip\", z.ZodTypeAny, { name: string; id: string; version: string; rules: { name: string; enabled: boolean; conditions: Condition | ConditionGroup; id: string; priority: number; actions: { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }[]; metadata?: Record<string, unknown> | undefined; description?: string | undefined; tags?: string[] | undefined; createdAt?: Date | undefined; updatedAt?: Date | undefined; }[]; metadata?: Record<string, unknown> | undefined; defaultAction?: \"allow\" | \"block\" | \"transform\" | \"warn\" | undefined; description?: string | undefined; stopOnFirstMatch?: boolean | undefined; }, { name: string; id: string; rules: { name: string; conditions: Condition | ConditionGroup; id: string; actions: { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }[]; enabled?: boolean | undefined; metadata?: Record<string, unknown> | undefined; description?: string | undefined; priority?: number | undefined; tags?: string[] | undefined; createdAt?: Date | undefined; updatedAt?: Date | undefined; }[]; metadata?: Record<string, unknown> | undefined; defaultAction?: \"allow\" | \"block\" | \"transform\" | \"warn\" | undefined; description?: string | undefined; version?: string | undefined; stopOnFirstMatch?: boolean | undefined; }>, \"many\">>; rulesPath: z.ZodOptional<z.ZodString>; watchForChanges: z.ZodOptional<z.ZodBoolean>; customHandlers: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodFunction<z.ZodTuple<[], z.ZodUnknown>, z.ZodUnknown>>>; defaultAction: z.ZodOptional<z.ZodEnum<[\"allow\", \"block\", \"transform\", \"warn\"]>>; enableCache: z.ZodOptional<z.ZodBoolean>; cacheTtlMs: z.ZodOptional<z.ZodNumber>; }, \"strip\", z.ZodTypeAny, { defaultAction?: \"allow\" | \"block\" | \"transform\" | \"warn\" | undefined; ruleSets?: { name: string; id: string; version: string; rules: { name: string; enabled: boolean; conditions: Condition | ConditionGroup; id: string; priority: number; actions: { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }[]; metadata?: Record<string, unknown> | undefined; description?: string | undefined; tags?: string[] | undefined; createdAt?: Date | undefined; updatedAt?: Date | undefined; }[]; metadata?: Record<string, unknown> | undefined; defaultAction?: \"allow\" | \"block\" | \"transform\" | \"warn\" | undefined; description?: string | undefined; stopOnFirstMatch?: boolean | undefined; }[] | undefined; rulesPath?: string | undefined; watchForChanges?: boolean | undefined; customHandlers?: Record<string, (...args: unknown[]) => unknown> | undefined; enableCache?: boolean | undefined; cacheTtlMs?: number | undefined; }, { defaultAction?: \"allow\" | \"block\" | \"transform\" | \"warn\" | undefined; ruleSets?: { name: string; id: string; rules: { name: string; conditions: Condition | ConditionGroup; id: string; actions: { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }[]; enabled?: boolean | undefined; metadata?: Record<string, unknown> | undefined; description?: string | undefined; priority?: number | undefined; tags?: string[] | undefined; createdAt?: Date | undefined; updatedAt?: Date | undefined; }[]; metadata?: Record<string, unknown> | undefined; defaultAction?: \"allow\" | \"block\" | \"transform\" | \"warn\" | undefined; description?: string | undefined; version?: string | undefined; stopOnFirstMatch?: boolean | undefined; }[] | undefined; rulesPath?: string | undefined; watchForChanges?: boolean | undefined; customHandlers?: Record<string, (...args: unknown[]) => unknown> | undefined; enableCache?: boolean | undefined; cacheTtlMs?: number | undefined; }>"
+      },
+      "RuleSet": {
+        "kind": "interface",
+        "members": {
+          "id": "string",
+          "name": "string",
+          "description?": "string",
+          "version": "string",
+          "rules": "Rule[]",
+          "defaultAction?": "GuardAction",
+          "stopOnFirstMatch?": "boolean",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "RuleSetEvaluationResult": {
+        "kind": "interface",
+        "members": {
+          "ruleSetId": "string",
+          "ruleResults": "RuleEvaluationResult[]",
+          "finalAction": "GuardAction",
+          "totalLatencyMs": "number",
+          "matchedCount": "number",
+          "message?": "string"
+        }
+      },
+      "RuleSetSchema": {
+        "kind": "value",
+        "signature": "z.ZodObject<{ id: z.ZodString; name: z.ZodString; description: z.ZodOptional<z.ZodString>; version: z.ZodDefault<z.ZodString>; rules: z.ZodArray<z.ZodObject<{ id: z.ZodString; name: z.ZodString; description: z.ZodOptional<z.ZodString>; priority: z.ZodDefault<z.ZodNumber>; enabled: z.ZodDefault<z.ZodBoolean>; conditions: z.ZodUnion<[z.ZodType<Condition, z.ZodTypeDef, Condition>, z.ZodType<ConditionGroup, z.ZodTypeDef, ConditionGroup>]>; actions: z.ZodArray<z.ZodObject<{ type: z.ZodEnum<[\"allow\", \"block\", \"transform\", \"warn\", \"log\", \"notify\", \"custom\"]>; params: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; handler: z.ZodOptional<z.ZodString>; message: z.ZodOptional<z.ZodString>; }, \"strip\", z.ZodTypeAny, { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }, { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }>, \"many\">; tags: z.ZodOptional<z.ZodArray<z.ZodString, \"many\">>; metadata: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; createdAt: z.ZodOptional<z.ZodDate>; updatedAt: z.ZodOptional<z.ZodDate>; }, \"strip\", z.ZodTypeAny, { name: string; enabled: boolean; conditions: Condition | ConditionGroup; id: string; priority: number; actions: { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }[]; metadata?: Record<string, unknown> | undefined; description?: string | undefined; tags?: string[] | undefined; createdAt?: Date | undefined; updatedAt?: Date | undefined; }, { name: string; conditions: Condition | ConditionGroup; id: string; actions: { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }[]; enabled?: boolean | undefined; metadata?: Record<string, unknown> | undefined; description?: string | undefined; priority?: number | undefined; tags?: string[] | undefined; createdAt?: Date | undefined; updatedAt?: Date | undefined; }>, \"many\">; defaultAction: z.ZodOptional<z.ZodEnum<[\"allow\", \"block\", \"transform\", \"warn\"]>>; stopOnFirstMatch: z.ZodOptional<z.ZodBoolean>; metadata: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; }, \"strip\", z.ZodTypeAny, { name: string; id: string; version: string; rules: { name: string; enabled: boolean; conditions: Condition | ConditionGroup; id: string; priority: number; actions: { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }[]; metadata?: Record<string, unknown> | undefined; description?: string | undefined; tags?: string[] | undefined; createdAt?: Date | undefined; updatedAt?: Date | undefined; }[]; metadata?: Record<string, unknown> | undefined; defaultAction?: \"allow\" | \"block\" | \"transform\" | \"warn\" | undefined; description?: string | undefined; stopOnFirstMatch?: boolean | undefined; }, { name: string; id: string; rules: { name: string; conditions: Condition | ConditionGroup; id: string; actions: { type: \"allow\" | \"block\" | \"transform\" | \"warn\" | \"custom\" | \"log\" | \"notify\"; params?: Record<string, unknown> | undefined; message?: string | undefined; handler?: string | undefined; }[]; enabled?: boolean | undefined; metadata?: Record<string, unknown> | undefined; description?: string | undefined; priority?: number | undefined; tags?: string[] | undefined; createdAt?: Date | undefined; updatedAt?: Date | undefined; }[]; metadata?: Record<string, unknown> | undefined; defaultAction?: \"allow\" | \"block\" | \"transform\" | \"warn\" | undefined; description?: string | undefined; version?: string | undefined; stopOnFirstMatch?: boolean | undefined; }>"
+      },
+      "SchemaDetails": {
+        "kind": "interface",
+        "members": {
+          "valid": "boolean",
+          "errors": "{ path: string; message: string; code: string; }[]",
+          "parsedData?": "unknown"
+        }
+      },
+      "SchemaGuard": {
+        "kind": "class",
+        "members": {
+          "name": "\"schema\"",
+          "supportedTypes": "ContentType[]",
+          "setSchema": "(schema: z.ZodType) => void",
+          "config": "GuardConfig",
+          "check": "(context: GuardContext<void>) => Promise<GuardResult<SchemaDetails>>",
+          "transform": "(content: string, _context: GuardContext<void>) => Promise<string>"
+        },
+        "constructors": ["(options?: SchemaGuardOptions) => SchemaGuard"],
+        "statics": {}
+      },
+      "SchemaGuardConfig": {
+        "kind": "interface",
+        "members": {
+          "schema?": "z.ZodType<any, z.ZodTypeDef, any>",
+          "strict?": "boolean",
+          "name": "string",
+          "enabled": "boolean",
+          "onFailure": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "SchemaGuardOptions": {
+        "kind": "interface",
+        "members": {
+          "schema?": "z.ZodType<any, z.ZodTypeDef, any>",
+          "strict?": "boolean",
+          "parseJson?": "boolean",
+          "errorMessages?": "Record<string, string>",
+          "name?": "string",
+          "enabled?": "boolean",
+          "onFailure?": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "SecurityGuardsConfig": {
+        "kind": "interface",
+        "members": {
+          "promptInjection?": "PromptInjectionGuardConfig",
+          "jailbreak?": "JailbreakGuardConfig",
+          "dataLeakage?": "DataLeakageGuardConfig"
+        }
+      },
+      "SensitivityLevel": {
+        "kind": "type",
+        "signature": "\"low\" | \"medium\" | \"high\""
+      },
+      "similarityRatio": {
+        "kind": "function",
+        "signature": "(a: string, b: string) => number"
+      },
+      "SkipCondition": {
+        "kind": "interface",
+        "members": {
+          "guard": "string",
+          "ifPassed?": "string",
+          "ifFailed?": "string",
+          "condition?": "(results: GuardResult[]) => boolean"
+        }
+      },
+      "SkipConditionSchema": {
+        "kind": "value",
+        "signature": "z.ZodObject<{ guard: z.ZodString; ifPassed: z.ZodOptional<z.ZodString>; ifFailed: z.ZodOptional<z.ZodString>; condition: z.ZodOptional<z.ZodFunction<z.ZodTuple<[], z.ZodUnknown>, z.ZodUnknown>>; }, \"strip\", z.ZodTypeAny, { guard: string; ifPassed?: string | undefined; ifFailed?: string | undefined; condition?: ((...args: unknown[]) => unknown) | undefined; }, { guard: string; ifPassed?: string | undefined; ifFailed?: string | undefined; condition?: ((...args: unknown[]) => unknown) | undefined; }>"
+      },
+      "Span": {
+        "kind": "interface",
+        "members": {
+          "setAttribute": "(key: string, value: string | number | boolean) => Span",
+          "setStatus": "(status: { code: number; message?: string; }) => Span",
+          "recordException": "(exception: Error) => Span",
+          "end": "() => void"
+        }
+      },
+      "SpanStatusCode": {
+        "kind": "value",
+        "signature": "{ readonly UNSET: 0; readonly OK: 1; readonly ERROR: 2; }"
+      },
+      "TelemetryConfig": {
+        "kind": "interface",
+        "members": {
+          "logging?": "{ enabled: boolean; level: \"debug\" | \"info\" | \"warn\" | \"error\"; pretty?: boolean; }",
+          "metrics?": "{ enabled: boolean; labels?: Record<string, string>; }",
+          "tracing?": "{ enabled: boolean; serviceName?: string; }"
+        }
+      },
+      "TelemetryConfigSchema": {
+        "kind": "value",
+        "signature": "z.ZodObject<{ logging: z.ZodOptional<z.ZodObject<{ enabled: z.ZodBoolean; level: z.ZodEnum<[\"debug\", \"info\", \"warn\", \"error\"]>; pretty: z.ZodOptional<z.ZodBoolean>; }, \"strip\", z.ZodTypeAny, { enabled: boolean; level: \"warn\" | \"debug\" | \"info\" | \"error\"; pretty?: boolean | undefined; }, { enabled: boolean; level: \"warn\" | \"debug\" | \"info\" | \"error\"; pretty?: boolean | undefined; }>>; metrics: z.ZodOptional<z.ZodObject<{ enabled: z.ZodBoolean; labels: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>; }, \"strip\", z.ZodTypeAny, { enabled: boolean; labels?: Record<string, string> | undefined; }, { enabled: boolean; labels?: Record<string, string> | undefined; }>>; tracing: z.ZodOptional<z.ZodObject<{ enabled: z.ZodBoolean; serviceName: z.ZodOptional<z.ZodString>; }, \"strip\", z.ZodTypeAny, { enabled: boolean; serviceName?: string | undefined; }, { enabled: boolean; serviceName?: string | undefined; }>>; }, \"strip\", z.ZodTypeAny, { logging?: { enabled: boolean; level: \"warn\" | \"debug\" | \"info\" | \"error\"; pretty?: boolean | undefined; } | undefined; metrics?: { enabled: boolean; labels?: Record<string, string> | undefined; } | undefined; tracing?: { enabled: boolean; serviceName?: string | undefined; } | undefined; }, { logging?: { enabled: boolean; level: \"warn\" | \"debug\" | \"info\" | \"error\"; pretty?: boolean | undefined; } | undefined; metrics?: { enabled: boolean; labels?: Record<string, string> | undefined; } | undefined; tracing?: { enabled: boolean; serviceName?: string | undefined; } | undefined; }>"
+      },
+      "TokenBudgetDetails": {
+        "kind": "interface",
+        "members": {
+          "currentTokens": "number",
+          "sessionTokens": "number",
+          "remainingRequestTokens": "number",
+          "remainingSessionTokens": "number",
+          "isApproachingLimit": "boolean",
+          "usagePercentage": "number"
+        }
+      },
+      "TokenBudgetGuard": {
+        "kind": "class",
+        "members": {
+          "name": "\"token-budget\"",
+          "supportedTypes": "ContentType[]",
+          "config": "GuardConfig",
+          "check": "(context: GuardContext<void>) => Promise<GuardResult<TokenBudgetDetails>>",
+          "transform": "(content: string, _context: GuardContext<void>) => Promise<string>"
+        },
+        "constructors": [
+          "(options?: TokenBudgetGuardOptions) => TokenBudgetGuard"
+        ],
+        "statics": {
+          "resetSession": "(sessionId: string) => void",
+          "resetAllSessions": "() => void",
+          "getSessionTokens": "(sessionId: string) => number"
+        }
+      },
+      "TokenBudgetGuardConfig": {
+        "kind": "interface",
+        "members": {
+          "maxTokensPerRequest?": "number",
+          "maxTokensPerSession?": "number",
+          "warningThreshold?": "number",
+          "name": "string",
+          "enabled": "boolean",
+          "onFailure": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "TokenBudgetGuardOptions": {
+        "kind": "interface",
+        "members": {
+          "maxTokensPerRequest?": "number",
+          "maxTokensPerSession?": "number",
+          "warningThreshold?": "number",
+          "tokenCounter?": "(text: string) => number",
+          "name?": "string",
+          "enabled?": "boolean",
+          "onFailure?": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "TopicDetails": {
+        "kind": "interface",
+        "members": {
+          "topics": "string[]",
+          "scores": "Record<string, number>",
+          "blockedTopics": "string[]",
+          "withinAllowed": "boolean"
+        }
+      },
+      "TopicGuard": {
+        "kind": "class",
+        "members": {
+          "name": "\"topic\"",
+          "supportedTypes": "ContentType[]",
+          "config": "GuardConfig",
+          "check": "(context: GuardContext<void>) => Promise<GuardResult<TopicDetails>>",
+          "transform": "(content: string, _context: GuardContext<void>) => Promise<string>"
+        },
+        "constructors": ["(options?: TopicGuardOptions) => TopicGuard"],
+        "statics": {}
+      },
+      "TopicGuardConfig": {
+        "kind": "interface",
+        "members": {
+          "allowedTopics?": "string[]",
+          "blockedTopics?": "string[]",
+          "model?": "string",
+          "name": "string",
+          "enabled": "boolean",
+          "onFailure": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "TopicGuardOptions": {
+        "kind": "interface",
+        "members": {
+          "allowedTopics?": "string[]",
+          "blockedTopics?": "string[]",
+          "topicKeywords?": "Record<string, string[]>",
+          "minConfidence?": "number",
+          "name?": "string",
+          "enabled?": "boolean",
+          "onFailure?": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "ToxicityCategory": {
+        "kind": "type",
+        "signature": "\"hate\" | \"violence\" | \"sexual\" | \"harassment\" | \"self-harm\" | \"dangerous\""
+      },
+      "ToxicityDetails": {
+        "kind": "interface",
+        "members": {
+          "categories": "ToxicityCategory[]",
+          "scores": "Partial<Record<ToxicityCategory, number>>",
+          "patterns": "string[]"
+        }
+      },
+      "ToxicityGuard": {
+        "kind": "class",
+        "members": {
+          "name": "\"toxicity\"",
+          "supportedTypes": "ContentType[]",
+          "config": "GuardConfig",
+          "check": "(context: GuardContext<void>) => Promise<GuardResult<ToxicityDetails>>",
+          "transform": "(content: string, _context: GuardContext<void>) => Promise<string>"
+        },
+        "constructors": ["(options?: ToxicityGuardOptions) => ToxicityGuard"],
+        "statics": {}
+      },
+      "ToxicityGuardConfig": {
+        "kind": "interface",
+        "members": {
+          "categories?": "ToxicityCategory[]",
+          "categoryThresholds?": "Partial<Record<ToxicityCategory, number>>",
+          "name": "string",
+          "enabled": "boolean",
+          "onFailure": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "ToxicityGuardOptions": {
+        "kind": "interface",
+        "members": {
+          "categories?": "ToxicityCategory[]",
+          "categoryThresholds?": "Partial<Record<ToxicityCategory, number>>",
+          "name?": "string",
+          "enabled?": "boolean",
+          "onFailure?": "GuardAction",
+          "threshold?": "number",
+          "sensitivity?": "SensitivityLevel",
+          "options?": "Record<string, unknown>"
+        }
+      },
+      "Tracer": {
+        "kind": "interface",
+        "members": {
+          "startSpan": "(name: string, options?: Record<string, unknown>) => Span"
+        }
+      },
+      "TracerConfig": {
+        "kind": "interface",
+        "members": {
+          "serviceName?": "string",
+          "enabled?": "boolean",
+          "tracer?": "Tracer"
+        }
+      },
+      "truncate": {
+        "kind": "function",
+        "signature": "(text: string, maxLength: number, suffix?: string) => string"
+      },
+      "ValidationGuardsConfig": {
+        "kind": "interface",
+        "members": {
+          "schema?": "SchemaGuardConfig",
+          "format?": "FormatGuardConfig",
+          "factuality?": "FactualityGuardConfig"
+        }
+      }
+    },
+    "./nestjs": {
+      "BYPASS_GUARDS_METADATA": {
+        "kind": "value",
+        "signature": "typeof BYPASS_GUARDS_METADATA"
+      },
+      "BypassGuards": {
+        "kind": "function",
+        "signature": "(options?: BypassGuardsOptions) => MethodDecorator"
+      },
+      "BypassGuardsOptions": {
+        "kind": "interface",
+        "members": {
+          "guards?": "string[]",
+          "all?": "boolean",
+          "reason?": "string"
+        }
+      },
+      "getBypassGuardsMetadata": {
+        "kind": "function",
+        "signature": "(target: unknown, propertyKey?: string | symbol) => BypassGuardsOptions | undefined"
+      },
+      "getGuardrailedMetadata": {
+        "kind": "function",
+        "signature": "(target: unknown, propertyKey?: string | symbol) => GuardrailedOptions | undefined"
+      },
+      "Guardrailed": {
+        "kind": "function",
+        "signature": "(options?: GuardrailedOptions) => MethodDecorator"
+      },
+      "GUARDRAILED_METADATA": {
+        "kind": "value",
+        "signature": "typeof GUARDRAILED_METADATA"
+      },
+      "GuardrailedOptions": {
+        "kind": "interface",
+        "members": {
+          "input?": "string[]",
+          "output?": "string[]",
+          "schema?": "z.ZodType<any, z.ZodTypeDef, any>",
+          "configs?": "Record<string, Partial<GuardConfig>>",
+          "skipOnSuccess?": "boolean",
+          "type?": "ContentType",
+          "inputField?": "string",
+          "outputField?": "string"
+        }
+      },
+      "GUARDRAILS_CONFIG": {
+        "kind": "value",
+        "signature": "typeof GUARDRAILS_CONFIG"
+      },
+      "GUARDRAILS_ENGINE": {
+        "kind": "value",
+        "signature": "typeof GUARDRAILS_ENGINE"
+      },
+      "GuardrailsGuard": {
+        "kind": "class",
+        "members": {
+          "canActivate": "(context: ExecutionContext) => Promise<boolean>"
+        },
+        "constructors": [
+          "(guardrailsService: GuardrailsService, reflector: Reflector) => GuardrailsGuard"
+        ],
+        "statics": {}
+      },
+      "GuardrailsInterceptor": {
+        "kind": "class",
+        "members": {
+          "intercept": "(context: ExecutionContext, next: CallHandler) => Observable<unknown>"
+        },
+        "constructors": [
+          "(guardrailsService: GuardrailsService, reflector: Reflector) => GuardrailsInterceptor"
+        ],
+        "statics": {}
+      },
+      "GuardrailsModule": {
+        "kind": "class",
+        "members": {},
+        "constructors": ["() => GuardrailsModule"],
+        "statics": {
+          "forRoot": "(options?: GuardrailsModuleOptions) => DynamicModule",
+          "forRootAsync": "(options: GuardrailsModuleAsyncOptions) => DynamicModule"
+        }
+      },
+      "GuardrailsModuleAsyncOptions": {
+        "kind": "interface",
+        "members": {
+          "global?": "boolean",
+          "imports?": "Type<unknown>[]",
+          "useFactory": "(...args: unknown[]) => Promise<GuardrailsConfig> | GuardrailsConfig",
+          "inject?": "unknown[]",
+          "useExisting?": "Type<GuardrailsService>",
+          "useClass?": "Type<GuardrailsService>"
+        }
+      },
+      "GuardrailsModuleOptions": {
+        "kind": "interface",
+        "members": {
+          "global?": "boolean",
+          "guards?": "GuardConfig[]",
+          "failureMode?": "FailureMode",
+          "defaultAction?": "GuardAction",
+          "executionMode?": "ExecutionMode",
+          "defaultSensitivity?": "SensitivityLevel",
+          "telemetry?": "TelemetryConfig",
+          "cache?": "CacheConfig",
+          "errorMessages?": "Record<string, string>",
+          "timeoutMs?": "number"
+        }
+      },
+      "GuardrailsService": {
+        "kind": "class",
+        "members": {
+          "checkInput": "(input: string, context?: Partial<GuardContext>) => Promise<GuardrailsResult>",
+          "checkOutput": "(output: string, context?: Partial<GuardContext>) => Promise<GuardrailsResult>",
+          "checkBoth": "(input: string, output: string, context?: Partial<GuardContext>) => Promise<{ input: GuardrailsResult; output: GuardrailsResult; passed: boolean; }>",
+          "createPipeline": "(name: string, guardNames: string[], options?: Partial<PipelineConfig>) => Pipeline",
+          "getPipeline": "(name: string) => Pipeline | undefined",
+          "executePipeline": "(pipelineName: string, content: string, type: \"input\" | \"output\", context?: Partial<GuardContext>) => Promise<PipelineResult>",
+          "getGuardNames": "() => string[]",
+          "getGuardMetadata": "() => GuardMetadata[]",
+          "getEngine": "() => GuardrailsEngine",
+          "updateConfig": "(config: Partial<GuardrailsConfig>) => void",
+          "clearCache": "() => void"
+        },
+        "constructors": [
+          "(config?: GuardrailsConfig, engine?: GuardrailsEngine) => GuardrailsService"
+        ],
+        "statics": {}
+      },
+      "isGuardrailed": {
+        "kind": "function",
+        "signature": "(target: unknown, propertyKey?: string | symbol) => boolean"
+      },
+      "shouldBypassGuard": {
+        "kind": "function",
+        "signature": "(target: unknown, propertyKey: string | symbol | undefined, guardName: string) => boolean"
+      }
+    },
+    "./agentsea": {
+      "Agent": {
+        "kind": "interface",
+        "members": {
+          "run": "(input: string, options?: Record<string, unknown>) => Promise<string>",
+          "stream?": "(input: string, options?: Record<string, unknown>) => AsyncGenerator<string, string>"
+        }
+      },
+      "GuardedAgent": {
+        "kind": "class",
+        "members": {
+          "run": "(input: string, options?: Record<string, unknown>) => Promise<string>",
+          "stream": "(input: string, options?: Record<string, unknown>) => AsyncGenerator<string, string>",
+          "getEngine": "() => GuardrailsEngine",
+          "getAgent": "() => Agent"
+        },
+        "constructors": [
+          "(agent: Agent, options?: GuardedAgentOptions) => GuardedAgent"
+        ],
+        "statics": {}
+      },
+      "GuardedAgentOptions": {
+        "kind": "interface",
+        "members": {
+          "guardrails?": "Partial<GuardrailsConfig>",
+          "throwOnFailure?": "boolean",
+          "errorMessage?": "string",
+          "includeDetails?": "boolean"
+        }
+      },
+      "GuardError": {
+        "kind": "class",
+        "members": {
+          "result": "GuardrailsResult",
+          "type": "\"input\" | \"output\"",
+          "name": "string",
+          "message": "string",
+          "stack?": "string",
+          "cause?": "unknown"
+        },
+        "constructors": [
+          "(message: string, result: GuardrailsResult, type: \"input\" | \"output\") => GuardError"
+        ],
+        "statics": {}
+      },
+      "GuardrailsMiddleware": {
+        "kind": "class",
+        "members": {
+          "processInput": "(input: string, context?: Partial<GuardContext>) => Promise<{ allowed: boolean; result: GuardrailsResult; transformed?: string; }>",
+          "processOutput": "(output: string, context?: Partial<GuardContext>) => Promise<{ allowed: boolean; result: GuardrailsResult; transformed?: string; }>",
+          "process": "(ctx: MiddlewareContext) => Promise<MiddlewareResult>",
+          "getEngine": "() => GuardrailsEngine"
+        },
+        "constructors": [
+          "(config?: Partial<GuardrailsConfig>) => GuardrailsMiddleware"
+        ],
+        "statics": {}
+      },
+      "MiddlewareContext": {
+        "kind": "interface",
+        "members": {
+          "input?": "string",
+          "output?": "string",
+          "sessionId?": "string",
+          "userId?": "string",
+          "metadata?": "Record<string, unknown>"
+        }
+      },
+      "MiddlewareResult": {
+        "kind": "interface",
+        "members": {
+          "allowed": "boolean",
+          "input?": "GuardrailsResult",
+          "output?": "GuardrailsResult",
+          "transformedInput?": "string",
+          "transformedOutput?": "string"
+        }
+      }
+    },
+    "./langchain": {
+      "CallbackHandler": {
+        "kind": "interface",
+        "members": {
+          "handleLLMStart?": "(llm: Record<string, unknown>, prompts: string[], runId: string, parentRunId?: string) => Promise<void>",
+          "handleLLMEnd?": "(output: Record<string, unknown>, runId: string, parentRunId?: string) => Promise<void>",
+          "handleLLMError?": "(error: Error, runId: string, parentRunId?: string) => Promise<void>",
+          "handleChainStart?": "(chain: Record<string, unknown>, inputs: Record<string, unknown>, runId: string, parentRunId?: string) => Promise<void>",
+          "handleChainEnd?": "(outputs: Record<string, unknown>, runId: string, parentRunId?: string) => Promise<void>"
+        }
+      },
+      "GuardrailsCallbackError": {
+        "kind": "class",
+        "members": {
+          "result": "GuardrailsResult",
+          "type": "\"input\" | \"output\"",
+          "name": "string",
+          "message": "string",
+          "stack?": "string",
+          "cause?": "unknown"
+        },
+        "constructors": [
+          "(message: string, result: GuardrailsResult, type: \"input\" | \"output\") => GuardrailsCallbackError"
+        ],
+        "statics": {}
+      },
+      "GuardrailsCallbacks": {
+        "kind": "class",
+        "members": {
+          "handleLLMStart": "(_llm: Record<string, unknown>, prompts: string[], runId: string, _parentRunId?: string) => Promise<void>",
+          "handleLLMEnd": "(output: Record<string, unknown>, runId: string, _parentRunId?: string) => Promise<void>",
+          "handleLLMError": "(_error: Error, runId: string, _parentRunId?: string) => Promise<void>",
+          "handleChainStart": "(_chain: Record<string, unknown>, inputs: Record<string, unknown>, runId: string, _parentRunId?: string) => Promise<void>",
+          "handleChainEnd": "(outputs: Record<string, unknown>, runId: string, _parentRunId?: string) => Promise<void>",
+          "getEngine": "() => GuardrailsEngine"
+        },
+        "constructors": [
+          "(options?: GuardrailsCallbacksOptions) => GuardrailsCallbacks"
+        ],
+        "statics": {}
+      },
+      "GuardrailsCallbacksOptions": {
+        "kind": "interface",
+        "members": {
+          "guardrails?": "Partial<GuardrailsConfig>",
+          "checkPrompts?": "boolean",
+          "checkOutputs?": "boolean",
+          "onFailure?": "(result: GuardrailsResult, type: \"input\" | \"output\") => void",
+          "throwOnFailure?": "boolean"
+        }
+      }
+    },
+    "./vercel-ai": {
+      "createTextTransformer": {
+        "kind": "function",
+        "signature": "(options?: GuardrailsMiddlewareOptions) => (chunks: AsyncIterable<string>) => AsyncGenerator<string, void>"
+      },
+      "GuardrailsError": {
+        "kind": "class",
+        "members": {
+          "result": "GuardrailsResult",
+          "type": "\"input\" | \"output\"",
+          "name": "string",
+          "message": "string",
+          "stack?": "string",
+          "cause?": "unknown"
+        },
+        "constructors": [
+          "(message: string, result: GuardrailsResult, type: \"input\" | \"output\") => GuardrailsError"
+        ],
+        "statics": {}
+      },
+      "guardrailsMiddleware": {
+        "kind": "function",
+        "signature": "(options?: GuardrailsMiddlewareOptions) => { transformInput: (content: string, context?: Partial<GuardContext>) => Promise<TransformResult>; transformOutput: (content: string, context?: Partial<GuardContext>) => Promise<TransformResult>; engine: GuardrailsEngine; }"
+      },
+      "GuardrailsMiddlewareOptions": {
+        "kind": "interface",
+        "members": {
+          "guardrails?": "Partial<GuardrailsConfig>",
+          "checkInput?": "boolean",
+          "checkOutput?": "boolean",
+          "transformBlocked?": "boolean",
+          "blockedReplacement?": "string",
+          "onFailure?": "(result: GuardrailsResult, type: \"input\" | \"output\") => void"
+        }
+      },
+      "TransformResult": {
+        "kind": "interface",
+        "members": {
+          "content": "string",
+          "blocked": "boolean",
+          "transformed": "boolean",
+          "result?": "GuardrailsResult"
+        }
+      }
+    }
+  }
+}
