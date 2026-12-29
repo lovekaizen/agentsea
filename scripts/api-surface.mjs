@@ -100,7 +100,9 @@ function describeSymbol(checker, symbol, node) {
     const declared = checker.getDeclaredTypeOfSymbol(target);
     entry.members = Object.fromEntries(
       checker.getPropertiesOfType(declared).length
-        ? checker.getPropertiesOfType(declared).map((p) => [p.name, ''])
+        ? checker
+            .getPropertiesOfType(declared)
+            .map((p) => [p.name.replace(/^(__@[^@]+)@\d+$/, '$1'), ''])
         : [],
     );
     for (const exp of checker.getExportsOfModule?.(target) ?? [])

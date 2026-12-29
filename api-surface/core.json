@@ -288,7 +288,7 @@
       },
       "AnthropicModel": {
         "kind": "type",
-        "signature": "\"claude-fable-5\" | \"claude-opus-4-8\" | \"claude-opus-4-7\" | \"claude-sonnet-4-6\" | \"claude-opus-4-6\" | \"claude-sonnet-4-5-20250929\" | \"claude-sonnet-4-5-latest\" | \"claude-haiku-4-5-20251001\" | \"claude-haiku-4-5-latest\" | \"claude-opus-4-5-20251101\" | \"claude-opus-4-0-20250514\" | \"claude-sonnet-4-0-20250514\" | \"claude-3-7-sonnet-20250219\" | \"claude-3-7-sonnet-latest\" | \"claude-3-5-sonnet-20241022\" | \"claude-3-5-sonnet-latest\" | \"claude-3-5-haiku-20241022\" | \"claude-3-5-haiku-latest\" | \"claude-3-opus-20240229\" | \"claude-3-opus-latest\" | \"claude-3-sonnet-20240229\" | \"claude-3-haiku-20240307\""
+        "signature": "\"claude-fable-5\" | \"claude-opus-5-5\" | \"claude-sonnet-5-5\" | \"claude-haiku-5-5\" | \"claude-opus-4-8\" | \"claude-opus-4-7\" | \"claude-sonnet-4-6\" | \"claude-opus-4-6\" | \"claude-sonnet-4-5-20250929\" | \"claude-sonnet-4-5-latest\" | \"claude-haiku-4-5-20251001\" | \"claude-haiku-4-5-latest\" | \"claude-opus-4-5-20251101\" | \"claude-opus-4-0-20250514\" | \"claude-sonnet-4-0-20250514\" | \"claude-3-7-sonnet-20250219\" | \"claude-3-7-sonnet-latest\" | \"claude-3-5-sonnet-20241022\" | \"claude-3-5-sonnet-latest\" | \"claude-3-5-haiku-20241022\" | \"claude-3-5-haiku-latest\" | \"claude-3-opus-20240229\" | \"claude-3-opus-latest\" | \"claude-3-sonnet-20240229\" | \"claude-3-haiku-20240307\""
       },
       "AnthropicModelCapabilities": {
         "kind": "type",
@@ -328,6 +328,10 @@
         },
         "constructors": ["(maxMessages?: number | undefined) => BufferMemory"],
         "statics": {}
+      },
+      "buildStdioEnv": {
+        "kind": "function",
+        "signature": "(parent: NodeJS.ProcessEnv, explicit?: Record<string, string>, options?: StdioEnvOptions, platform?: NodeJS.Platform) => Record<string, string>"
       },
       "Cache": {
         "kind": "class",
@@ -580,6 +584,10 @@
         ],
         "statics": {}
       },
+      "encodeHeaderValue": {
+        "kind": "function",
+        "signature": "(value: string) => string"
+      },
       "ErrorHandlingStrategy": {
         "kind": "type",
         "signature": "\"fail-fast\" | \"retry\" | \"fallback\" | \"continue\""
@@ -762,6 +770,10 @@
           "toTool": "() => Tool"
         }
       },
+      "invalidMcpHeaderAnnotation": {
+        "kind": "function",
+        "signature": "(inputSchema: Record<string, unknown>) => string | null"
+      },
       "isAnthropicConfig": {
         "kind": "function",
         "signature": "(config: ProviderModelConfig) => config is AnthropicConfig<AnthropicModel>"
@@ -918,6 +930,14 @@
         "constructors": ["<T = any>(maxSize: number) => LRUCache<T>"],
         "statics": {}
       },
+      "MCP_LEGACY_PROTOCOL_VERSION": {
+        "kind": "value",
+        "signature": "\"2024-11-05\""
+      },
+      "MCP_PROTOCOL_VERSION": {
+        "kind": "value",
+        "signature": "\"2026-07-28\""
+      },
       "MCPCallToolRequest": {
         "kind": "interface",
         "members": {
@@ -936,17 +956,50 @@
         "kind": "class",
         "members": {
           "connect": "() => Promise<void>",
-          "listTools": "() => Promise<MCPTool[]>",
-          "callTool": "(name: string, args?: Record<string, unknown>) => Promise<MCPCallToolResponse>",
-          "listResources": "() => Promise<MCPResource[]>",
-          "readResource": "(uri: string) => Promise<MCPReadResourceResponse>",
-          "listPrompts": "() => Promise<MCPPrompt[]>",
-          "getPrompt": "(name: string, args?: Record<string, string>) => Promise<unknown>",
+          "listTools": "(options?: MCPRequestOptions) => Promise<MCPTool[]>",
+          "callTool": "(name: string, args?: Record<string, unknown>, options?: MCPRequestOptions) => Promise<MCPCallToolResponse>",
+          "listResources": "(options?: MCPRequestOptions) => Promise<MCPResource[]>",
+          "readResource": "(uri: string, options?: MCPRequestOptions) => Promise<MCPReadResourceResponse>",
+          "listPrompts": "(options?: MCPRequestOptions) => Promise<MCPPrompt[]>",
+          "getPrompt": "(name: string, args?: Record<string, string>, options?: MCPRequestOptions) => Promise<unknown>",
           "getServerInfo": "() => MCPServerInfo | null",
           "disconnect": "() => void",
           "isConnected": "() => boolean"
         },
         "constructors": ["(config: MCPServerConfig) => MCPClient"],
+        "statics": {}
+      },
+      "MCPDiscoverResult": {
+        "kind": "interface",
+        "members": {
+          "resultType?": "\"complete\"",
+          "supportedVersions": "string[]",
+          "capabilities": "MCPServerCapabilities",
+          "serverInfo": "{ name: string; version: string; }"
+        }
+      },
+      "MCPHttpError": {
+        "kind": "class",
+        "members": {
+          "status": "number",
+          "name": "string",
+          "message": "string",
+          "stack?": "string",
+          "cause?": "unknown"
+        },
+        "constructors": ["(status: number) => MCPHttpError"],
+        "statics": {}
+      },
+      "MCPInputRequiredError": {
+        "kind": "class",
+        "members": {
+          "method": "string",
+          "name": "string",
+          "message": "string",
+          "stack?": "string",
+          "cause?": "unknown"
+        },
+        "constructors": ["(method: string) => MCPInputRequiredError"],
         "statics": {}
       },
       "MCPListToolsRequest": {
@@ -974,6 +1027,10 @@
           "error?": "{ code: number; message: string; data?: unknown; }"
         }
       },
+      "mcpParamHeaders": {
+        "kind": "function",
+        "signature": "(inputSchema: Record<string, unknown>, args?: Record<string, unknown>) => Record<string, string>"
+      },
       "MCPPrompt": {
         "kind": "interface",
         "members": {
@@ -981,6 +1038,21 @@
           "description?": "string",
           "arguments?": "{ name: string; description?: string; required?: boolean; }[]"
         }
+      },
+      "MCPProtocolError": {
+        "kind": "class",
+        "members": {
+          "code": "number",
+          "data?": "unknown",
+          "name": "string",
+          "message": "string",
+          "stack?": "string",
+          "cause?": "unknown"
+        },
+        "constructors": [
+          "(code: number, message: string, data?: unknown | undefined) => MCPProtocolError"
+        ],
+        "statics": {}
       },
       "MCPReadResourceRequest": {
         "kind": "interface",
@@ -1012,6 +1084,16 @@
         "constructors": ["() => MCPRegistry"],
         "statics": {}
       },
+      "mcpRequestHeaders": {
+        "kind": "function",
+        "signature": "(message: MCPMessage) => Record<string, string>"
+      },
+      "MCPRequestOptions": {
+        "kind": "interface",
+        "members": {
+          "timeoutMs?": "number"
+        }
+      },
       "MCPResource": {
         "kind": "interface",
         "members": {
@@ -1037,8 +1119,12 @@
           "command": "string",
           "args?": "string[]",
           "env?": "Record<string, string>",
-          "transport?": "\"stdio\" | \"sse\"",
-          "url?": "string"
+          "transport?": "\"stdio\" | \"sse\" | \"http\"",
+          "url?": "string",
+          "requestTimeoutMs?": "number",
+          "maxRequestTimeoutMs?": "number",
+          "passEnv?": "string[]",
+          "inheritFullEnv?": "boolean"
         }
       },
       "MCPServerInfo": {
@@ -1049,6 +1135,20 @@
           "protocolVersion": "string",
           "capabilities": "MCPServerCapabilities"
         }
+      },
+      "MCPTimeoutError": {
+        "kind": "class",
+        "members": {
+          "requestId": "string | number",
+          "name": "string",
+          "message": "string",
+          "stack?": "string",
+          "cause?": "unknown"
+        },
+        "constructors": [
+          "(requestId: string | number, timeoutMs: number) => MCPTimeoutError"
+        ],
+        "statics": {}
       },
       "MCPTool": {
         "kind": "interface",
@@ -1066,8 +1166,9 @@
         "kind": "interface",
         "members": {
           "connect": "() => Promise<void>",
-          "send": "(message: MCPMessage) => void",
-          "close": "() => void",
+          "send": "(message: MCPMessage, headers?: Record<string, string>) => void | Promise<void>",
+          "cancel?": "(id: string | number) => void",
+          "close": "(headers?: Record<string, string>) => void",
           "isConnected": "() => boolean"
         }
       },
@@ -1194,6 +1295,7 @@
           "displayName": "string",
           "capabilities": "ModelCapabilities",
           "deprecated?": "boolean",
+          "retiresOn?": "string",
           "releaseDate?": "string"
         }
       },
@@ -1309,11 +1411,11 @@
       },
       "OpenAIModel": {
         "kind": "type",
-        "signature": "\"gpt-5.5\" | \"gpt-5.4-mini\" | \"gpt-5.2\" | \"gpt-5.2-pro\" | \"gpt-5.2-codex\" | \"gpt-5.1\" | \"gpt-5.1-codex\" | \"gpt-5.1-codex-mini\" | \"gpt-5.1-codex-max\" | \"gpt-5\" | \"gpt-5-mini\" | \"gpt-5-nano\" | \"gpt-5-pro\" | \"gpt-4.5-preview\" | \"gpt-4.1\" | \"gpt-4.1-mini\" | \"gpt-4.1-nano\" | \"o3\" | \"o3-pro\" | \"o3-deep-research\" | \"o4-mini\" | \"o4-mini-deep-research\" | \"o3-mini\" | \"o3-mini-2025-01-31\" | \"o1\" | \"o1-2024-12-17\" | \"o1-mini\" | \"o1-mini-2024-09-12\" | \"o1-preview\" | \"gpt-4o\" | \"gpt-4o-2024-11-20\" | \"gpt-4o-2024-08-06\" | \"gpt-4o-mini\" | \"gpt-4o-mini-2024-07-18\" | \"gpt-4-turbo\" | \"gpt-4-turbo-2024-04-09\" | \"gpt-4-turbo-preview\" | \"gpt-4\" | \"gpt-4-0613\" | \"gpt-3.5-turbo\" | \"gpt-3.5-turbo-0125\""
+        "signature": "\"gpt-5.5\" | \"gpt-5.4-mini\" | \"gpt-5.2\" | \"gpt-5.2-pro\" | \"gpt-5.2-codex\" | \"gpt-5.1\" | \"gpt-5.1-codex\" | \"gpt-5.1-codex-mini\" | \"gpt-5.1-codex-max\" | \"gpt-4.5-preview\" | \"gpt-4.1\" | \"gpt-4.1-mini\" | \"gpt-4.1-nano\" | \"o3-deep-research\" | \"o4-mini-deep-research\" | \"o1-mini\" | \"o1-mini-2024-09-12\" | \"o1-preview\" | \"gpt-4o\" | \"gpt-4o-mini\" | \"gpt-4-turbo-preview\" | \"gpt-4\" | \"gpt-4-0613\""
       },
       "OpenAIModelCapabilities": {
         "kind": "type",
-        "signature": "{ 'gpt-5.5': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1050000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.4-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.2': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.2-pro': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.2-codex': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.1': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.1-codex': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.1-codex-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.1-codex-max': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5-nano': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5-pro': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 272000; parallelToolCalls: true; }; 'gpt-4.5-preview': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4.1': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1047576; maxOutputTokens: 32768; parallelToolCalls: true; }; 'gpt-4.1-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1047576; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4.1-nano': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1047576; maxOutputTokens: 16384; parallelToolCalls: true; }; o3: ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o3-pro': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o4-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o3-deep-research': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o4-mini-deep-research': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o3-mini': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: true; systemMessage: false; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o3-mini-2025-01-31': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: true; systemMessage: false; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; o1: ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: false; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o1-2024-12-17': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: false; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o1-mini': ModelCapabilities & { tools: false; streaming: true; vision: false; structuredOutput: false; systemMessage: false; extendedThinking: true; contextWindow: 128000; maxOutputTokens: 65536; parallelToolCalls: false; }; 'o1-mini-2024-09-12': ModelCapabilities & { tools: false; streaming: true; vision: false; structuredOutput: false; systemMessage: false; extendedThinking: true; contextWindow: 128000; maxOutputTokens: 65536; parallelToolCalls: false; }; 'o1-preview': ModelCapabilities & { tools: false; streaming: true; vision: false; structuredOutput: false; systemMessage: false; extendedThinking: true; contextWindow: 128000; maxOutputTokens: 32768; parallelToolCalls: false; }; 'gpt-4o': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4o-2024-11-20': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4o-2024-08-06': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4o-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4o-mini-2024-07-18': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4-turbo': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'gpt-4-turbo-2024-04-09': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'gpt-4-turbo-preview': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'gpt-4': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 8192; maxOutputTokens: 8192; parallelToolCalls: true; }; 'gpt-4-0613': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 8192; maxOutputTokens: 8192; parallelToolCalls: true; }; 'gpt-3.5-turbo': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 16385; maxOutputTokens: 4096; parallelToolCalls: true; }; 'gpt-3.5-turbo-0125': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 16385; maxOutputTokens: 4096; parallelToolCalls: true; }; }"
+        "signature": "{ 'gpt-5.5': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1050000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.4-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.2': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.2-pro': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.2-codex': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.1': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.1-codex': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.1-codex-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-5.1-codex-max': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 400000; maxOutputTokens: 128000; parallelToolCalls: true; }; 'gpt-4.5-preview': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4.1': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1047576; maxOutputTokens: 32768; parallelToolCalls: true; }; 'gpt-4.1-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1047576; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4.1-nano': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 1047576; maxOutputTokens: 16384; parallelToolCalls: true; }; 'o3-deep-research': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o4-mini-deep-research': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: true; contextWindow: 200000; maxOutputTokens: 100000; parallelToolCalls: false; }; 'o1-mini': ModelCapabilities & { tools: false; streaming: true; vision: false; structuredOutput: false; systemMessage: false; extendedThinking: true; contextWindow: 128000; maxOutputTokens: 65536; parallelToolCalls: false; }; 'o1-mini-2024-09-12': ModelCapabilities & { tools: false; streaming: true; vision: false; structuredOutput: false; systemMessage: false; extendedThinking: true; contextWindow: 128000; maxOutputTokens: 65536; parallelToolCalls: false; }; 'o1-preview': ModelCapabilities & { tools: false; streaming: true; vision: false; structuredOutput: false; systemMessage: false; extendedThinking: true; contextWindow: 128000; maxOutputTokens: 32768; parallelToolCalls: false; }; 'gpt-4o': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4o-mini': ModelCapabilities & { tools: true; streaming: true; vision: true; structuredOutput: true; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 16384; parallelToolCalls: true; }; 'gpt-4-turbo-preview': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 128000; maxOutputTokens: 4096; parallelToolCalls: true; }; 'gpt-4': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 8192; maxOutputTokens: 8192; parallelToolCalls: true; }; 'gpt-4-0613': ModelCapabilities & { tools: true; streaming: true; vision: false; structuredOutput: false; systemMessage: true; extendedThinking: false; contextWindow: 8192; maxOutputTokens: 8192; parallelToolCalls: true; }; }"
       },
       "OpenAIProvider": {
         "kind": "class",
@@ -1582,6 +1684,13 @@
         "constructors": ["(url: string) => SSETransport"],
         "statics": {}
       },
+      "StdioEnvOptions": {
+        "kind": "interface",
+        "members": {
+          "passEnv?": "string[]",
+          "inheritFullEnv?": "boolean"
+        }
+      },
       "StdioTransport": {
         "kind": "class",
         "members": {
@@ -1591,7 +1700,21 @@
           "isConnected": "() => boolean"
         },
         "constructors": [
-          "(command: string, args?: string[], env?: Record<string, string> | undefined) => StdioTransport"
+          "(command: string, args?: string[], env?: Record<string, string> | undefined, envOptions?: StdioEnvOptions) => StdioTransport"
+        ],
+        "statics": {}
+      },
+      "StreamableHTTPTransport": {
+        "kind": "class",
+        "members": {
+          "cancel": "(id: string | number) => void",
+          "connect": "() => Promise<void>",
+          "send": "(message: MCPMessage, headers?: Record<string, string>) => Promise<void>",
+          "close": "(headers?: Record<string, string>) => void",
+          "isConnected": "() => boolean"
+        },
+        "constructors": [
+          "(url: string, fetchImpl?: typeof fetch) => StreamableHTTPTransport"
         ],
         "statics": {}
       },
@@ -1822,7 +1945,7 @@
           "matchAll": "",
           "replaceAll": "",
           "at": "",
-          "__@iterator@12307": "",
+          "__@iterator": "",
           "ACTIVE": "",
           "SUSPENDED": "",
           "INACTIVE": ""
@@ -1892,7 +2015,7 @@
       },
       "ToolCallState": {
         "kind": "type",
-        "signature": "\"error\" | \"awaiting-input\" | \"input-streaming\" | \"input-complete\" | \"approval-requested\" | \"approval-denied\" | \"executing\" | \"result-streaming\" | \"complete\""
+        "signature": "\"error\" | \"complete\" | \"awaiting-input\" | \"input-streaming\" | \"input-complete\" | \"approval-requested\" | \"approval-denied\" | \"executing\" | \"result-streaming\""
       },
       "ToolConfig": {
         "kind": "type",
@@ -2040,6 +2163,10 @@
           "stopSequences?": "string[]",
           "providerOptions?": "ProviderOptionsMap[TProvider]"
         }
+      },
+      "UNSUPPORTED_PROTOCOL_VERSION": {
+        "kind": "value",
+        "signature": "-32022"
       },
       "VLLMProvider": {
         "kind": "class",
